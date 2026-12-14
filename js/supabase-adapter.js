@@ -28,7 +28,7 @@
         '<div class="lg-field" id="lgField"></div>'+
         '<div class="lg-grid">'+
           '<section class="lg-brand">'+
-            '<div class="lg-logo"><img src="img/logo.png" alt="Logo do time Tazmaniacs"></div>'+
+            '<div class="lg-logo"><img src="img/emblem.svg" alt="QG Stats"></div>'+
             '<span class="lg-kick">QG Stats</span>'+
             '<h1>Painel do <b>time</b></h1>'+
             '<p class="lg-lead">Nota de cada partida, evolução de cada jogador, dicas de treino e avaliação anônima entre a gente.</p>'+
