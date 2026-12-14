@@ -84,6 +84,7 @@ html{scroll-padding-top:72px}
 <body>
 
 <style>
+
 .hero{background:linear-gradient(180deg,#24170d 0%,#3a2312 100%);border-bottom:1px solid #4a2f18;padding:28px 0 30px}
 .hgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.9fr);gap:24px;align-items:start}
 @media(max-width:900px){.hgrid{grid-template-columns:minmax(0,1fr)}}
@@ -119,36 +120,8 @@ tr.me td{background:rgba(229,168,59,.07)}
 .spark{width:90px;height:26px;display:block;margin-left:auto}
 .ex{font-size:12px;color:#b9a27e;padding:8px 16px}
 @media(max-width:600px){.hide-s{display:none}td,th{padding:8px 6px}}
-</style>
-<header class="hero" id="top">
-  <div class="wrap hgrid">
-    <div>
-      <div class="brandrow"><img src="img/logo.png" alt="" onerror="this.remove()"><span>Redondo dos Taz</span></div>
-      <h1>Painel do <b>time</b></h1>
-      <p>Cada partida vira uma nota de 0 a 100 por jogador: metade desempenho no scoreboard, metade jogo coletivo.</p>
-      <div class="status" id="status">Conectando à base do time…</div>
-      <div class="kp">
-        <div><span class="num" id="kN">0</span><small>partidas</small></div>
-        <div><span class="num" id="kW">–</span><small>vitórias</small></div>
-        <div><span class="num" id="kT">–</span><small>nota média do time</small></div>
-        <div><span class="num" id="kM" style="font-size:30px;line-height:1.2">–</span><small>melhor mapa</small></div>
-      </div>
-      <div class="form" id="formStrip" aria-label="Últimos resultados"></div>
-    </div>
-    <div class="board">
-      <div class="bh"><h2>Ranking do time</h2>
-        <div class="filt" id="filt"><button data-f="all" aria-pressed="true">Todas</button><button data-f="10" aria-pressed="false">Últimas 10</button><button data-f="Premier" aria-pressed="false">Premier</button><button data-f="FACEIT" aria-pressed="false">FACEIT</button></div>
-      </div>
-      <div class="scroll"><table>
-        <thead><tr><th>#</th><th>Jogador</th><th>Nota</th><th>Tend.</th><th class="hide-s">K/D</th><th class="hide-s">ADR</th><th>Jogos</th><th class="hide-s">Últimas</th></tr></thead>
-        <tbody id="rank"></tbody>
-      </table></div>
-      <div class="ex" id="exNote" hidden>Dados de exemplo — somem quando vocês registrarem a primeira partida.</div>
-    </div>
-  </div>
-</header>
 
-<style>
+
 .nav{position:sticky;top:0;z-index:20;background:rgba(14,17,22,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
 .navin{max-width:1200px;margin:0 auto;padding:8px 16px;display:flex;align-items:center;gap:12px}
 .nav-logo{flex:none;display:block}.nav-logo img{width:38px;height:38px;border-radius:50%;display:block;box-shadow:0 0 0 2px var(--t)}
@@ -176,15 +149,8 @@ tr.me td{background:rgba(229,168,59,.07)}
 .share a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:4px;background:#25d366;color:#0e1116;font:700 14px "Chakra Petch",sans-serif;text-decoration:none}
 .me-n{font:600 14px "Chakra Petch",sans-serif}
 @media(max-width:720px){.cta span,.me-n{display:none}.cta{padding:0 12px}.me-btn{padding:0 4px}.nav-logo{display:none}}
-</style>
-<nav class="nav"><div class="navin">
-  <a class="nav-logo" href="#top" aria-label="Topo"><img src="img/logo.png" alt=""></a>
-  <div class="tabs" id="tabs"><a href="#evolucao">Evolução</a><a href="#jogador">Jogador</a><a href="#time">Time</a><a href="#avaliar">Avaliar</a><a href="#historico">Histórico</a><a href="#regras">Regras</a></div>
-  <a class="cta" href="#registrar"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v12M2 8h12" stroke="currentColor" stroke-width="2.5"/></svg><span>Registrar partida</span></a>
-  <button type="button" class="me-btn" id="meBtn" aria-label="Meu perfil"><span class="av" id="navAv"></span><span class="me-n" id="navName">Meu perfil</span></button>
-</div></nav>
 
-<style>
+
 main{padding:24px 0 48px;display:flex;flex-direction:column;gap:20px}
 .chips{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0 6px}
 .chip{min-height:38px;font-size:13px;padding:0 14px 0 10px;display:flex;gap:8px;align-items:center;border-radius:999px;background:transparent;color:var(--mute);border:1px solid var(--line);transition:background .15s,border-color .15s,color .15s}
@@ -221,58 +187,8 @@ svg.chart{width:100%;display:block}
 .fo i{grid-row:1/3;width:10px;height:10px;border-radius:2px;background:var(--pc);margin-top:6px}
 .lg{display:flex;gap:14px;font-size:13px;color:var(--mute);margin-top:6px;flex-wrap:wrap}
 .lg span::before{content:"";display:inline-block;width:14px;height:3px;margin-right:6px;vertical-align:middle;background:var(--lc)}
-</style>
-<div class="pend" id="pend" hidden></div>
-<main class="wrap">
-  <section class="sec" id="evolucao" style="--c:var(--ct)">
-    <h2>Evolução da nota por partida</h2>
-    <p class="sub">Clique nos nomes para ligar ou desligar cada jogador. A linha tracejada é a média do time.</p>
-    <div class="chips" id="evoChips"></div>
-    <svg class="chart" id="evo" height="300" role="img" aria-label="Gráfico de evolução da nota"></svg>
-  </section>
 
-  <section class="sec" id="jogador">
-    <h2>Raio-X do jogador</h2>
-    <p class="sub">Compara o jogador com a média do time. Critérios coletivos de 0 a 10: média dos colegas quando a partida tem 2+ avaliações anônimas, senão a nota do capitão.</p>
-    <div class="chips" id="pChips"></div>
-    <div class="g2">
-      <div>
-        <svg class="chart" id="radar" viewBox="0 0 440 330" role="img" aria-label="Radar do jogador"></svg>
-        <div class="lg"><span style="--lc:var(--t)" id="lgP">Jogador</span><span style="--lc:#8b96a5">Média do time</span></div>
-      </div>
-      <div>
-        <div class="pstat" id="pstat"></div>
-        <div id="pbars" style="margin-top:14px"></div>
-        <div class="tip" id="ptip"></div>
-      </div>
-    </div>
-    <h3 style="font-size:20px;margin-top:22px" id="drTitle">Treino recomendado</h3>
-    <p class="sub" id="drSub"></p>
-    <div class="drills" id="drills"></div>
-    <div><div>
-      </div>
-    </div>
-  </section>
 
-  <section class="sec" id="time" style="--c:var(--ok)">
-    <h2>O time como um todo</h2>
-    <div class="g2" style="margin-top:14px">
-      <div>
-        <h3 style="font-size:18px">Critérios coletivos (média 0–10)</h3>
-        <div id="crit" style="margin-top:8px"></div>
-        <div class="tip" id="ctip"></div>
-      </div>
-      <div>
-        <h3 style="font-size:18px">Aproveitamento por mapa</h3>
-        <div id="maps" style="margin-top:8px"></div>
-      </div>
-    </div>
-    <h3 style="font-size:18px;margin-top:22px">Foco de treino de cada jogador</h3>
-    <p class="sub">O ponto mais abaixo de cada um em relação ao time. Clique no nome para ver o plano completo.</p>
-    <div class="focus" id="focus"></div>
-  </section>
-
-<style>
 .mhead{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-top:14px}
 @media(max-width:760px){.mhead{grid-template-columns:repeat(2,minmax(0,1fr))}}
 label.f{display:flex;flex-direction:column;gap:4px;font:600 12px "Chakra Petch",sans-serif;color:var(--mute)}
@@ -301,7 +217,161 @@ label.f input,label.f select{min-height:44px;border:1px solid var(--line);border
 .save .go{background:var(--t);border-color:var(--t);color:#0e1116;min-width:180px}
 .save .go:hover{color:#0e1116;filter:brightness(1.1)}
 .msg{font-size:14px;color:var(--mute)}
+
+
+.hl{display:flex;flex-direction:column;gap:6px;margin-top:14px}
+.hi{display:grid;grid-template-columns:44px minmax(0,1fr) auto auto;gap:12px;align-items:center;background:var(--panel2);border-radius:4px;padding:10px 12px;border-left:4px solid var(--mute)}
+.hi.V{border-left-color:var(--ok)}.hi.D{border-left-color:var(--hs)}
+.hi .r{font-family:Teko,sans-serif;font-size:26px;text-align:center}
+.hi.V .r{color:var(--ok)}.hi.D .r{color:var(--hs)}
+.hi b{display:block}
+.hi small{color:var(--mute);font-size:13px}
+.hi .mvp{font:600 13px "Chakra Petch",sans-serif;text-align:right;white-space:nowrap}
+.hi .act{display:flex;gap:6px}
+.hi .act button{min-height:36px;padding:0 10px;font-size:13px}
+@media(max-width:560px){.hi{grid-template-columns:40px minmax(0,1fr)}.hi .mvp,.hi .act{grid-column:2}.hi .mvp{text-align:left}}
+.rules{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;margin-top:14px}
+@media(max-width:760px){.rules{grid-template-columns:minmax(0,1fr)}}
+.rules h3{font-size:18px;margin-bottom:8px}
+.rules ul{margin:0;padding-left:18px;color:#c9d1db;font-size:15px}
+.rules li{margin:4px 0}
+.split{display:flex;height:34px;border-radius:4px;overflow:hidden;margin-top:14px;font:600 13px "Chakra Petch",sans-serif}
+.split div{display:grid;place-items:center;color:#0e1116}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--panel2);border:1px solid var(--t);padding:8px 8px 8px 16px;border-radius:4px;display:none;gap:12px;align-items:center;z-index:9}
+
+
+.who{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;align-items:center}
+.rlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px;margin-top:14px}
+.rm{text-align:left;display:grid;gap:2px;padding:10px 12px;min-height:56px;border-left:4px solid var(--line)}
+.rm small{color:var(--mute);font:500 12px Inter,sans-serif}
+.rm.done{border-left-color:var(--ok)}.rm.todo{border-left-color:var(--t)}
+.rm[aria-pressed=true]{border-color:var(--t);background:#262d38}
+.rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px;margin-top:16px}
+.rc{background:var(--panel2);border:1px solid var(--line);border-left:4px solid var(--pc);border-radius:4px;padding:12px}
+.rc h3{font-size:18px;display:flex;justify-content:space-between;gap:8px}
+.rc h3 small{font:500 13px "Chakra Petch",sans-serif;color:var(--mute)}
+.sl{display:grid;grid-template-columns:110px minmax(0,1fr) 34px;gap:8px;align-items:center;font-size:13px;color:var(--mute);margin-top:4px}
+.sl input{width:100%;height:36px;accent-color:var(--ok)}
+.sl output{font:600 20px Teko,sans-serif;color:var(--ink);text-align:right}
+.priv{background:var(--panel2);border-left:3px solid var(--ct);padding:10px 12px;border-radius:4px;font-size:13px;color:#c9d1db;margin-top:16px}
+
+/* ===== layout de aplicativo (tela cheia) ===== */
+.app{padding:18px clamp(14px,2.2vw,36px) 48px;display:block}
+.sec{background:var(--panel);border:1px solid var(--line);border-top:1px solid var(--line);border-radius:10px;padding:18px 20px}
+.sec h2{font-size:20px;display:flex;align-items:center;gap:10px}
+.sec h2::before{content:"";width:4px;height:18px;border-radius:2px;background:var(--c,var(--t));flex:none}
+.sec .sub{font-size:13px}
+.bar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:14px;padding:8px clamp(14px,2.2vw,36px);background:rgba(14,17,22,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);flex:none}
+.brand img{width:40px;height:40px;border-radius:50%;box-shadow:0 0 0 2px var(--t)}
+.brand b{display:block;font:700 15px "Chakra Petch",sans-serif;color:var(--t);line-height:1.1}
+.brand small{display:block;font-size:12px;color:var(--mute)}
+.bar .tabs{flex:1;justify-content:center}
+.tabs a{display:flex;align-items:center;gap:6px}
+.tabs .cnt{min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:#ff4b3a;color:#fff;font:700 12px/20px "Chakra Petch",sans-serif;text-align:center}
+.tabs .cnt[hidden],.tabs a[hidden]{display:none}
+.toolbar{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.toolbar h1{font-size:clamp(26px,2.4vw,34px)}
+.toolbar .meta2{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:4px}
+.toolbar .status{margin:0;font-size:13px;color:var(--mute)}
+.toolbar .ex{padding:3px 8px;border-radius:3px;background:rgba(229,168,59,.14);color:var(--t);font-size:12px}
+.toolbar .filt[hidden]{display:none}
+.filt{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:4px;gap:2px}
+.filt button{border:0;background:transparent;min-height:36px}
+.filt button[aria-pressed=true]{background:var(--panel2);color:var(--t)}
+.kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+.kpi2{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:flex;flex-direction:column;justify-content:space-between;min-height:104px}
+.kpi2 small{font:600 12px "Chakra Petch",sans-serif;color:var(--mute)}
+.kpi2 .num{font-size:46px;color:var(--ink)}
+.kpi2 .num.t{color:var(--t)}
+.kpi2 .form{margin-top:8px}
+.g-main{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:14px;margin-top:14px;align-items:stretch}
+.g-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:14px;align-items:start}
+.g-part{display:grid;grid-template-columns:minmax(0,2fr) minmax(320px,1fr);gap:14px;align-items:start}
+.g-part .side{position:sticky;top:76px;max-height:calc(100vh - 92px);overflow:auto}
+.g-jog{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:14px;margin-top:6px;align-items:start}
+#rankCard table td{padding:10px}
+#rankCard .ex2{font-size:12px;color:var(--mute);margin-top:8px}
+#evo{min-height:320px}
+#jogador .drills{grid-template-columns:minmax(0,1fr);margin-top:12px}
+.pgrid{align-items:start}
+.focus{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}
+.view[hidden]{display:none}
+@media(max-width:1300px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.kpis .kpi2:last-child{grid-column:span 2}.g-3{grid-template-columns:repeat(2,minmax(0,1fr))}.g-jog{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.g-jog>:last-child{grid-column:1/-1}}
+@media(max-width:1100px){.g-main,.g-part{grid-template-columns:minmax(0,1fr)}.g-part .side{position:static;max-height:none}.bar .tabs{justify-content:flex-start}}
+@media(max-width:760px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.kpis .kpi2:last-child{grid-column:1/-1}.g-3,.g-jog{grid-template-columns:minmax(0,1fr)}.brand span{display:none}.sec{padding:16px}.kpi2 .num{font-size:38px}}
 </style>
+<header class="bar">
+  <a class="brand" href="#geral"><img src="img/logo.png" alt=""><span><b>Redondo dos Taz</b><small>Painel do time</small></span></a>
+  <nav class="tabs" id="tabs"><a href="#geral">Visão geral</a><a href="#jogadores">Jogadores</a><a href="#avaliar">Avaliar<span class="cnt" id="tabCnt" hidden></span></a><a href="#partidas">Partidas</a><a href="#regras">Regras</a><a href="#admin" id="tabAdm" hidden>Admin</a></nav>
+  <a class="cta" href="#partidas"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v12M2 8h12" stroke="currentColor" stroke-width="2.5"/></svg><span>Registrar partida</span></a>
+  <button type="button" class="me-btn" id="meBtn" aria-label="Meu perfil"><span class="av" id="navAv"></span><span class="me-n" id="navName">Meu perfil</span></button>
+</header>
+<div class="pend" id="pend" hidden></div>
+<main class="app">
+  <div class="toolbar">
+    <div><h1 id="vTitle">Visão geral</h1><div class="meta2"><span class="status" id="status">Conectando…</span><span class="ex" id="exNote" hidden>Dados de exemplo — somem com a primeira partida registrada</span></div></div>
+    <div class="filt" id="filt"><button data-f="all" aria-pressed="true">Todas</button><button data-f="10" aria-pressed="false">Últimas 10</button><button data-f="Premier" aria-pressed="false">Premier</button><button data-f="FACEIT" aria-pressed="false">FACEIT</button></div>
+  </div>
+
+  <div class="view" data-view="geral">
+    <div class="kpis">
+      <div class="kpi2"><small>Partidas</small><span class="num" id="kN">0</span></div>
+      <div class="kpi2"><small>Vitórias</small><span class="num t" id="kW">–</span></div>
+      <div class="kpi2"><small>Nota média do time</small><span class="num" id="kT">–</span></div>
+      <div class="kpi2"><small>Melhor mapa</small><span class="num" id="kM" style="font-size:34px">–</span></div>
+      <div class="kpi2"><small>Últimos resultados</small><div class="form" id="formStrip" aria-label="Últimos resultados"></div></div>
+    </div>
+    <div class="g-main">
+      <section class="sec" id="rankCard" style="--c:var(--t)">
+        <h2>Ranking do time</h2>
+      <div class="scroll"><table>
+        <thead><tr><th>#</th><th>Jogador</th><th>Nota</th><th>Tend.</th><th class="hide-s">K/D</th><th class="hide-s">ADR</th><th>Jogos</th><th class="hide-s">Últimas</th></tr></thead>
+        <tbody id="rank"></tbody>
+      </table></div>
+      </section>
+      <section class="sec" id="evolucao" style="--c:var(--ct)">
+    <h2>Evolução da nota por partida</h2>
+    <p class="sub">Clique nos nomes para ligar ou desligar cada jogador. A linha tracejada é a média do time.</p>
+    <div class="chips" id="evoChips"></div>
+    <svg class="chart" id="evo" height="300" role="img" aria-label="Gráfico de evolução da nota"></svg>
+      </section>
+    </div>
+    <div class="g-3" id="time">
+      <section class="sec" style="--c:var(--ok)"><h2>Critérios coletivos <span class="sub" style="font-weight:400">média 0–10</span></h2><div id="crit" style="margin-top:8px"></div><div class="tip" id="ctip"></div></section>
+      <section class="sec" style="--c:var(--ok)"><h2>Aproveitamento por mapa</h2><div id="maps" style="margin-top:8px"></div></section>
+      <section class="sec" style="--c:var(--hs)"><h2>Foco de treino</h2><p class="sub">O ponto mais abaixo de cada um. Clique para ver o plano.</p><div class="focus" id="focus"></div></section>
+    </div>
+  </div>
+
+  <div class="view" data-view="jogadores" hidden>
+    <section class="sec" id="jogador">
+      <h2>Raio-X do jogador</h2>
+      <p class="sub">Compara o jogador com a média do time. Critérios coletivos de 0 a 10: média dos colegas quando a partida tem 2+ avaliações anônimas, senão a nota do capitão.</p>
+      <div class="chips" id="pChips"></div>
+      <div class="g-jog">
+        <div class="sec" style="background:var(--panel2)"><svg class="chart" id="radar" viewBox="0 0 440 330" role="img" aria-label="Radar do jogador"></svg>
+          <div class="lg"><span style="--lc:var(--t)" id="lgP">Jogador</span><span style="--lc:#8b96a5">Média do time</span></div></div>
+        <div class="sec" style="background:var(--panel2)"><div class="pstat" id="pstat" style="margin-top:0"></div><div id="pbars" style="margin-top:14px"></div></div>
+        <div class="sec" style="background:var(--panel2)"><h2 id="drTitle" style="font-size:18px">Treino recomendado</h2><p class="sub" id="drSub"></p><div class="tip" id="ptip"></div><div class="drills" id="drills"></div></div>
+      </div>
+    </section>
+  </div>
+
+  <div class="view" data-view="avaliar" hidden>
+  <section class="sec" id="avaliar" style="--c:var(--ok)">
+    <h2>Avaliar colegas — anônimo</h2>
+    <p class="sub">Depois da partida, cada um dá de 0 a 10 para os companheiros que jogaram com ele, olhando os números e o que viu em jogo. Ninguém vê quem deu cada nota, nem os administradores: o painel só mostra médias, e só quando o jogador tem 2 ou mais avaliações na partida.</p>
+    <div class="who" id="who"></div>
+    <div class="rlist" id="rlist"></div>
+    <form id="rf"></form>
+    <div class="priv"><b>Como o anonimato funciona:</b> cada nota é gravada só com a partida e o jogador avaliado, sem a sua conta e sem horário. O site guarda apenas que a sua conta já avaliou aquela partida (para ninguém votar duas vezes), numa tabela que nenhuma tela do site lê, nem a dos administradores. Cada login fica ligado a um jogador, escolhido na criação da conta; para trocar, peça ao Mattz. A avaliação enviada não pode ser alterada.</div>
+  </section>
+  </div>
+
+  <div class="view" data-view="partidas" hidden>
+    <div class="g-part">
+      <div>
   <section class="sec" id="registrar">
     <h2 id="fTitle">Registrar partida</h2>
     <p class="sub">Só os administradores registram partidas. Marque quem jogou, copie K/A/D do scoreboard e dê as notas de 1 a 5 do coletivo (ideal: decidir em conversa rápida no fim da partida).</p>
@@ -324,75 +394,21 @@ label.f input,label.f select{min-height:44px;border:1px solid var(--line);border
       <div class="share" id="share" hidden><span class="sp" id="shareTxt"></span><a id="shareWa" href="#" target="_blank" rel="noopener">Avisar no WhatsApp</a><button type="button" id="shareCopy">Copiar mensagem</button></div>
     </form>
   </section>
-
-<style>
-.hl{display:flex;flex-direction:column;gap:6px;margin-top:14px}
-.hi{display:grid;grid-template-columns:44px minmax(0,1fr) auto auto;gap:12px;align-items:center;background:var(--panel2);border-radius:4px;padding:10px 12px;border-left:4px solid var(--mute)}
-.hi.V{border-left-color:var(--ok)}.hi.D{border-left-color:var(--hs)}
-.hi .r{font-family:Teko,sans-serif;font-size:26px;text-align:center}
-.hi.V .r{color:var(--ok)}.hi.D .r{color:var(--hs)}
-.hi b{display:block}
-.hi small{color:var(--mute);font-size:13px}
-.hi .mvp{font:600 13px "Chakra Petch",sans-serif;text-align:right;white-space:nowrap}
-.hi .act{display:flex;gap:6px}
-.hi .act button{min-height:36px;padding:0 10px;font-size:13px}
-@media(max-width:560px){.hi{grid-template-columns:40px minmax(0,1fr)}.hi .mvp,.hi .act{grid-column:2}.hi .mvp{text-align:left}}
-.rules{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;margin-top:14px}
-@media(max-width:760px){.rules{grid-template-columns:minmax(0,1fr)}}
-.rules h3{font-size:18px;margin-bottom:8px}
-.rules ul{margin:0;padding-left:18px;color:#c9d1db;font-size:15px}
-.rules li{margin:4px 0}
-.split{display:flex;height:34px;border-radius:4px;overflow:hidden;margin-top:14px;font:600 13px "Chakra Petch",sans-serif}
-.split div{display:grid;place-items:center;color:#0e1116}
-.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--panel2);border:1px solid var(--t);padding:8px 8px 8px 16px;border-radius:4px;display:none;gap:12px;align-items:center;z-index:9}
-</style>
-<style>
-.who{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;align-items:center}
-.rlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px;margin-top:14px}
-.rm{text-align:left;display:grid;gap:2px;padding:10px 12px;min-height:56px;border-left:4px solid var(--line)}
-.rm small{color:var(--mute);font:500 12px Inter,sans-serif}
-.rm.done{border-left-color:var(--ok)}.rm.todo{border-left-color:var(--t)}
-.rm[aria-pressed=true]{border-color:var(--t);background:#262d38}
-.rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px;margin-top:16px}
-.rc{background:var(--panel2);border:1px solid var(--line);border-left:4px solid var(--pc);border-radius:4px;padding:12px}
-.rc h3{font-size:18px;display:flex;justify-content:space-between;gap:8px}
-.rc h3 small{font:500 13px "Chakra Petch",sans-serif;color:var(--mute)}
-.sl{display:grid;grid-template-columns:110px minmax(0,1fr) 34px;gap:8px;align-items:center;font-size:13px;color:var(--mute);margin-top:4px}
-.sl input{width:100%;height:36px;accent-color:var(--ok)}
-.sl output{font:600 20px Teko,sans-serif;color:var(--ink);text-align:right}
-.priv{background:var(--panel2);border-left:3px solid var(--ct);padding:10px 12px;border-radius:4px;font-size:13px;color:#c9d1db;margin-top:16px}
-</style>
-  <section class="sec" id="admins" hidden style="--c:var(--ct)">
-    <h2>Administração</h2>
-    <h3 style="font-size:18px;margin-top:10px">Logins dos jogadores</h3>
-    <p class="sub">Cada jogador entra com a própria tag e senha. Login novo ou senha zerada começa com <b>123456</b>, e o site obriga a trocar no primeiro acesso.</p>
-    <div id="accList" style="margin-top:12px;display:flex;flex-direction:column;gap:6px"></div>
-    <p class="msg" id="accMsg" style="margin-top:8px"></p>
-    <h3 style="font-size:18px;margin-top:22px">Administradores</h3>
-    <p class="sub">Quem está aqui registra, edita e apaga partidas e cuida dos logins.</p>
-    <div id="admList" style="margin-top:12px;display:flex;flex-direction:column;gap:6px"></div>
-    <form id="admForm" class="save"><label class="f" style="flex:1 1 240px">Tag do CS<select name="tag" required></select></label><button class="go" type="submit" style="align-self:end">Tornar admin</button><span class="msg" id="admMsg"></span></form>
-  </section>
-
   <section class="sec" id="regInfo" hidden style="--c:var(--t)">
     <h2>Registro de partidas</h2>
     <p class="sub">Só os administradores do site (o Mattz e quem ele adicionar) registram, editam e apagam partidas. Assim que uma partida aparecer no histórico, você já pode avaliar seus colegas aqui embaixo.</p>
   </section>
-
-  <section class="sec" id="avaliar" style="--c:var(--ok)">
-    <h2>Avaliar colegas — anônimo</h2>
-    <p class="sub">Depois da partida, cada um dá de 0 a 10 para os companheiros que jogaram com ele, olhando os números e o que viu em jogo. Ninguém vê quem deu cada nota, nem os administradores: o painel só mostra médias, e só quando o jogador tem 2 ou mais avaliações na partida.</p>
-    <div class="who" id="who"></div>
-    <div class="rlist" id="rlist"></div>
-    <form id="rf"></form>
-    <div class="priv"><b>Como o anonimato funciona:</b> cada nota é gravada só com a partida e o jogador avaliado, sem a sua conta e sem horário. O site guarda apenas que a sua conta já avaliou aquela partida (para ninguém votar duas vezes), numa tabela que nenhuma tela do site lê, nem a dos administradores. Cada login fica ligado a um jogador, escolhido na criação da conta; para trocar, peça ao Mattz. A avaliação enviada não pode ser alterada.</div>
-  </section>
-
+      </div>
+      <div class="side">
   <section class="sec" id="historico" style="--c:var(--mute)">
     <h2>Histórico de partidas</h2>
     <div class="hl" id="hist"></div>
   </section>
+      </div>
+    </div>
+  </div>
 
+  <div class="view" data-view="regras" hidden>
   <section class="sec" id="regras" style="--c:var(--ct)">
     <h2>Como a nota funciona</h2>
     <div class="split"><div style="flex:50;background:var(--ct)">Desempenho individual · 50</div><div style="flex:50;background:var(--t)">Jogo coletivo · 50</div></div>
@@ -420,6 +436,21 @@ label.f input,label.f select{min-height:44px;border:1px solid var(--line);border
     </div>
     <p class="sub" style="margin-top:14px"><b>Tendência</b> = média das últimas 5 partidas do jogador menos a média das 5 anteriores. ▲ verde é evolução.</p>
   </section>
+  </div>
+
+  <div class="view" data-view="admin" hidden>
+  <section class="sec" id="admins" hidden style="--c:var(--ct)">
+    <h2>Administração</h2>
+    <h3 style="font-size:18px;margin-top:10px">Logins dos jogadores</h3>
+    <p class="sub">Cada jogador entra com a própria tag e senha. Login novo ou senha zerada começa com <b>123456</b>, e o site obriga a trocar no primeiro acesso.</p>
+    <div id="accList" style="margin-top:12px;display:flex;flex-direction:column;gap:6px"></div>
+    <p class="msg" id="accMsg" style="margin-top:8px"></p>
+    <h3 style="font-size:18px;margin-top:22px">Administradores</h3>
+    <p class="sub">Quem está aqui registra, edita e apaga partidas e cuida dos logins.</p>
+    <div id="admList" style="margin-top:12px;display:flex;flex-direction:column;gap:6px"></div>
+    <form id="admForm" class="save"><label class="f" style="flex:1 1 240px">Tag do CS<select name="tag" required></select></label><button class="go" type="submit" style="align-self:end">Tornar admin</button><span class="msg" id="admMsg"></span></form>
+  </section>
+  </div>
 </main>
 <style>
 .pf{position:fixed;inset:0;z-index:40;background:rgba(5,7,10,.72);display:grid;place-items:center;padding:16px;overflow:auto}
@@ -461,9 +492,9 @@ label.f input,label.f select{min-height:44px;border:1px solid var(--line);border
 <div class="toast" id="toast"><span id="toastTxt"></span><button id="undo">Desfazer</button></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="js/supabase-config.js?v=11"></script>
-<script src="js/login-fx.js?v=11"></script>
-<script src="js/supabase-adapter.js?v=11"></script>
+<script src="js/supabase-config.js?v=12"></script>
+<script src="js/login-fx.js?v=12"></script>
+<script src="js/supabase-adapter.js?v=12"></script>
 <script>
 {
 const ROSTER=['Mattz','Luizinho','Tony','V1nox','Dub','Faros','Jambo'];
@@ -537,7 +568,7 @@ function render(){
   if($('pend'))renderPend();
   const ms=view(),all=ROSTER.map(n=>stats(ms,n));renderRate();
   $('exNote').hidden=!sample;
-  $('status').textContent=(sample?'Mostrando exemplo. ':'')+(mode==='db'?'Conectado — todo o time vê os mesmos dados.':mode==='wait'?'Conectando à base do time…':'Salvando só neste navegador.');
+  $('status').textContent=(mode==='db'?'Conectado — todo o time vê os mesmos dados.':mode==='wait'?'Conectando à base do time…':'Salvando só neste navegador.');
   // KPIs
   const W=ms.filter(m=>res(m)==='V').length;
   $('kN').textContent=ms.length;$('kW').textContent=ms.length?Math.round(W/ms.length*100)+'%':'–';
@@ -564,7 +595,7 @@ function drawEvo(ms){
   const x=i=>L+(ms.length===1?(W-L-R)/2:i/(ms.length-1)*(W-L-R)),y=v=>T+(1-v/100)*(H-T-B);
   let s='';[0,25,50,75,100].forEach(v=>{s+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="#2a323d"/><text x="${L-8}" y="${y(v)+4}" fill="#8b96a5" font-size="11" text-anchor="end">${v}</text>`});
   const step=Math.max(1,Math.ceil(ms.length/Math.max(2,Math.floor((W-L-R)/70))));
-  ms.forEach((m,i)=>{if(i%step===0||i===ms.length-1)s+=`<text x="${x(i)}" y="${H-8}" fill="#8b96a5" font-size="11" text-anchor="${i===ms.length-1&&ms.length>1?'end':i===0&&ms.length>1?'start':'middle'}">${fdate(m.date)}</text>`});
+  ms.forEach((m,i)=>{if((i%step===0&&(i===ms.length-1||x(ms.length-1)-x(i)>70))||i===ms.length-1)s+=`<text x="${x(i)}" y="${H-8}" fill="#8b96a5" font-size="11" text-anchor="${i===ms.length-1&&ms.length>1?'end':i===0&&ms.length>1?'start':'middle'}">${fdate(m.date)}</text>`});
   const tavg=ms.map(m=>avg(Object.keys(m.p).map(n=>notaM(m,n))));
   s+=`<polyline points="${tavg.map((v,i)=>x(i)+','+y(v)).join(' ')}" fill="none" stroke="#8b96a5" stroke-width="2" stroke-dasharray="5 5"/>`;
   ROSTER.filter(n=>sel.has(n)).forEach(n=>{const pts=ms.map((m,i)=>m.p[n]?[x(i),y(notaM(m,n))]:null).filter(Boolean);if(!pts.length)return;
@@ -642,7 +673,7 @@ $('evoChips').addEventListener('click',e=>{const b=e.target.closest('[data-p]');
 $('pChips').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(!b)return;pSel=b.dataset.q;render()});
 $('hist').addEventListener('click',async e=>{
   const ed=e.target.dataset.ed,dl=e.target.dataset.del;
-  if(ed){buildForm(matches.find(m=>m.id===ed));$('registrar').scrollIntoView()}
+  if(ed){buildForm(matches.find(m=>m.id===ed));go('partidas')}
   if(dl){const m=matches.find(x=>x.id===dl);try{await delMatch(dl);showToast('Partida apagada',m)}catch(err){showToast('Sem permissão para apagar',null)}}
 });
 function showToast(msg,m){undo=m;$('toastTxt').textContent=msg;$('undo').hidden=!m;const t=$('toast');t.style.display='flex';clearTimeout(tt);tt=setTimeout(()=>t.style.display='none',6000)}
@@ -689,7 +720,7 @@ $('rf').addEventListener('submit',async e=>{
   myRated.add(m.id);rateSel=null;try{db&&db.collection('peer').get()}catch(_){}$('rf').innerHTML='';renderRate();showToast('Avaliação anônima enviada',null);
 });
 function applyReg(){
-  $('registrar').hidden=!canReg;$('admins').hidden=!isAdm;document.querySelector('.nav a.cta').hidden=!canReg;$('regInfo').hidden=canReg;render();
+  $('registrar').hidden=!canReg;$('admins').hidden=!isAdm;document.querySelector('.bar .cta').hidden=!canReg;$('tabAdm').hidden=!isAdm;if(curView==='admin'&&!isAdm)go('geral');$('regInfo').hidden=canReg;render();
 }
 /* ---------- administradores ---------- */
 async function loadAdmins(){
@@ -775,7 +806,7 @@ function drawFocus(all){
   const t=teamRaw(valid);
   $('focus').innerHTML=ROSTER.map((n,i)=>{const s=all[i];if(!s)return '';const w=weak(s,t)[0];return `<button type="button" class="fo" style="--pc:${COL[n]}" data-fo="${n}"><i></i><b>${n}</b><small>${w.k}: ${w.f(w.v)} (time ${w.f(w.tv)})</small></button>`}).join('');
 }
-$('focus').addEventListener('click',e=>{const b=e.target.closest('[data-fo]');if(!b)return;pSel=b.dataset.fo;render();$('jogador').scrollIntoView()});
+$('focus').addEventListener('click',e=>{const b=e.target.closest('[data-fo]');if(!b)return;pSel=b.dataset.fo;render();go('jogadores')});
 
 
 
@@ -787,14 +818,15 @@ function renderPend(){
   let dot=$('meBtn').querySelector('.dot');
   if(l.length){if(!dot){dot=document.createElement('span');dot.className='dot';$('meBtn').appendChild(dot)}dot.textContent=l.length;$('meBtn').setAttribute('aria-label','Meu perfil — '+l.length+' partida(s) para avaliar')}
   else{if(dot)dot.remove();$('meBtn').setAttribute('aria-label','Meu perfil')}
-  bar.hidden=!l.length;
+  bar.hidden=!l.length||curView==='avaliar';
+  $('tabCnt').hidden=!l.length;$('tabCnt').textContent=l.length;
   if(l.length){const m=l[0];bar.innerHTML=`<div><span class="sp"><b>${l.length===1?'Nova partida para avaliar':l.length+' partidas para avaliar'}</b> — ${esc(m.map)} ${m.us}–${m.them} · ${fdate(m.date)} — dê sua nota para os colegas que jogaram com você.</span><button type="button" data-rate="${esc(m.id)}">Avaliar agora</button></div>`}
   const ids=new Set(l.map(m=>m.id));
   if(seenPend){const novas=l.filter(m=>!seenPend.has(m.id));if(novas.length){const m=novas[0];showToast(`Nova partida: ${m.map} ${m.us}–${m.them}. Avalie seus colegas!`,null);
     try{if('Notification' in window&&Notification.permission==='granted'&&document.hidden)new Notification('Redondo dos Taz',{body:`Nova partida para avaliar: ${m.map} ${m.us}–${m.them}`,icon:'img/logo.png'})}catch(e){}}}
   if(myName&&mode==='db'&&!sample)seenPend=ids;
 }
-$('pend').addEventListener('click',e=>{const b=e.target.closest('[data-rate]');if(!b)return;rateSel=b.dataset.rate;renderRate();buildRate();$('avaliar').scrollIntoView()});
+$('pend').addEventListener('click',e=>{const b=e.target.closest('[data-rate]');if(!b)return;go('avaliar');rateSel=b.dataset.rate;renderRate();buildRate()});
 function showShare(m){
   const r=res(m)==='V'?'vitória':res(m)==='D'?'derrota':'empate';
   const url=location.origin+location.pathname;
@@ -837,7 +869,7 @@ function closeProfile(){$('pf').hidden=true;$('meBtn').focus()}
 $('meBtn').addEventListener('click',openProfile);
 $('pfClose').addEventListener('click',closeProfile);
 $('pfNotif').addEventListener('click',async()=>{try{const r=await Notification.requestPermission();$('pfNotif').hidden=true;$('pfMsg').textContent=r==='granted'?'Avisos ativados: com o site aberto, você recebe um aviso quando sair partida nova.':'O navegador não liberou os avisos.'}catch(e){$('pfNotif').hidden=true}});
-$('pf').addEventListener('click',e=>{if(e.target.id==='pf')closeProfile();const g=e.target.closest('[data-go]');if(g){closeProfile();$(g.dataset.go).scrollIntoView()}});
+$('pf').addEventListener('click',e=>{if(e.target.id==='pf')closeProfile();const g=e.target.closest('[data-go]');if(g){closeProfile();go(g.dataset.go)}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('pf').hidden)closeProfile()});
 $('pfPhoto').addEventListener('click',()=>$('pfFile').click());$('pfAvBtn').addEventListener('click',()=>$('pfFile').click());
 function squarePng(file){return new Promise((ok,bad)=>{const img=new Image();img.onload=()=>{const c=document.createElement('canvas');c.width=c.height=256;const k=Math.min(img.width,img.height);c.getContext('2d').drawImage(img,(img.width-k)/2,(img.height-k)/2,k,k,0,0,256,256);c.toBlob(b=>b?ok(b):bad(new Error('imagem inválida')),'image/png');URL.revokeObjectURL(img.src)};img.onerror=()=>bad(new Error('não consegui abrir a imagem'));img.src=URL.createObjectURL(file)})}
@@ -847,8 +879,24 @@ $('pfFile').addEventListener('change',async e=>{const f=e.target.files[0];e.targ
   try{await window.redondoUploadAvatar(await squarePng(f));avVer=Date.now();$('pfMsg').textContent='Foto atualizada!';renderMe();renderProfile()}
   catch(err){$('pfMsg').textContent='Não consegui enviar a foto: '+rpcErr(err)}});
 /* aba ativa na navegação */
-{const tabs=[...document.querySelectorAll('#tabs a')];const io=new IntersectionObserver(es=>{es.forEach(en=>{if(en.isIntersecting){tabs.forEach(t=>t.classList.toggle('on',t.getAttribute('href')==='#'+en.target.id));const on=tabs.find(t=>t.classList.contains('on'));if(on)on.scrollIntoView({block:'nearest',inline:'nearest'})}})},{rootMargin:'-45% 0px -50% 0px'});
- ['evolucao','jogador','time','avaliar','historico','regras'].forEach(id=>{const el=$(id);if(el)io.observe(el)})}
+/* ---------- telas ---------- */
+const VIEWS={geral:'Visão geral',jogadores:'Jogadores',avaliar:'Avaliar colegas',partidas:'Partidas',regras:'Como a nota funciona',admin:'Administração'};
+let curView='geral';
+function go(v){
+  if(!VIEWS[v]||(v==='admin'&&!isAdm))v='geral';
+  curView=v;
+  document.querySelectorAll('.view').forEach(el=>{el.hidden=el.dataset.view!==v});
+  document.querySelectorAll('#tabs a').forEach(t=>t.classList.toggle('on',t.getAttribute('href')==='#'+v));
+  $('vTitle').textContent=VIEWS[v];
+  $('filt').hidden=!(v==='geral'||v==='jogadores');
+  if(location.hash!=='#'+v&&!/type=recovery/.test(location.hash))history.replaceState(null,'','#'+v);
+  window.scrollTo(0,0);
+  if(v==='geral')requestAnimationFrame(()=>drawEvo(view()));
+  try{renderPend()}catch(e){}
+}
+addEventListener('hashchange',()=>go(location.hash.slice(1)));
+document.querySelector('.bar .cta').addEventListener('click',e=>{e.preventDefault();go('partidas');setTimeout(()=>{const f=document.querySelector('#mf input[name=map]');if(f)f.focus()},50)});
+go(location.hash.slice(1)||'geral');
 /* ---------- início ---------- */
 buildForm(null);
 setData(local.get());
