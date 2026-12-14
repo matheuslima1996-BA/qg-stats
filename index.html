@@ -480,6 +480,14 @@ button:disabled{opacity:.4;cursor:default}
 .gloss summary{cursor:pointer;list-style:none;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}.gloss summary::-webkit-details-marker{display:none}
 .glist{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px;margin-top:12px}
 .glist div{background:var(--panel2);border-radius:6px;padding:8px 12px;font-size:13px;color:#c9d1db}.glist b{display:block;font:700 14px "Chakra Petch",sans-serif;color:var(--ink)}
+.sghead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:22px 0 4px}
+.sgfil{display:flex;gap:6px}.sgfil button{background:var(--panel2);border:1px solid var(--line);color:var(--mut);border-radius:6px;padding:6px 14px;font:600 13px "Chakra Petch",sans-serif;cursor:pointer}.sgfil button[aria-pressed=true]{color:var(--ink);border-color:var(--ac);background:color-mix(in srgb,var(--ac) 18%,transparent)}
+.sg .sgtop{display:flex;gap:6px;margin-bottom:6px}.sgside,.sgtipo{font:700 11px "Chakra Petch",sans-serif;letter-spacing:.06em;text-transform:uppercase;border-radius:4px;padding:2px 8px}
+.sgside{background:var(--c);color:#111}.sgtipo{background:var(--panel2);color:var(--mut)}
+.sg h4{font:700 12px "Chakra Petch",sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);margin:12px 0 6px}
+.sgq{font-size:14px;color:#c9d1db;margin-top:4px}.sgf{display:grid;gap:6px}.sgf div{background:var(--panel2);border-radius:6px;padding:7px 10px;font-size:13px;color:#c9d1db}.sgf b{color:var(--ink);margin-right:6px}
+.sge li{color:#e8b4a8;font-size:13.5px;margin-left:18px;list-style:disc}.sgpro{margin-top:12px;font-size:13.5px;color:#c9d1db;border-left:3px solid var(--c);padding:6px 10px;background:var(--panel2);border-radius:0 6px 6px 0}
+.sgsrc a{color:var(--ct)}
 .roles{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px;margin-top:10px}
 .roles div{background:var(--panel2);border-radius:6px;padding:10px 12px;font-size:14px;color:#c9d1db}.roles b{display:block;font:700 16px "Chakra Petch",sans-serif;color:var(--ink)}
 </style>
@@ -708,10 +716,10 @@ button:disabled{opacity:.4;cursor:default}
 <div class="toast" id="toast"><span id="toastTxt"></span><button id="undo">Desfazer</button></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="js/supabase-config.js?v=24"></script>
-<script src="js/login-fx.js?v=24"></script>
-<script src="js/mapas.js?v=24"></script>
-<script src="js/supabase-adapter.js?v=24"></script>
+<script src="js/supabase-config.js?v=25"></script>
+<script src="js/login-fx.js?v=25"></script>
+<script src="js/mapas.js?v=25"></script>
+<script src="js/supabase-adapter.js?v=25"></script>
 <script>
 {
 let ROSTER=['Mattz','Luizinho','Tony','V1nox','Dub','Faros','Jambo'];
@@ -1268,16 +1276,29 @@ function stCard(x,own){const steps=Array.isArray(x.steps)?x.steps:[];
   ${x.link&&/^https:\/\//.test(x.link)?`<p class="sub" style="margin-top:8px">Fonte: <a href="${esc(x.link)}" target="_blank" rel="noopener" style="color:var(--ct)">${esc(x.fonteNome||x.link.replace(/^https:\/\/(www\.)?/,'').split('/')[0])}</a></p>`:''}
   ${own&&canStrat()?`<div class="save" style="margin-top:10px"><button type="button" data-sted="${esc(x.id)}">Editar</button><button type="button" data-stdel="${esc(x.id)}">Apagar</button></div>`:''}
   ${!own&&canStrat()?`<div class="save" style="margin-top:10px"><button type="button" data-stimp="${esc(x.k)}">Adicionar ao time</button></div>`:''}</section>`}
+let sgSide='todas';
+function sgSteps(x){return [...(x.funcoes||[]).map(([a,b])=>'Função — '+a+': '+b),...(x.passos||[]),...(x.erros||[]).map(e=>'Evite: '+e)]}
+function sgCard(x,k){const c=x.lado==='CT'?'var(--ct)':'var(--t)';
+  return `<section class="sec strat sg" style="--c:${c}"><div class="sgtop"><span class="sgside">${x.lado}</span><span class="sgtipo">${esc(x.tipo||'')}</span></div><h3>${esc(x.titulo)}</h3>
+  ${x.quando?`<p class="sgq"><b>Quando usar:</b> ${esc(x.quando)}</p>`:''}
+  ${(x.funcoes||[]).length?`<h4>Quem faz o quê</h4><div class="sgf">${x.funcoes.map(([a,b])=>`<div><b>${esc(a)}</b><span>${esc(b)}</span></div>`).join('')}</div>`:''}
+  <h4>Passo a passo</h4><ol>${(x.passos||[]).map(i=>`<li>${esc(i)}</li>`).join('')}</ol>
+  ${(x.erros||[]).length?`<h4>Erros comuns</h4><ul class="sge">${x.erros.map(i=>`<li>${esc(i)}</li>`).join('')}</ul>`:''}
+  ${x.pro?`<p class="sgpro"><b>Dos profissionais:</b> ${esc(x.pro)}</p>`:''}
+  <p class="sub sgsrc">Fontes: ${(x.fontes||[]).map(([n,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(n)}</a>`).join(' · ')}</p>
+  ${canStrat()?`<div class="save" style="margin-top:10px"><button type="button" data-stimp="${esc(k)}">Adicionar ao time</button></div>`:''}</section>`}
 function renderMapas(){
   const M=window.QG_MAPAS||[];if(!M.length)return;
   $('mTabs').innerHTML=M.map(m=>`<button type="button" data-map="${m.id}" aria-pressed="${m.id===mapSel}">${m.nome}</button>`).join('');
   const m=M.find(x=>x.id===mapSel)||M[0];
   const mine=strats.filter(x=>x.map===m.id);
-  const sug=(m.sug||[]).map((x,i)=>({k:m.id+'|'+i,side:x.lado,title:x.titulo,steps:x.passos,link:x.fonte[1],fonteNome:x.fonte[0]}));
+  const sug=(m.sug||[]).map((x,i)=>[x,m.id+'|'+i]).filter(([x])=>sgSide==='todas'||x.lado===sgSide);
   const ed=stEdit?strats.find(x=>x.id===stEdit):null;
   $('mBody').innerHTML=`<div class="mhead2"><div><h2 style="font-size:26px">${m.nome}</h2><p>Estratégias do time em cima; embaixo, sugestões tiradas de guias públicos (cada uma com a fonte).</p></div><a class="ext" href="https://csnades.gg/${m.id}" target="_blank" rel="noopener">Ver lineups no csnades.gg ↗</a></div>
   <details class="sec gloss" style="--c:var(--ok);margin-bottom:14px" open><summary><h2 style="display:inline-flex">Lugares do mapa</h2> <span class="sub">o nome entre parênteses é o que aparece no radar do jogo</span></summary>
     <div class="glist">${(m.lugares||[]).map(([n,d])=>`<div><b>${esc(n)}</b><span>${esc(d)}</span></div>`).join('')}</div></details>
+  <details class="sec gloss" style="--c:var(--ct);margin-bottom:14px"><summary><h2 style="display:inline-flex">Termos de estratégia</h2> <span class="sub">default, split, trade, retake… em uma linha cada</span></summary>
+    <div class="glist">${(window.QG_TERMOS||[]).map(([n,d])=>`<div><b>${esc(n)}</b><span>${esc(d)}</span></div>`).join('')}</div></details>
   <h3 style="font-size:18px;margin-bottom:8px">Estratégias do time</h3>
   ${stErr?'<p class="sub">Rode o SQL das estratégias no Supabase para ativar esta parte.</p>':''}
   <div class="mgrid">${mine.map(x=>stCard(x,true)).join('')||'<p class="sub">Nenhuma estratégia do time neste mapa ainda.'+(canStrat()?' Crie uma abaixo ou importe uma sugestão.':' O admin do time cadastra aqui.')+'</p>'}</div>
@@ -1287,18 +1308,20 @@ function renderMapas(){
     <label class="f full">Passos (um por linha)<textarea name="steps" required rows="5" placeholder="Smoke na base CT, no Jungle e na Escada (Stairs)&#10;3 pela Rampa e 2 pelo Palácio&#10;...">${ed?esc((ed.steps||[]).join('\n')):''}</textarea></label>
     <label class="f full">Link de referência (opcional)<input name="link" type="url" placeholder="https://..." value="${ed&&ed.link?esc(ed.link):''}"></label></div>
     <div class="save"><button class="go" type="submit">${ed?'Salvar alterações':'Adicionar estratégia'}</button>${ed?'<button type="button" id="stCancel">Cancelar</button>':''}<span class="msg" id="stMsg"></span></div></form>`:''}
-  <h3 style="font-size:18px;margin:22px 0 8px">Sugestões pesquisadas</h3>
-  <div class="mgrid">${sug.map(x=>stCard(x,false)).join('')}</div>`;
+  <div class="sghead"><h3 style="font-size:18px">Sugestões pesquisadas</h3><div class="sgfil">${['todas','TR','CT'].map(v=>`<button type="button" data-sgside="${v}" aria-pressed="${sgSide===v}">${v==='todas'?'Todas':v}</button>`).join('')}</div></div>
+  <p class="sub" style="margin-bottom:10px">Montadas a partir de guias com dados de partidas, análises de times profissionais e guias de posição. Cada card tem as fontes.</p>
+  <div class="mgrid">${sug.map(([x,k])=>sgCard(x,k)).join('')}</div>`;
   $('roles').innerHTML=(window.QG_FUNCOES||[]).map(f=>`<div><b>${f.nome}</b>${f.d}</div>`).join('');
 }
 $('mTabs').addEventListener('click',e=>{const b=e.target.closest('[data-map]');if(!b)return;mapSel=b.dataset.map;stEdit=null;renderMapas()});
 $('mBody').addEventListener('click',async e=>{
-  const ed=e.target.dataset.sted,dl=e.target.dataset.stdel,im=e.target.dataset.stimp;
+  const ed=e.target.dataset.sted,dl=e.target.dataset.stdel,im=e.target.dataset.stimp,sd=e.target.dataset.sgside;
+  if(sd){sgSide=sd;renderMapas();return}
   if(e.target.id==='stCancel'){stEdit=null;renderMapas();return}
   if(ed){stEdit=ed;renderMapas();$('stForm').scrollIntoView({block:'center'});return}
   if(dl){const {error}=await sb.from('team_strats').delete().eq('id',dl);if(error){showToast('Não consegui apagar: '+rpcErr(error),null);return}loadStrats();return}
   if(im){const [mid,i]=im.split('|'),m=(window.QG_MAPAS||[]).find(x=>x.id===mid),x=m&&m.sug[+i];if(!x)return;e.target.disabled=true;
-    const {error}=await sb.from('team_strats').insert({team:curTeam,map:mid,side:x.lado,title:x.titulo,steps:x.passos,link:x.fonte[1]});
+    const {error}=await sb.from('team_strats').insert({team:curTeam,map:mid,side:x.lado,title:(x.tipo?x.tipo+': ':'')+x.titulo.replace(/^(Default|Setup CT): /,''),steps:sgSteps(x),link:(x.fontes&&x.fontes[0]&&x.fontes[0][1])||null});
     if(error){showToast('Não consegui adicionar: '+rpcErr(error),null);e.target.disabled=false;return}showToast('Estratégia adicionada ao time',null);loadStrats()}
 });
 $('mBody').addEventListener('submit',async e=>{if(e.target.id!=='stForm')return;e.preventDefault();const f=e.target;
