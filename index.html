@@ -259,6 +259,19 @@ label.f input,label.f select{min-height:44px;border:1px solid var(--line);border
 
 
 button:disabled{opacity:.4;cursor:default}
+/* medalhas e resumo */
+.g-2w{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:14px;margin-top:14px;align-items:stretch}
+@media(max-width:1100px){.g-2w{grid-template-columns:minmax(0,1fr)}}
+.medals{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px;margin-top:10px}
+.md{display:flex;gap:10px;align-items:center;background:var(--panel2);border-radius:8px;padding:10px 12px;border:1px solid var(--line)}
+.md svg{flex:none}
+.md small{display:block;font:600 11px "Chakra Petch",sans-serif;color:var(--mute)}
+.md b{display:block;font:700 16px "Chakra Petch",sans-serif}
+.md span{display:block;font-size:12px;color:#c9d1db}
+.md.off{opacity:.45}
+.md.team{border-color:color-mix(in srgb,var(--ok) 45%,transparent)}
+.sum{white-space:pre-wrap;font:14px/1.6 Inter,sans-serif;color:#d9dee5;background:var(--panel2);border-radius:8px;padding:12px 14px;margin:10px 0 0}
+.wa{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:4px;background:#25d366;color:#0e1116;font:700 14px "Chakra Petch",sans-serif;text-decoration:none}
 /* ===== temas por time ===== */
 :root[data-team=taz]{--bg:#130c0d;--panel:#1d1315;--panel2:#26191c;--line:#3b2629;--t:#ff5a4f}
 :root[data-team=star]{--bg:#0f0c18;--panel:#181326;--panel2:#211a33;--line:#33294d;--t:#a98bff}
@@ -317,19 +330,20 @@ button:disabled{opacity:.4;cursor:default}
 #jogador .drills{grid-template-columns:minmax(0,1fr);margin-top:12px}
 .pgrid{align-items:start}
 .ptab{display:flex;flex-direction:column;gap:6px;grid-column:1/-1}
-.ph,.pr{display:grid;grid-template-columns:28px minmax(110px,1.6fr) repeat(4,minmax(52px,1fr)) 56px;gap:8px;align-items:center}
+.ph,.pr{display:grid;grid-template-columns:28px minmax(110px,1.6fr) repeat(4,minmax(52px,1fr)) minmax(100px,1.1fr) 56px;gap:8px;align-items:center}
 .ph{font:600 12px "Chakra Petch",sans-serif;color:var(--mute);padding:0 12px}
 .ph span:nth-child(n+3){text-align:center}
 .pr{background:var(--panel2);border:1px solid var(--line);border-left:4px solid var(--pc);border-radius:6px;padding:8px 12px}
 .pr input[type=checkbox]{width:22px;height:22px;accent-color:var(--t);margin:0}
 .pr input[type=number]{min-height:44px;width:100%;border:1px solid var(--line);border-radius:4px;background:var(--bg);font-size:16px;padding:0 6px;text-align:center;color:var(--ink)}
+.pr .rsel{min-height:44px;width:100%;border:1px solid var(--line);border-radius:4px;background:var(--bg);color:var(--ink);font-size:14px;padding:0 4px}
 .pr.off{opacity:.45}.pr.off input[type=number]{pointer-events:none}
 .pn2{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.pn2 b{font:600 16px "Chakra Petch",sans-serif}
 .me2{color:var(--t);font-size:12px}
 .pr .live{font-family:Teko,sans-serif;font-size:28px;color:var(--t);text-align:center;line-height:1}
 .pr input[type=number]::-webkit-inner-spin-button,.pr input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}.pr input[type=number]{-moz-appearance:textfield}
 .prov{color:var(--t);border:1px solid rgba(229,168,59,.5);border-radius:3px;padding:0 5px;font-size:11px}
-@media(max-width:560px){.ph,.pr{grid-template-columns:22px minmax(64px,1fr) repeat(4,minmax(38px,.8fr)) 34px;gap:4px}.pr .live{font-size:22px}.pr{padding:8px}.pr input[type=number]{padding:0 2px;font-size:15px}.ph{padding:0 8px}}
+@media(max-width:560px){.ph,.pr{grid-template-columns:22px minmax(64px,1fr) repeat(4,minmax(38px,.8fr)) 34px;gap:4px}.pr .rsel,.ph span:nth-child(7){display:none}.pr .live{font-size:22px}.pr{padding:8px}.pr input[type=number]{padding:0 2px;font-size:15px}.ph{padding:0 8px}}
 .focus{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}
 .view[hidden]{display:none}
 @media(max-width:1300px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.kpis .kpi2:last-child{grid-column:span 2}.g-3{grid-template-columns:repeat(2,minmax(0,1fr))}.g-jog{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.g-jog>:last-child{grid-column:1/-1}}
@@ -339,7 +353,7 @@ button:disabled{opacity:.4;cursor:default}
 <header class="bar">
   <a class="brand" href="#geral"><img src="img/emblem.svg" alt=""><span><b>QG Stats</b><small id="brandTeam">Painel do time</small></span></a>
   <label class="teamsw" id="teamSw" hidden>Time<select id="teamSel" aria-label="Time exibido"></select></label>
-  <nav class="tabs" id="tabs"><a href="#geral">Visão geral</a><a href="#jogadores">Jogadores</a><a href="#avaliar">Avaliar<span class="cnt" id="tabCnt" hidden></span></a><a href="#partidas">Partidas</a><a href="#pessoal">Meu espaço</a><a href="#regras">Regras</a><a href="#admin" id="tabAdm" hidden>Admin</a></nav>
+  <nav class="tabs" id="tabs"><a href="#geral">Visão geral</a><a href="#jogadores">Jogadores</a><a href="#avaliar">Avaliar<span class="cnt" id="tabCnt" hidden></span></a><a href="#partidas">Partidas</a><a href="#mapas">Mapas</a><a href="#agenda">Agenda</a><a href="#pessoal">Meu espaço</a><a href="#regras">Regras</a><a href="#admin" id="tabAdm" hidden>Admin</a></nav>
   <a class="cta" href="#partidas"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v12M2 8h12" stroke="currentColor" stroke-width="2.5"/></svg><span>Registrar partida</span></a>
   <button type="button" class="me-btn" id="meBtn" aria-label="Meu perfil"><span class="av" id="navAv"></span><span class="me-n" id="navName">Meu perfil</span></button>
 </header>
@@ -374,6 +388,10 @@ button:disabled{opacity:.4;cursor:default}
     <div class="chips" id="evoChips"></div>
     <svg class="chart" id="evo" height="300" role="img" aria-label="Gráfico de evolução da nota"></svg>
       </section>
+    </div>
+    <div class="g-2w">
+      <section class="sec" style="--c:var(--t)"><h2>Medalhas da semana</h2><p class="sub">Últimos 7 dias. Individuais por diversão, coletivas para todo mundo conquistar junto.</p><div class="medals" id="medals"></div></section>
+      <section class="sec" style="--c:var(--ct)"><h2>Resumo da semana</h2><pre class="sum" id="sum"></pre><div class="save" style="margin-top:10px"><a class="wa" id="sumWa" href="#" target="_blank" rel="noopener">Mandar no WhatsApp</a><button type="button" id="sumCopy">Copiar</button></div></section>
     </div>
     <div class="g-3" id="time">
       <section class="sec" style="--c:var(--ok)"><h2>Critérios coletivos <span class="sub" style="font-weight:400">média 0–10</span></h2><div id="crit" style="margin-top:8px"></div><div class="tip" id="ctip"></div></section>
@@ -444,6 +462,51 @@ button:disabled{opacity:.4;cursor:default}
   </section>
       </div>
     </div>
+  </div>
+
+  <div class="view" data-view="mapas" hidden>
+<style>
+.mtabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.mtabs button[aria-pressed=true]{background:var(--t);border-color:var(--t);color:#0e1116}
+.mgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:start}
+@media(max-width:1200px){.mgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+@media(max-width:760px){.mgrid{grid-template-columns:minmax(0,1fr)}}
+.strat ol{margin:8px 0 0;padding-left:20px;color:#d9dee5;font-size:14px}.strat li{margin:5px 0}
+.strat h3{font-size:17px}
+.mhead2{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.mhead2 p{margin:4px 0 0;color:#c9d1db;max-width:70ch}
+.ext{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:4px;background:var(--panel2);border:1px solid var(--line);color:var(--ink);text-decoration:none;font:600 14px "Chakra Petch",sans-serif}
+.ext:hover{border-color:var(--t);color:var(--t)}
+.roles{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px;margin-top:10px}
+.roles div{background:var(--panel2);border-radius:6px;padding:10px 12px;font-size:14px;color:#c9d1db}.roles b{display:block;font:700 16px "Chakra Petch",sans-serif;color:var(--ink)}
+</style>
+    <div class="mtabs" id="mTabs"></div>
+    <div id="mBody"></div>
+    <section class="sec" style="--c:var(--ok);margin-top:14px"><h2>Funções do time</h2><p class="sub">Marque a função de cada um ao registrar a partida. No raio-X aparece em qual função cada jogador rende mais.</p><div class="roles" id="roles"></div></section>
+  </div>
+
+  <div class="view" data-view="agenda" hidden>
+<style>
+.ag{display:grid;grid-template-columns:110px repeat(7,minmax(0,1fr));gap:6px;margin-top:12px}
+.ag .h{font:600 12px "Chakra Petch",sans-serif;color:var(--mute);text-align:center;padding:4px 0}
+.ag .sl2{font:600 12px "Chakra Petch",sans-serif;color:var(--mute);display:flex;align-items:center}
+.ag button{min-height:48px;padding:0;border-radius:6px;font:700 15px "Chakra Petch",sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0}
+.ag button small{font:500 10px Inter,sans-serif;color:inherit;opacity:.8}
+.ag button.mine{box-shadow:inset 0 0 0 2px var(--t)}
+.ag button.full{background:color-mix(in srgb,var(--ok) 55%,var(--panel2));color:#0e1116;border-color:var(--ok)}
+@media(max-width:700px){.ag{grid-template-columns:62px repeat(7,minmax(0,1fr));gap:3px}.ag button{min-height:42px;font-size:13px}.ag button small{display:none}}
+.best{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.best span{background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:13px}
+.best b{color:var(--ok)}
+</style>
+    <section class="sec" style="--c:var(--ok)">
+      <h2>Quando cada um pode jogar</h2>
+      <p class="sub">Toque nos horários em que <b>você</b> costuma estar livre (borda colorida = você marcou). O número é quantos do time estão livres; verde = dá para fechar 5.</p>
+      <div class="ag" id="ag"></div>
+      <h3 style="font-size:16px;margin-top:16px">Melhores horários</h3>
+      <div class="best" id="agBest"></div>
+      <p class="msg" id="agMsg"></p>
+    </section>
   </div>
 
   <div class="view" data-view="pessoal" hidden>
@@ -642,9 +705,10 @@ button:disabled{opacity:.4;cursor:default}
 <div class="toast" id="toast"><span id="toastTxt"></span><button id="undo">Desfazer</button></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="js/supabase-config.js?v=21"></script>
-<script src="js/login-fx.js?v=21"></script>
-<script src="js/supabase-adapter.js?v=21"></script>
+<script src="js/supabase-config.js?v=22"></script>
+<script src="js/login-fx.js?v=22"></script>
+<script src="js/mapas.js?v=22"></script>
+<script src="js/supabase-adapter.js?v=22"></script>
 <script>
 {
 let ROSTER=['Mattz','Luizinho','Tony','V1nox','Dub','Faros','Jambo'];
@@ -750,6 +814,7 @@ function render(){
   $('evoChips').innerHTML=`<button class="chip all" data-p="__all" aria-pressed="false">${sel.size===ROSTER.length?'Limpar':'Todos'}</button>`+ROSTER.map(n=>`<button class="chip" style="--pc:${COL[n]}" data-p="${n}" aria-pressed="${sel.has(n)}"><i></i>${n}</button>`).join('');
   $('pChips').innerHTML=ROSTER.map(n=>`<button class="chip" style="--pc:${COL[n]}" data-q="${n}" aria-pressed="${pSel===n}"><i></i>${n}</button>`).join('');
   drawEvo(ms);drawPlayer(ms,all);drawTeam(ms,all);renderHist(ms);
+  try{renderWeek(allMs)}catch(e){console.error(e)}
 }
 function spark(v,c){if(v.length<2)return '';const pts=v.map((y,i)=>`${(i/(v.length-1)*96+2).toFixed(1)},${(28-y/100*26).toFixed(1)}`).join(' ');return `<svg class="spark" viewBox="0 0 100 30" preserveAspectRatio="none"><polyline points="${pts}" fill="none" stroke="${c}" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>`}
 function mapStats(ms){const by={};ms.forEach(m=>{const o=by[m.map]=by[m.map]||{map:m.map,n:0,w:0};o.n++;if(res(m)==='V')o.w++});return Object.values(by)}
@@ -781,6 +846,8 @@ function drawPlayer(ms,all){
   if(!s){$('pstat').innerHTML='';$('pbars').innerHTML='';$('ptip').textContent=pSel+' ainda não tem partidas neste filtro.';return}
   $('pstat').innerHTML=[[Math.round(s.nota),'nota média'],[s.kd.toFixed(2),'K/D'],[s.adr!=null?Math.round(s.adr):'–','ADR']].map(([v,l])=>`<div><span class="num" style="color:${COL[pSel]}">${v}</span><small>${l}</small></div>`).join('');
   $('pbars').innerHTML=CRIT.map((c,i)=>`<div class="hb" style="--c:${COL[pSel]}"><span>${c}</span><div class="tr"><i style="width:${(s.c[i]||0)*10}%"></i></div><b>${fmtC(s.c[i])}</b></div>`).join('');
+  {const byR={};ms.forEach(m=>{const q=m.p[pSel];if(q&&q.role){(byR[q.role]=byR[q.role]||[]).push(notaM(m,pSel))}});const rs=Object.entries(byR).map(([r,v])=>[((window.QG_FUNCOES||[]).find(f=>f.id===r)||{nome:r}).nome,avg(v),v.length]).sort((a,b)=>b[1]-a[1]);
+   if(rs.length)$('pbars').innerHTML+=`<h3 style="font-size:15px;margin:14px 0 4px">Nota por função</h3>`+rs.map(([n,v,c])=>`<div class="hb" style="--c:${COL[pSel]}"><span>${esc(n)} <small style="color:var(--mute)">${c} jg</small></span><div class="tr"><i style="width:${v}%"></i></div><b>${Math.round(v)}</b></div>`).join('')}
   const diffs=CRIT.map((c,i)=>[c,s.c[i]==null?null:s.c[i]-(team?team[3+i]*10:0)]).filter(d=>d[1]!=null).sort((a,b)=>a[1]-b[1]);
   if(!diffs.length){$('ptip').innerHTML=`Os critérios coletivos aparecem quando ${pSel} receber 2 ou mais avaliações dos colegas numa partida.${s.prov?` Notas provisórias: ${s.prov} de ${s.jogos} partidas.`:''}`;return}
   const best=diffs[diffs.length-1],worst=diffs[0];
@@ -807,16 +874,17 @@ function buildForm(m){
   f.date.value=m?m.date:today();f.mode.value=m?m.mode:'Premier';f.map.value=m?m.map:'';f.us.value=m?m.us:'';f.them.value=m?m.them:'';
   const last=(sample?[]:matches).slice().sort((a,b)=>a.t-b.t).pop();
   const on=n=>m?!!m.p[n]:last?!!last.p[n]:ROSTER.indexOf(n)<5;
-  $('pgrid').innerHTML='<div class="ptab"><div class="ph"><span></span><span>Jogador</span><span>K</span><span>A</span><span>D</span><span>ADR</span><span>Nota</span></div>'+ROSTER.map(n=>{const p=m&&m.p[n];return `<div class="pr${on(n)?'':' off'}" style="--pc:${COL[n]}" data-n="${n}">
+  $('pgrid').innerHTML='<div class="ptab"><div class="ph"><span></span><span>Jogador</span><span>K</span><span>A</span><span>D</span><span>ADR</span><span>Função</span><span>Nota</span></div>'+ROSTER.map(n=>{const p=m&&m.p[n];return `<div class="pr${on(n)?'':' off'}" style="--pc:${COL[n]}" data-n="${n}">
     <input type="checkbox" name="on_${n}" aria-label="${n} jogou"${on(n)?' checked':''}>
     <span class="pn2"><b>${n}</b>${n===myName?'<small class="me2">você</small>':''}<span class="noacc" data-na="${n}"${freeSet.has(n)?'':' hidden'}>sem conta</span></span>
     ${[['k',99],['a',99],['d',99],['adr',300]].map(([k,mx])=>`<input type="number" name="${k}_${n}" min="0" max="${mx}" inputmode="numeric" aria-label="${k.toUpperCase()} de ${n}" value="${p&&p[k]!=null?p[k]:''}"${k==='adr'?' placeholder="–"':''}>`).join('')}
+    <select name="role_${n}" aria-label="Função de ${n}" class="rsel"><option value="">—</option>${(window.QG_FUNCOES||[]).map(f=>`<option value="${f.id}"${p&&p.role===f.id?' selected':''}>${f.nome}</option>`).join('')}</select>
     <span class="live" id="lv_${n}"></span></div>`}).join('')+'</div>';
   editId=m?m.id:null;$('fTitle').textContent=m?'Editar partida':'Registrar partida';$('fCancel').hidden=!m;$('fSave').textContent=m?'Salvar alterações':'Salvar partida';$('fMsg').textContent='';
   live();
 }
 function readP(n){const f=$('mf').elements,v=k=>f[k+'_'+n].value;if(!f['on_'+n].checked)return null;
-  return {k:+v('k')||0,a:+v('a')||0,d:+v('d')||0,adr:v('adr')===''?null:+v('adr')}}
+  const r={k:+v('k')||0,a:+v('a')||0,d:+v('d')||0,adr:v('adr')===''?null:+v('adr')};if(v('role'))r.role=v('role');return r}
 function live(){const f=$('mf').elements;
   ROSTER.forEach(n=>{const p=readP(n),el=$('lv_'+n);el.textContent=p&&(p.k||p.d)?notaRaw(p,null):'';const row=$('pgrid').querySelector(`[data-n="${n}"]`);row.classList.toggle('off',!p);row.querySelectorAll('input[type=number]').forEach(i=>{i.tabIndex=p?0:-1})});
   const u=f.us.value,t=f.them.value;$('resv').value=u===''||t===''?'–':+u>+t?'Vitória':+u<+t?'Derrota':'Empate';
@@ -1089,7 +1157,7 @@ $('pfFile').addEventListener('change',async e=>{const f=e.target.files[0];e.targ
   catch(err){$('pfMsg').textContent='Não consegui enviar a foto: '+rpcErr(err)}});
 /* aba ativa na navegação */
 /* ---------- telas ---------- */
-const VIEWS={geral:'Visão geral',jogadores:'Jogadores',avaliar:'Avaliar colegas',partidas:'Partidas',pessoal:'Meu espaço',regras:'Como a nota funciona',admin:'Administração'};
+const VIEWS={geral:'Visão geral',jogadores:'Jogadores',avaliar:'Avaliar colegas',partidas:'Partidas',mapas:'Mapas e estratégias',agenda:'Agenda do time',pessoal:'Meu espaço',regras:'Como a nota funciona',admin:'Administração'};
 let curView='geral';
 function go(v){
   if(!VIEWS[v]||(v==='admin'&&!isAdm))v='geral';
@@ -1098,10 +1166,12 @@ function go(v){
   document.querySelectorAll('#tabs a').forEach(t=>t.classList.toggle('on',t.getAttribute('href')==='#'+v));
   $('vTitle').textContent=VIEWS[v];
   $('filt').hidden=!(v==='geral'||v==='jogadores');
-  document.querySelector('.toolbar .meta2').hidden=v==='pessoal';
+  document.querySelector('.toolbar .meta2').hidden=['pessoal','mapas','agenda'].includes(v);
   if(location.hash!=='#'+v&&!/type=recovery/.test(location.hash))history.replaceState(null,'','#'+v);
   window.scrollTo(0,0);
   if(v==='geral')requestAnimationFrame(()=>drawEvo(view()));
+  if(v==='mapas')renderMapas();
+  if(v==='agenda')renderAgenda();
   if(v==='pessoal')requestAnimationFrame(()=>{try{renderPersonal();renderTraining()}catch(e){}});
   try{renderPend()}catch(e){}
 }
@@ -1184,6 +1254,95 @@ $('tShare').addEventListener('change',e=>{tp.share=e.target.checked;saveTraining
 /* contagem de dias treinados no painel do time */
 let trainWeek={};
 async function loadTrainWeek(){if(!sb)return;const {data,error}=await sb.rpc('team_training_week',{p_team:curTeam});trainWeek={};if(!error&&Array.isArray(data))data.forEach(r=>{trainWeek[r.name]=r.days});render()}
+
+/* ---------- mapas e funções ---------- */
+let mapSel='mirage';
+function renderMapas(){
+  const M=window.QG_MAPAS||[];if(!M.length)return;
+  $('mTabs').innerHTML=M.map(m=>`<button type="button" data-map="${m.id}" aria-pressed="${m.id===mapSel}">${m.nome}</button>`).join('');
+  const m=M.find(x=>x.id===mapSel)||M[0];
+  $('mBody').innerHTML=`<div class="mhead2"><div><h2 style="font-size:26px">${m.nome}</h2><p>${m.ideia}</p></div><a class="ext" href="https://csnades.gg/${m.id}" target="_blank" rel="noopener">Ver lineups no csnades.gg ↗</a></div>
+  <div class="mgrid">${m.tr.map(x=>`<section class="sec strat" style="--c:var(--t)"><h3>TR · ${x.t}</h3><ol>${x.p.map(i=>`<li>${i}</li>`).join('')}</ol></section>`).join('')}
+  <section class="sec strat" style="--c:var(--ct)"><h3>CT · Setup básico</h3><ol>${m.ct.map(i=>`<li>${i}</li>`).join('')}</ol></section>
+  <section class="sec strat" style="--c:var(--ok)"><h3>Utilitária para aprender primeiro</h3><ol>${m.util.map(i=>`<li>${i}</li>`).join('')}</ol><p class="sub" style="margin-top:10px">Os vídeos de como jogar cada uma estão no csnades.gg (link acima).</p></section></div>`;
+  $('roles').innerHTML=(window.QG_FUNCOES||[]).map(f=>`<div><b>${f.nome}</b>${f.d}</div>`).join('');
+}
+$('mTabs').addEventListener('click',e=>{const b=e.target.closest('[data-map]');if(!b)return;mapSel=b.dataset.map;renderMapas()});
+
+/* ---------- agenda ---------- */
+const AG_DAYS=['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'],AG_SLOTS=['Manhã','Tarde','18–21h','21–00h','Madrugada'];
+let agenda={},agMine=new Set(),agLoaded=false,agErr=false;
+async function loadAgenda(){
+  if(!sb)return;
+  const {data,error}=await sb.from('team_agenda').select('name,slots').eq('team',curTeam);
+  agLoaded=true;agErr=!!error;agenda={};
+  if(!error&&Array.isArray(data))data.forEach(r=>{agenda[r.name]=new Set(Array.isArray(r.slots)?r.slots:[])});
+  agMine=new Set(myName&&agenda[myName]?agenda[myName]:[]);renderAgenda();
+}
+function renderAgenda(){
+  if(!$('ag'))return;
+  if(agErr){$('agMsg').textContent='Rode o SQL da agenda no Supabase para ativar esta tela.'}
+  const who=k=>ROSTER.filter(n=>(n===myName?agMine:agenda[n]||new Set()).has(k));
+  let h='<div></div>'+AG_DAYS.map(d=>`<div class="h">${d}</div>`).join('');
+  const all=[];
+  AG_SLOTS.forEach((sl,si)=>{h+=`<div class="sl2">${sl}</div>`;AG_DAYS.forEach((d,di)=>{const k=di+'-'+si,w=who(k);all.push([k,w,d,sl]);
+    h+=`<button type="button" data-ag="${k}" class="${agMine.has(k)?'mine':''}${w.length>=5?' full':''}" title="${w.length?esc(w.join(', ')):'ninguém'}" aria-label="${d} ${sl}: ${w.length} livres${agMine.has(k)?', você marcou':''}">${w.length||''}<small>${w.length?esc(w.slice(0,3).join(', '))+(w.length>3?'…':''):''}</small></button>`})});
+  $('ag').innerHTML=h;
+  const best=all.filter(x=>x[1].length>=2).sort((a,b)=>b[1].length-a[1].length).slice(0,4);
+  $('agBest').innerHTML=best.length?best.map(([k,w,d,sl])=>`<span>${d} · ${sl}: <b>${w.length}</b> livres (${esc(w.join(', '))})</span>`).join(''):'<span>Marquem os horários para aparecerem aqui.</span>';
+}
+let agT=null;
+$('ag').addEventListener('click',e=>{const b=e.target.closest('[data-ag]');if(!b)return;if(!myName){$('agMsg').textContent='Sua conta precisa estar ligada a um jogador para marcar.';return}
+  const k=b.dataset.ag;agMine.has(k)?agMine.delete(k):agMine.add(k);renderAgenda();
+  clearTimeout(agT);agT=setTimeout(async()=>{const {error}=await sb.rpc('agenda_set',{p_slots:[...agMine]});$('agMsg').textContent=error?'Não consegui salvar: '+rpcErr(error):'Salvo.'},600)});
+
+/* ---------- medalhas e resumo da semana ---------- */
+const MEDAL=(c,ic)=>`<svg width="38" height="38" viewBox="0 0 40 40" aria-hidden="true"><path d="M13 2h6l-3 10h-6zM27 2h-6l3 10h6z" fill="${c}" opacity=".55"/><circle cx="20" cy="25" r="12" fill="${c}"/><circle cx="20" cy="25" r="8.5" fill="none" stroke="#0e1116" stroke-opacity=".35" stroke-width="2"/><text x="20" y="29.5" text-anchor="middle" font-size="12" font-weight="700" fill="#0e1116" font-family="Chakra Petch,sans-serif">${ic}</text></svg>`;
+function weekRange(){const d=new Date();d.setDate(d.getDate()-7);const cut=d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());const d2=new Date();d2.setDate(d2.getDate()-14);const cut2=d2.getFullYear()+'-'+pad(d2.getMonth()+1)+'-'+pad(d2.getDate());return [cut,cut2]}
+function renderWeek(allMs){
+  const [cut,cut2]=weekRange(),wk=allMs.filter(m=>m.date>cut),prev=allMs.filter(m=>m.date>cut2&&m.date<=cut);
+  const tot=n=>{let k=0,a=0,j=0,ad=[];wk.forEach(m=>{const p=m.p[n];if(p){k+=p.k;a+=p.a;j++;if(p.adr!=null)ad.push(p.adr)}});return {k,a,j,adr:ad.length>=2?avg(ad):null}};
+  const T=ROSTER.map(n=>[n,tot(n)]);
+  const top=(f,min)=>{const c=T.filter(([n,t])=>f(t)!=null&&f(t)>(min||0)).sort((a,b)=>f(b[1])-f(a[1]));return c.length?c[0]:null};
+  const evo=ROSTER.map(n=>[n,weekEvo(allMs,n)]).filter(x=>x[1]!=null&&x[1]>=1).sort((a,b)=>b[1]-a[1])[0];
+  const trn=Object.entries(trainWeek).filter(([n])=>ROSTER.includes(n)).sort((a,b)=>b[1]-a[1])[0];
+  const W=wk.filter(m=>res(m)==='V').length;
+  const fullEval=wk.length>0&&wk.every(m=>Object.keys(m.p).every(n=>peerN(m,n)>=2));
+  const allTrain=ROSTER.length>0&&ROSTER.every(n=>(trainWeek[n]||0)>=3);
+  const pres=wk.some(m=>Object.keys(m.p).length>=5);
+  const ind=[
+    ['Mais kills','K',top(t=>t.k),x=>`${x[1].k} kills`],
+    ['Rei das assistências','A',top(t=>t.a),x=>`${x[1].a} assistências`],
+    ['Mais dano por round','D',top(t=>t.adr),x=>`ADR ${Math.round(x[1].adr)}`],
+    ['Maior evolução','↑',evo,x=>`+${x[1].toFixed(0)} pts vs ele mesmo`],
+    ['Mais dedicado no treino','T',trn&&trn[1]>0?trn:null,x=>`${x[1]}/7 dias`],
+    ['Mais presente','P',top(t=>t.j),x=>`${x[1].j} partida${x[1].j>1?'s':''}`]];
+  const team=[
+    ['Semana vencedora',wk.length>=3&&W/wk.length>=.6,`${W} vitórias em ${wk.length}`],
+    ['Avaliação em dia',fullEval,'todos avaliados por 2+ colegas'],
+    ['Time treinando',allTrain,'todos com 3+ dias de treino'],
+    ['Lineup completa',pres,'jogaram os 5 juntos']];
+  $('medals').innerHTML=ind.map(([t,ic,x,f])=>x?`<div class="md">${MEDAL(COL[x[0]],ic)}<div><small>${t}</small><b style="color:${COL[x[0]]}">${esc(x[0])}</b><span>${f(x)}</span></div></div>`:`<div class="md off">${MEDAL('#4a5565',ic)}<div><small>${t}</small><b>—</b><span>ninguém ainda nesta semana</span></div></div>`).join('')
+    +team.map(([t,ok,d])=>`<div class="md team${ok?'':' off'}">${MEDAL(ok?'#7bd88f':'#4a5565','★')}<div><small>Coletiva</small><b>${t}</b><span>${ok?d:'ainda não: '+d}</span></div></div>`).join('');
+  // resumo
+  const tn=(TEAMS.find(t=>t.id===curTeam)||{name:''}).name;
+  const avgOf=l=>{const v=l.flatMap(m=>Object.keys(m.p).map(n=>notaM(m,n)));return v.length?avg(v):null};
+  const a1=avgOf(wk),a0=avgOf(prev);
+  const mp={};wk.forEach(m=>{const o=mp[m.map]=mp[m.map]||{n:0,w:0};o.n++;if(res(m)==='V')o.w++});const bm=Object.entries(mp).sort((a,b)=>b[1].w/b[1].n-a[1].w/a[1].n||b[1].n-a[1].n)[0];
+  const cs=CRIT.map((c,i)=>[c,avgN(wk.flatMap(m=>Object.keys(m.p).map(n=>{const k=crit(m,n);return k?k[i]:null})))]).filter(x=>x[1]!=null).sort((a,b)=>b[1]-a[1]);
+  const f=d=>{const [y,m,dd]=d.split('-');return dd+'/'+m};const d0=new Date();d0.setDate(d0.getDate()-6);const k0=d0.getFullYear()+'-'+pad(d0.getMonth()+1)+'-'+pad(d0.getDate());
+  const lines=[`QG Stats · ${tn} · semana ${f(k0)} a ${f(today())}`,'',
+    wk.length?`Partidas: ${wk.length} (${W}V ${wk.filter(m=>res(m)==='D').length}D)`:'Nenhuma partida do time nesta semana.',
+    a1!=null?`Nota média do time: ${Math.round(a1)}${a0!=null?` (${a1-a0>=0?'▲ +':'▼ '}${(a1-a0).toFixed(0)} vs semana anterior)`:''}`:null,
+    bm?`Melhor mapa: ${bm[0]} (${bm[1].w}/${bm[1].n})`:null,
+    cs.length?`Ponto forte: ${cs[0][0]} (${cs[0][1].toFixed(1)}) · A melhorar: ${cs[cs.length-1][0]} (${cs[cs.length-1][1].toFixed(1)})`:null,
+    evo?`Maior evolução: ${evo[0]} (+${evo[1].toFixed(0)})`:null,
+    ind.filter(x=>x[2]&&x[0]!=='Maior evolução').map(x=>`${x[0]}: ${x[2][0]}`).join(' · ')||null,
+    team.filter(x=>x[1]).length?`Medalhas coletivas: ${team.filter(x=>x[1]).map(x=>x[0]).join(', ')}`:null,
+    cs.length?`Foco da próxima semana: ${cs[cs.length-1][0]}`:null].filter(x=>x!=null);
+  const txt=lines.join('\n');$('sum').textContent=txt;$('sumWa').href='https://wa.me/?text='+encodeURIComponent(txt);$('sum').dataset.t=txt;
+}
+$('sumCopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('sum').dataset.t||'');showToast('Resumo copiado',null)}catch(e){showToast('Não consegui copiar',null)}});
 /* ---------- meu espaço (privado) ---------- */
 let pm=[],pmLoaded=false;
 function pSelfInit(){$('pSelf').innerHTML=CRIT.map((c,i)=>`<label class="sl"><span>${c}</span><input type="range" min="0" max="10" step="1" name="s${i}" value="5"><output>5</output></label>`).join('')}
@@ -1247,7 +1406,7 @@ function applyTeam(force){
   render();
 }
 $('teamSel').addEventListener('change',e=>{try{localStorage.setItem('qg.team',e.target.value)}catch(_){}
-  curTeam=e.target.value;applyTeam(true);loadAccounts();loadTrainWeek()});
+  curTeam=e.target.value;applyTeam(true);loadAccounts();loadTrainWeek();loadAgenda()});
 /* ---------- início ---------- */
 buildForm(null);
 setData(local.get());
@@ -1259,7 +1418,7 @@ setData(local.get());
   mode='db';$('status').textContent='Carregando partidas do time…';
   try{const ai=await sb.rpc('admin_info');if(!ai.error&&ai.data){isSuper=!!ai.data.super;adminTeam=ai.data.team||null;isAdm=isSuper||!!adminTeam}else{isAdm=!!(await u.isOwner());isSuper=isAdm}}catch(e){isAdm=false}
   try{myUid=await u.id()}catch(e){}myEmail=window.redondoEmail?window.redondoEmail():'';renderMe();
-  canReg=isAdm;applyTeam();applyReg();loadAdmins();loadFreeNames();loadRoster();loadPersonal();loadTraining();loadTrainWeek();
+  canReg=isAdm;applyTeam();applyReg();loadAdmins();loadFreeNames();loadRoster();loadPersonal();loadTraining();loadTrainWeek();loadAgenda();
   const timer=setTimeout(()=>{$('status').textContent='O banco está demorando para responder. Tente recarregar a página.'},10000);
   db.collection('peer').onSnapshot(snap=>{peers=snap.docs.map(d=>d.data());buildAgg();render()},()=>{});
   db.collection('team_matches').onSnapshot(snap=>{clearTimeout(timer);setData(snap.docs.map(d=>({...d.data(),id:d.id})).filter(m=>m&&m.p&&typeof m.p==='object'))},
