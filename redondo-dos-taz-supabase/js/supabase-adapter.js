@@ -31,7 +31,6 @@
             '<span class="lg-kick">Redondo dos Taz</span>'+
             '<h1>Painel do <b>time</b></h1>'+
             '<p class="lg-lead">Nota de cada partida, evolução de cada jogador, dicas de treino e avaliação anônima entre a gente.</p>'+
-            '<div class="lg-roster">'+['Mattz','Luizinho','Tony','V1nox','Dub','Faros','Jambo'].map(n => '<span>'+n+'</span>').join('')+'</div>'+
           '</section>'+
           '<form class="lg-card" id="sbForm" novalidate>'+
             '<div class="lg-tabs" role="tablist"><button type="button" role="tab" data-gm="in">Entrar</button><button type="button" role="tab" data-gm="up">Criar conta</button></div>'+
