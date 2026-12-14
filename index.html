@@ -477,6 +477,9 @@ button:disabled{opacity:.4;cursor:default}
 .mhead2 p{margin:4px 0 0;color:#c9d1db;max-width:70ch}
 .ext{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:4px;background:var(--panel2);border:1px solid var(--line);color:var(--ink);text-decoration:none;font:600 14px "Chakra Petch",sans-serif}
 .ext:hover{border-color:var(--t);color:var(--t)}
+.gloss summary{cursor:pointer;list-style:none;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}.gloss summary::-webkit-details-marker{display:none}
+.glist{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px;margin-top:12px}
+.glist div{background:var(--panel2);border-radius:6px;padding:8px 12px;font-size:13px;color:#c9d1db}.glist b{display:block;font:700 14px "Chakra Petch",sans-serif;color:var(--ink)}
 .roles{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px;margin-top:10px}
 .roles div{background:var(--panel2);border-radius:6px;padding:10px 12px;font-size:14px;color:#c9d1db}.roles b{display:block;font:700 16px "Chakra Petch",sans-serif;color:var(--ink)}
 </style>
@@ -705,10 +708,10 @@ button:disabled{opacity:.4;cursor:default}
 <div class="toast" id="toast"><span id="toastTxt"></span><button id="undo">Desfazer</button></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="js/supabase-config.js?v=23"></script>
-<script src="js/login-fx.js?v=23"></script>
-<script src="js/mapas.js?v=23"></script>
-<script src="js/supabase-adapter.js?v=23"></script>
+<script src="js/supabase-config.js?v=24"></script>
+<script src="js/login-fx.js?v=24"></script>
+<script src="js/mapas.js?v=24"></script>
+<script src="js/supabase-adapter.js?v=24"></script>
 <script>
 {
 let ROSTER=['Mattz','Luizinho','Tony','V1nox','Dub','Faros','Jambo'];
@@ -1273,13 +1276,15 @@ function renderMapas(){
   const sug=(m.sug||[]).map((x,i)=>({k:m.id+'|'+i,side:x.lado,title:x.titulo,steps:x.passos,link:x.fonte[1],fonteNome:x.fonte[0]}));
   const ed=stEdit?strats.find(x=>x.id===stEdit):null;
   $('mBody').innerHTML=`<div class="mhead2"><div><h2 style="font-size:26px">${m.nome}</h2><p>Estratégias do time em cima; embaixo, sugestões tiradas de guias públicos (cada uma com a fonte).</p></div><a class="ext" href="https://csnades.gg/${m.id}" target="_blank" rel="noopener">Ver lineups no csnades.gg ↗</a></div>
+  <details class="sec gloss" style="--c:var(--ok);margin-bottom:14px" open><summary><h2 style="display:inline-flex">Lugares do mapa</h2> <span class="sub">o nome entre parênteses é o que aparece no radar do jogo</span></summary>
+    <div class="glist">${(m.lugares||[]).map(([n,d])=>`<div><b>${esc(n)}</b><span>${esc(d)}</span></div>`).join('')}</div></details>
   <h3 style="font-size:18px;margin-bottom:8px">Estratégias do time</h3>
   ${stErr?'<p class="sub">Rode o SQL das estratégias no Supabase para ativar esta parte.</p>':''}
   <div class="mgrid">${mine.map(x=>stCard(x,true)).join('')||'<p class="sub">Nenhuma estratégia do time neste mapa ainda.'+(canStrat()?' Crie uma abaixo ou importe uma sugestão.':' O admin do time cadastra aqui.')+'</p>'}</div>
   ${canStrat()&&!stErr?`<form class="sec" id="stForm" style="margin-top:14px;--c:var(--ok)"><h2>${ed?'Editar estratégia':'Nova estratégia'}</h2>
     <div class="pform" style="grid-template-columns:140px minmax(0,1fr)"><label class="f">Lado<select name="side"><option value="TR"${ed&&ed.side==='TR'?' selected':''}>TR</option><option value="CT"${ed&&ed.side==='CT'?' selected':''}>CT</option></select></label>
     <label class="f">Título<input name="title" required maxlength="80" value="${ed?esc(ed.title):''}" placeholder="Ex.: Execução A com 3 smokes"></label>
-    <label class="f full">Passos (um por linha)<textarea name="steps" required rows="5" placeholder="Smoke CT, Jungle e Stairs&#10;3 pela Rampa e 2 pelo Palácio&#10;...">${ed?esc((ed.steps||[]).join('\n')):''}</textarea></label>
+    <label class="f full">Passos (um por linha)<textarea name="steps" required rows="5" placeholder="Smoke na base CT, no Jungle e na Escada (Stairs)&#10;3 pela Rampa e 2 pelo Palácio&#10;...">${ed?esc((ed.steps||[]).join('\n')):''}</textarea></label>
     <label class="f full">Link de referência (opcional)<input name="link" type="url" placeholder="https://..." value="${ed&&ed.link?esc(ed.link):''}"></label></div>
     <div class="save"><button class="go" type="submit">${ed?'Salvar alterações':'Adicionar estratégia'}</button>${ed?'<button type="button" id="stCancel">Cancelar</button>':''}<span class="msg" id="stMsg"></span></div></form>`:''}
   <h3 style="font-size:18px;margin:22px 0 8px">Sugestões pesquisadas</h3>
