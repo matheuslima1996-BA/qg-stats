@@ -716,6 +716,8 @@ button:disabled{opacity:.4;cursor:default}
 
 .mapaddb{border-style:dashed!important;color:var(--mute)}
 .mapadd{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.mapadd input{min-height:44px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);padding:0 12px;font-size:15px;width:min(240px,60vw)}
+
+.othn{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 10px;padding:10px 14px;border-radius:8px;border:1px dashed var(--line);background:var(--panel2);font-size:14px;color:#c9d1db}.othn span{flex:1;min-width:200px}
 </style>
 <div class="pf" id="pf" hidden role="dialog" aria-modal="true" aria-labelledby="pfName">
   <div class="pf-box" id="pfBox">
@@ -733,10 +735,10 @@ button:disabled{opacity:.4;cursor:default}
 <div class="toast" id="toast"><span id="toastTxt"></span><button id="undo">Desfazer</button></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="js/supabase-config.js?v=30"></script>
-<script src="js/login-fx.js?v=30"></script>
-<script src="js/mapas.js?v=30"></script>
-<script src="js/supabase-adapter.js?v=30"></script>
+<script src="js/supabase-config.js?v=31"></script>
+<script src="js/login-fx.js?v=31"></script>
+<script src="js/mapas.js?v=31"></script>
+<script src="js/supabase-adapter.js?v=31"></script>
 <script>
 {
 let ROSTER=['Mattz','Luizinho','Tony','V1nox','Dub','Faros','Jambo'];
@@ -1207,7 +1209,7 @@ function go(v){
   if(location.hash!=='#'+v&&!/type=recovery/.test(location.hash))history.replaceState(null,'','#'+v);
   window.scrollTo(0,0);
   if(v==='geral')requestAnimationFrame(()=>drawEvo(view()));
-  if(v==='mapas')setTimeout(()=>{try{renderMapas()}catch(e){}});
+  if(v==='mapas')setTimeout(()=>{try{renderMapas()}catch(e){}try{loadStrats()}catch(e){}});
   if(v==='agenda')setTimeout(()=>{try{renderAgenda()}catch(e){}});
   if(v==='pessoal')requestAnimationFrame(()=>{try{renderPersonal();renderTraining()}catch(e){}});
   try{renderPend()}catch(e){}
@@ -1298,8 +1300,9 @@ const mapSlug=n=>n.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
 const stBtns=()=>stratAll&&!isSuper&&!viewAll;
 const stTm=()=>(stBtns()&&stTeam)||curTeam;
 const canStrat=()=>isSuper||stratAll||(!!adminTeam&&adminTeam===stTm());
-async function loadStrats(){if(!sb)return;const {data,error}=await sb.from('team_strats').select('id,map,side,title,steps,link').eq('team',stTm()).order('created_at');
-  stLoaded=true;stErr=!!error;strats=!error&&Array.isArray(data)?data:[];if(curView==='mapas')renderMapas()}
+let allStrats=[];
+async function loadStrats(){if(!sb)return;const {data,error}=await sb.from('team_strats').select('id,team,map,side,title,steps,link').order('created_at');
+  stLoaded=true;stErr=!!error;allStrats=!error&&Array.isArray(data)?data:[];strats=allStrats.filter(x=>(x.team||'taz')===stTm());if(curView==='mapas')renderMapas()}
 function stCard(x,own){const steps=Array.isArray(x.steps)?x.steps:[];
   return `<section class="sec strat" style="--c:${x.side==='CT'?'var(--ct)':'var(--t)'}"><h3>${x.side==='CT'?'CT':'TR'} · ${esc(x.title)}</h3><ol>${steps.map(i=>`<li>${esc(i)}</li>`).join('')}</ol>
   ${x.link&&/^https:\/\//.test(x.link)?`<p class="sub" style="margin-top:8px">Fonte: <a href="${esc(x.link)}" target="_blank" rel="noopener" style="color:var(--ct)">${esc(x.fonteNome||x.link.replace(/^https:\/\/(www\.)?/,'').split('/')[0])}</a></p>`:''}
@@ -1318,12 +1321,15 @@ function sgCard(x,k){const c=x.lado==='CT'?'var(--ct)':'var(--t)';
   ${canStrat()?`<div class="save" style="margin-top:10px"><button type="button" data-stimp="${esc(k)}">Adicionar ao time</button></div>`:''}</section>`}
 function renderMapas(){
   const B=window.QG_MAPAS||[];if(!B.length)return;
-  const known=new Set(B.map(x=>x.id)),cus=[...new Set([...strats.map(x=>x.map),...extraMaps])].filter(id=>id&&!known.has(id));
+  const known=new Set(B.map(x=>x.id)),cus=[...new Set([...allStrats.map(x=>x.map),...extraMaps])].filter(id=>id&&!known.has(id));
   const M=[...B,...cus.map(id=>({id,nome:(extraMaps.nome||{})[id]||id.charAt(0).toUpperCase()+id.slice(1),custom:true,lugares:[],sug:[]}))];
   $('mTabs').innerHTML=M.map(m=>`<button type="button" data-map="${esc(m.id)}" aria-pressed="${m.id===mapSel}">${esc(m.nome)}</button>`).join('')
     +(canStrat()&&!stErr?(mapAdd?`<form id="mapAddF" class="mapadd"><input name="n" required maxlength="20" placeholder="Nome do mapa (ex.: Cache)" aria-label="Nome do mapa"><button class="go" type="submit">Adicionar</button><button type="button" id="mapAddX">Cancelar</button></form>`:`<button type="button" id="mapAddB" class="mapaddb">+ Mapa</button>`):'');
   const m=M.find(x=>x.id===mapSel)||M[0];
   const mine=strats.filter(x=>x.map===m.id);
+  const oth={};allStrats.forEach(x=>{if(x.map===m.id&&(x.team||'taz')!==stTm())oth[x.team]=(oth[x.team]||0)+1});
+  const canSw=isSuper||viewAll||stBtns();
+  const othHtml=Object.entries(oth).map(([t,n])=>`<div class="othn"><span>O time <b>${esc((TEAMS.find(x=>x.id===t)||{}).name||t)}</b> tem ${n} estratégia${n>1?'s':''} neste mapa.</span>${canSw?`<button type="button" data-gotm="${esc(t)}">Ver as do ${esc((TEAMS.find(x=>x.id===t)||{}).name||t)}</button>`:''}</div>`).join('');
   const sug=(m.sug||[]).map((x,i)=>[x,m.id+'|'+i]).filter(([x])=>sgSide==='todas'||x.lado===sgSide);
   const ed=stEdit?strats.find(x=>x.id===stEdit):null;
   $('mBody').innerHTML=`<div class="mhead2"><div><h2 style="font-size:26px">${m.nome}</h2><p>Estratégias do time em cima; embaixo, sugestões tiradas de guias públicos (cada uma com a fonte).</p></div>${m.custom?'':`<a class="ext" href="https://csnades.gg/${m.id}" target="_blank" rel="noopener">Ver lineups no csnades.gg ↗</a>`}</div>
@@ -1333,7 +1339,7 @@ function renderMapas(){
   <details class="sec gloss" style="--c:var(--ct);margin-bottom:14px"><summary><h2 style="display:inline-flex">Termos de estratégia</h2> <span class="sub">default, split, trade, retake… em uma linha cada</span></summary>
     <div class="glist">${(window.QG_TERMOS||[]).map(([n,d])=>`<div><b>${esc(n)}</b><span>${esc(d)}</span></div>`).join('')}</div></details>
   <div class="sghead" style="margin:0 0 8px"><h3 style="font-size:18px">Estratégias do time${stBtns()?' '+esc((TEAMS.find(t=>t.id===stTm())||{}).name||''):''}</h3>${stBtns()?`<div class="sgfil">${TEAMS.map(t=>`<button type="button" data-sttm="${esc(t.id)}" aria-pressed="${t.id===stTm()}">${esc(t.name)}</button>`).join('')}</div>`:''}</div>
-  ${stErr?'<p class="sub">Rode o SQL das estratégias no Supabase para ativar esta parte.</p>':''}
+  ${stErr?'<p class="sub">Rode o SQL das estratégias no Supabase para ativar esta parte.</p>':''}${othHtml}
   <div class="mgrid">${mine.map(x=>stCard(x,true)).join('')||'<p class="sub">Nenhuma estratégia do time neste mapa ainda.'+(canStrat()?' Crie uma abaixo ou importe uma sugestão.':' O admin do time cadastra aqui.')+'</p>'}</div>
   ${canStrat()&&!stErr?`<form class="sec" id="stForm" style="margin-top:14px;--c:var(--ok)"><h2>${ed?'Editar estratégia':'Nova estratégia'}</h2>
     <div class="pform" style="grid-template-columns:140px minmax(0,1fr)"><label class="f">Lado<select name="side"><option value="TR"${ed&&ed.side==='TR'?' selected':''}>TR</option><option value="CT"${ed&&ed.side==='CT'?' selected':''}>CT</option></select></label>
@@ -1357,6 +1363,8 @@ $('mTabs').addEventListener('submit',e=>{e.preventDefault();const n=e.target.n.v
 $('mBody').addEventListener('click',async e=>{
   const ed=e.target.dataset.sted,dl=e.target.dataset.stdel,im=e.target.dataset.stimp,sd=e.target.dataset.sgside;
   if(sd){sgSide=sd;renderMapas();return}
+  const gt=e.target.dataset.gotm;if(gt){if(stBtns()){stTeam=gt;stEdit=null;strats=allStrats.filter(x=>(x.team||'taz')===gt);renderMapas();return}
+    try{localStorage.setItem('qg.team',gt)}catch(_){}$('teamSel').value=gt;$('teamSel').dispatchEvent(new Event('change'));return}
   const tm=e.target.dataset.sttm;if(tm){stTeam=tm;stEdit=null;strats=[];renderMapas();loadStrats();return}
   if(e.target.id==='stCancel'){stEdit=null;renderMapas();return}
   if(ed){stEdit=ed;renderMapas();$('stForm').scrollIntoView({block:'center'});return}
