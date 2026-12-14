@@ -24,10 +24,15 @@
     if(!el){
       el = document.createElement('div'); el.id = 'fbGate';
       el.innerHTML =
-        '<div class="lg-art" aria-hidden="true"><svg viewBox="0 0 400 400"><circle cx="200" cy="200" r="150" fill="none" stroke="currentColor" stroke-width="6"/><circle cx="200" cy="200" r="6" fill="currentColor"/><path d="M200 20v90M200 290v90M20 200h90M290 200h90" stroke="currentColor" stroke-width="10"/></svg></div>'+
-        '<div class="lg-wrap">'+
-          '<div class="lg-head"><img src="img/logo.png" alt="" onerror="this.remove()"><div><span class="lg-kick">Redondo dos Taz</span><h1>Painel do <b>time</b></h1></div></div>'+
-          '<p class="lg-lead">Nota de cada partida, evolução de cada jogador e avaliação anônima entre a gente.</p>'+
+        '<div class="lg-field" id="lgField"></div>'+
+        '<div class="lg-grid">'+
+          '<section class="lg-brand">'+
+            '<div class="lg-logo"><img src="img/logo.png" alt="Logo do time Tazmaniacs"></div>'+
+            '<span class="lg-kick">Redondo dos Taz</span>'+
+            '<h1>Painel do <b>time</b></h1>'+
+            '<p class="lg-lead">Nota de cada partida, evolução de cada jogador, dicas de treino e avaliação anônima entre a gente.</p>'+
+            '<div class="lg-roster">'+['Mattz','Luizinho','Tony','V1nox','Dub','Faros','Jambo'].map(n => '<span>'+n+'</span>').join('')+'</div>'+
+          '</section>'+
           '<form class="lg-card" id="sbForm" novalidate>'+
             '<div class="lg-tabs" role="tablist"><button type="button" role="tab" data-gm="in">Entrar</button><button type="button" role="tab" data-gm="up">Criar conta</button></div>'+
             '<h2 class="lg-title" id="sbTitle"></h2>'+
@@ -37,10 +42,12 @@
             '<p class="lg-msg" id="sbMsg" role="status"></p>'+
             '<button class="lg-go" type="submit" id="sbGo"></button>'+
             '<div class="lg-links"><button type="button" class="lg-link" id="sbForgot">Esqueci minha senha</button><button type="button" class="lg-link" id="sbBack">Voltar para o login</button></div>'+
+            '<p class="lg-foot">Primeira vez? Use <b>Criar conta</b>. Quem jogou o bolão entra com a mesma conta.</p>'+
           '</form>'+
-          '<p class="lg-foot">Primeira vez? Use a aba <b>Criar conta</b> com seu e-mail. Quem já jogou o bolão entra com a mesma conta.</p>'+
-        '</div>';
+        '</div>'+
+        '<div class="lg-hud"><div class="lg-hudtxt"><b>Aquecimento de mira</b><span id="hudTxt"></span><i id="hudBar"></i></div><button type="button" id="hudGo">Aquecer a mira</button></div>';
       document.body.appendChild(el);
+      if(window.redondoGateFx) try{ window.redondoGateFx(el); }catch(e){}
       const $g = id => document.getElementById(id);
       el.addEventListener('click', e => {
         const t = e.target.closest('[data-gm]'); if(t){ gate('', t.dataset.gm); return; }
