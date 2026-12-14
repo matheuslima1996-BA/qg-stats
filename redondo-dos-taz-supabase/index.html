@@ -162,6 +162,18 @@ tr.me td{background:rgba(229,168,59,.07)}
 .me-btn:hover{border-color:var(--pc,var(--t));color:var(--ink)}
 .av{position:relative;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;overflow:hidden;background:var(--pc,var(--line));font:700 15px "Chakra Petch",sans-serif;color:#0e1116;flex:none}
 .av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.me-btn{position:relative}
+.me-btn .dot{position:absolute;top:-2px;left:28px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#ff4b3a;color:#fff;font:700 12px/20px "Chakra Petch",sans-serif;text-align:center;box-shadow:0 0 0 2px var(--bg)}
+.pend{max-width:1200px;margin:16px auto 0;padding:0 16px}
+.pend>div{display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:linear-gradient(90deg,rgba(255,75,58,.18),rgba(229,168,59,.12));border:1px solid rgba(255,75,58,.5);border-radius:6px;padding:12px 14px}
+.pend b{font-family:"Chakra Petch",sans-serif}
+.pend .sp{flex:1;min-width:200px}
+.pend button{background:var(--t);border-color:var(--t);color:#0e1116}
+.noacc{font:600 11px "Chakra Petch",sans-serif;color:var(--mute);border:1px dashed var(--line);border-radius:3px;padding:1px 6px}
+.share{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px;background:var(--panel2);border-left:3px solid #25d366;border-radius:4px;padding:12px}
+.share[hidden]{display:none}
+.share .sp{flex:1;min-width:220px;font-size:14px}
+.share a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:4px;background:#25d366;color:#0e1116;font:700 14px "Chakra Petch",sans-serif;text-decoration:none}
 .me-n{font:600 14px "Chakra Petch",sans-serif}
 @media(max-width:720px){.cta span,.me-n{display:none}.cta{padding:0 12px}.me-btn{padding:0 4px}.nav-logo{display:none}}
 </style>
@@ -210,6 +222,7 @@ svg.chart{width:100%;display:block}
 .lg{display:flex;gap:14px;font-size:13px;color:var(--mute);margin-top:6px;flex-wrap:wrap}
 .lg span::before{content:"";display:inline-block;width:14px;height:3px;margin-right:6px;vertical-align:middle;background:var(--lc)}
 </style>
+<div class="pend" id="pend" hidden></div>
 <main class="wrap">
   <section class="sec" id="evolucao" style="--c:var(--ct)">
     <h2>Evolução da nota por partida</h2>
@@ -308,6 +321,7 @@ label.f input,label.f select{min-height:44px;border:1px solid var(--line);border
         <button type="button" id="fCancel" hidden>Cancelar edição</button>
         <span class="msg" id="fMsg"></span>
       </div>
+      <div class="share" id="share" hidden><span class="sp" id="shareTxt"></span><a id="shareWa" href="#" target="_blank" rel="noopener">Avisar no WhatsApp</a><button type="button" id="shareCopy">Copiar mensagem</button></div>
     </form>
   </section>
 
@@ -436,15 +450,15 @@ label.f input,label.f select{min-height:44px;border:1px solid var(--line);border
     <input type="file" accept="image/*" id="pfFile" hidden>
     <p class="msg" id="pfMsg" style="margin:10px 0 0"></p>
     <div id="pfBody"></div>
-    <div class="pf-foot"><button type="button" id="pfPhoto">Alterar foto</button><button type="button" id="logout" class="danger">Sair da conta</button></div>
+    <div class="pf-foot"><button type="button" id="pfPhoto">Alterar foto</button><button type="button" id="pfNotif" hidden>Ativar avisos no navegador</button><button type="button" id="logout" class="danger">Sair da conta</button></div>
   </div>
 </div>
 <div class="toast" id="toast"><span id="toastTxt"></span><button id="undo">Desfazer</button></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="js/supabase-config.js?v=8"></script>
-<script src="js/login-fx.js?v=8"></script>
-<script src="js/supabase-adapter.js?v=8"></script>
+<script src="js/supabase-config.js?v=9"></script>
+<script src="js/login-fx.js?v=9"></script>
+<script src="js/supabase-adapter.js?v=9"></script>
 <script>
 {
 const ROSTER=['Mattz','Luizinho','Tony','V1nox','Dub','Faros','Jambo'];
@@ -515,6 +529,7 @@ function stats(ms,n){
 /* ---------- render ---------- */
 function render(){
   if($('pf')&&!$('pf').hidden)setTimeout(renderProfile);
+  if($('pend'))renderPend();
   const ms=view(),all=ROSTER.map(n=>stats(ms,n));renderRate();
   $('exNote').hidden=!sample;
   $('status').textContent=(sample?'Mostrando exemplo. ':'')+(mode==='db'?'Conectado — todo o time vê os mesmos dados.':mode==='wait'?'Conectando à base do time…':'Salvando só neste navegador.');
@@ -591,7 +606,7 @@ function buildForm(m){
   const last=(sample?[]:matches).slice().sort((a,b)=>a.t-b.t).pop();
   const on=n=>m?!!m.p[n]:last?!!last.p[n]:ROSTER.indexOf(n)<5;
   $('pgrid').innerHTML=ROSTER.map(n=>{const p=m&&m.p[n];return `<div class="pc${on(n)?'':' off'}" style="--pc:${COL[n]}" data-n="${n}">
-    <header><label><input type="checkbox" name="on_${n}"${on(n)?' checked':''}>${n}${n===ME?' <small style="color:var(--t);font-size:12px">você</small>':''}</label><span class="live" id="lv_${n}"></span></header>
+    <header><label><input type="checkbox" name="on_${n}"${on(n)?' checked':''}>${n}${n===ME?' <small style="color:var(--t);font-size:12px">você</small>':''}<span class="noacc" data-na="${n}"${freeSet.has(n)?'':' hidden'}>sem conta</span></label><span class="live" id="lv_${n}"></span></header>
     <div class="body"><div class="st4">${[['k','K'],['a','A'],['d','D'],['adr','ADR']].map(([k,l])=>`<label>${l}<input type="number" name="${k}_${n}" min="0" max="${k==='adr'?300:99}" inputmode="numeric" value="${p&&p[k]!=null?p[k]:''}"${k==='adr'?' placeholder="opc."':''}></label>`).join('')}</div>
     ${CRIT.map((c,i)=>`<div class="rt"><span>${c}</span><div class="seg">${[1,2,3,4,5].map(v=>`<label><input type="radio" name="c${i}_${n}" value="${v}"${(p?p.c[i]:3)===v?' checked':''}><span>${v}</span></label>`).join('')}</div></div>`).join('')}</div></div>`}).join('');
   editId=m?m.id:null;$('fTitle').textContent=m?'Editar partida':'Registrar partida';$('fCancel').hidden=!m;$('fSave').textContent=m?'Salvar alterações':'Salvar partida';$('fMsg').textContent='';
@@ -610,7 +625,7 @@ $('mf').addEventListener('submit',async e=>{
   const m={id:editId||('m'+Date.now()),t:Date.now(),date:f.date.value,mode:f.mode.value,map:f.map.value.trim(),us:+f.us.value,them:+f.them.value,p};
   if(editId){const old=matches.find(x=>x.id===editId);if(old)m.t=old.t}
   $('fSave').disabled=true;$('fMsg').textContent='Salvando…';
-  try{await saveMatch(m);$('fMsg').textContent='';showToast(editId?'Partida atualizada':'Partida salva',null);buildForm(null);location.hash='#evolucao'}
+  try{const wasEdit=!!editId;await saveMatch(m);$('fMsg').textContent='';showToast(wasEdit?'Partida atualizada':'Partida salva',null);buildForm(null);if(!wasEdit)showShare(m)}
   catch(err){$('fMsg').textContent='Não consegui salvar: '+(err&&err.code==='invalid_argument'?'só os administradores podem registrar partidas.':err&&err.message?err.message:'sem permissão de escrita')}
   $('fSave').disabled=false;
 });
@@ -740,13 +755,38 @@ function drawFocus(all){
 $('focus').addEventListener('click',e=>{const b=e.target.closest('[data-fo]');if(!b)return;pSel=b.dataset.fo;render();$('jogador').scrollIntoView()});
 
 
+
+/* ---------- avisos de avaliação ---------- */
+let freeSet=new Set(),seenPend=null;
+const pendList=()=>myName&&!sample?matches.filter(m=>m.p[myName]&&Object.keys(m.p).length>1&&!myRated.has(m.id)).sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:b.t-a.t):[];
+function renderPend(){
+  const l=pendList(),bar=$('pend');
+  let dot=$('meBtn').querySelector('.dot');
+  if(l.length){if(!dot){dot=document.createElement('span');dot.className='dot';$('meBtn').appendChild(dot)}dot.textContent=l.length;$('meBtn').setAttribute('aria-label','Meu perfil — '+l.length+' partida(s) para avaliar')}
+  else{if(dot)dot.remove();$('meBtn').setAttribute('aria-label','Meu perfil')}
+  bar.hidden=!l.length;
+  if(l.length){const m=l[0];bar.innerHTML=`<div><span class="sp"><b>${l.length===1?'Nova partida para avaliar':l.length+' partidas para avaliar'}</b> — ${esc(m.map)} ${m.us}–${m.them} · ${fdate(m.date)} — dê sua nota para os colegas que jogaram com você.</span><button type="button" data-rate="${esc(m.id)}">Avaliar agora</button></div>`}
+  const ids=new Set(l.map(m=>m.id));
+  if(seenPend){const novas=l.filter(m=>!seenPend.has(m.id));if(novas.length){const m=novas[0];showToast(`Nova partida: ${m.map} ${m.us}–${m.them}. Avalie seus colegas!`,null);
+    try{if('Notification' in window&&Notification.permission==='granted'&&document.hidden)new Notification('Redondo dos Taz',{body:`Nova partida para avaliar: ${m.map} ${m.us}–${m.them}`,icon:'img/logo.png'})}catch(e){}}}
+  if(myName&&mode==='db'&&!sample)seenPend=ids;
+}
+$('pend').addEventListener('click',e=>{const b=e.target.closest('[data-rate]');if(!b)return;rateSel=b.dataset.rate;renderRate();buildRate();$('avaliar').scrollIntoView()});
+function showShare(m){
+  const r=res(m)==='V'?'vitória':res(m)==='D'?'derrota':'empate';
+  const url=location.origin+location.pathname;
+  const msg=`Partida registrada no painel: ${m.map} ${m.us}–${m.them} (${r}). Entra lá e avalia a galera que jogou: ${url}`;
+  $('shareTxt').textContent='Avise o time para avaliar: '+msg;$('shareWa').href='https://wa.me/?text='+encodeURIComponent(msg);$('share').hidden=false;$('share').dataset.msg=msg;
+}
+$('shareCopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('share').dataset.msg||'');showToast('Mensagem copiada',null)}catch(e){showToast('Não consegui copiar',null)}});
+async function loadFreeNames(){if(!sb)return;const {data,error}=await sb.rpc('team_free_names');if(error||!Array.isArray(data))return;freeSet=new Set(data);document.querySelectorAll('[data-na]').forEach(el=>{el.hidden=!freeSet.has(el.dataset.na)})}
 /* ---------- perfil ---------- */
 let myUid=null,myEmail='',avVer=Date.now();
 const initials=n=>(n||'?').slice(0,2).toUpperCase();
 function avHtml(){const url=myUid&&window.redondoAvatarUrl?window.redondoAvatarUrl(myUid,avVer):'';return `${esc(initials(myName||myEmail))}${url?`<img src="${esc(url)}" alt="" onerror="this.remove()">`:''}`}
 function renderMe(){
   const c=myName?COL[myName]:'var(--t)';
-  $('meBtn').style.setProperty('--pc',c);$('navAv').innerHTML=avHtml();$('navName').textContent=myName||'Meu perfil';
+  $('meBtn').style.setProperty('--pc',c);$('navAv').innerHTML=avHtml();$('navName').textContent=myName||'Meu perfil';renderPend();
   if(!$('pf').hidden)renderProfile();
 }
 function renderProfile(){
@@ -769,10 +809,11 @@ function renderProfile(){
    <h3>Critérios coletivos</h3>${CRIT.map((c,i)=>`<div class="hb" style="--c:${COL[myName]}"><span>${c}</span><div class="tr"><i style="width:${s.c[i]*10}%"></i></div><b>${s.c[i].toFixed(1)}</b></div>`).join('')}
    <h3>Seu foco de treino: ${w.k} <span class="sub" style="font-size:13px">${w.f(w.v)} · time ${w.f(w.tv)}</span></h3><ol>${d.d.map(([a,b])=>`<li><b>${a}</b> — ${b}</li>`).join('')}</ol>`;
 }
-function openProfile(){$('pf').hidden=false;$('pfMsg').textContent='';renderProfile();$('pfClose').focus()}
+function openProfile(){$('pfNotif').hidden=!('Notification' in window)||Notification.permission!=='default';$('pf').hidden=false;$('pfMsg').textContent='';renderProfile();$('pfClose').focus()}
 function closeProfile(){$('pf').hidden=true;$('meBtn').focus()}
 $('meBtn').addEventListener('click',openProfile);
 $('pfClose').addEventListener('click',closeProfile);
+$('pfNotif').addEventListener('click',async()=>{try{const r=await Notification.requestPermission();$('pfNotif').hidden=true;$('pfMsg').textContent=r==='granted'?'Avisos ativados: com o site aberto, você recebe um aviso quando sair partida nova.':'O navegador não liberou os avisos.'}catch(e){$('pfNotif').hidden=true}});
 $('pf').addEventListener('click',e=>{if(e.target.id==='pf')closeProfile();const g=e.target.closest('[data-go]');if(g){closeProfile();$(g.dataset.go).scrollIntoView()}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('pf').hidden)closeProfile()});
 $('pfPhoto').addEventListener('click',()=>$('pfFile').click());$('pfAvBtn').addEventListener('click',()=>$('pfFile').click());
@@ -796,7 +837,7 @@ setData(local.get());
   mode='db';$('status').textContent='Carregando partidas do time…';
   try{isAdm=!!(await u.isOwner())}catch(e){isAdm=false}
   try{myUid=await u.id()}catch(e){}myEmail=window.redondoEmail?window.redondoEmail():'';renderMe();
-  canReg=isAdm;applyReg();loadAdmins();
+  canReg=isAdm;applyReg();loadAdmins();loadFreeNames();
   const timer=setTimeout(()=>{$('status').textContent='O banco está demorando para responder. Tente recarregar a página.'},10000);
   db.collection('peer').onSnapshot(snap=>{peers=snap.docs.map(d=>d.data());buildAgg();render()},()=>{});
   db.collection('team_matches').onSnapshot(snap=>{clearTimeout(timer);setData(snap.docs.map(d=>({...d.data(),id:d.id})).filter(m=>m&&m.p&&typeof m.p==='object'))},

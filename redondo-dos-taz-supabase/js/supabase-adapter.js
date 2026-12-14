@@ -35,7 +35,7 @@
           '<form class="lg-card" id="sbForm" novalidate>'+
             '<div class="lg-tabs" role="tablist"><button type="button" role="tab" data-gm="in">Entrar</button><button type="button" role="tab" data-gm="up">Criar conta</button></div>'+
             '<h2 class="lg-title" id="sbTitle"></h2>'+
-            '<label class="lg-f" id="fEmail">E-mail<input id="sbEmail" type="email" autocomplete="email" placeholder="voce@email.com"></label>'+
+            '<label class="lg-f" id="fEmail"><span id="sbEmailL">Usuário ou e-mail</span><input id="sbEmail" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="ex.: tony"></label>'+
             '<label class="lg-f" id="fPass">Senha<span class="lg-pw"><input id="sbPass" type="password" autocomplete="current-password" placeholder="Mínimo 6 caracteres"><button type="button" class="lg-eye" data-eye="sbPass" aria-label="Mostrar senha">'+EYE+'</button></span></label>'+
             '<label class="lg-f" id="fPass2">Repita a senha<span class="lg-pw"><input id="sbPass2" type="password" autocomplete="new-password" placeholder="Igual à de cima"><button type="button" class="lg-eye" data-eye="sbPass2" aria-label="Mostrar senha">'+EYE+'</button></span></label>'+
             '<label class="lg-f" id="fPlayer">Quem é você no time?<select id="sbPlayer"><option value="">Carregando…</option></select></label>'+
@@ -58,7 +58,7 @@
       });
       $g('sbForm').addEventListener('submit', async e => {
         e.preventDefault(); if(!sb) return;
-        const email = $g('sbEmail').value.trim(), pass = $g('sbPass').value, pass2 = $g('sbPass2').value;
+        const ident = $g('sbEmail').value.trim(), email = ident.includes('@') ? ident : (ident ? ident.toLowerCase() + '@' + USER_DOMAIN : ''), pass = $g('sbPass').value, pass2 = $g('sbPass2').value;
         const say = (t, ok) => { const m = $g('sbMsg'); m.textContent = t; m.classList.toggle('ok', !!ok); };
         const go = $g('sbGo'); const busy = b => { go.disabled = b; };
         const player = $g('sbPlayer').value;
@@ -66,9 +66,11 @@
           const {error} = await sb.rpc('team_claim', {p_name: player}); busy(false);
           if(error){ say(trMsg(error).replace(/^Erro: /, '')); loadFree(); } else whoDone && whoDone(); return; }
         if((gmode === 'up') && freeCount > 0 && !player){ say('Escolha quem você é no time.'); $g('sbPlayer').focus(); return; }
-        if(gmode !== 'reset' && !/^\S+@\S+\.\S+$/.test(email)){ say('Digite um e-mail válido.'); $g('sbEmail').focus(); return; }
-        if((gmode === 'in' || gmode === 'up' || gmode === 'reset') && pass.length < 6){ say('A senha precisa ter pelo menos 6 caracteres.'); $g('sbPass').focus(); return; }
-        if((gmode === 'up' || gmode === 'reset') && pass !== pass2){ say('As duas senhas não são iguais.'); $g('sbPass2').focus(); return; }
+        if(gmode === 'in' && !ident){ say('Digite seu usuário ou e-mail.'); $g('sbEmail').focus(); return; }
+        if((gmode === 'up' || gmode === 'forgot') && (!ident.includes('@') || !/^\S+@\S+\.\S+$/.test(email))){ say(gmode === 'forgot' && ident && !ident.includes('@') ? 'Contas com nome de usuário não recebem e-mail. Peça ao Mattz para zerar sua senha.' : 'Digite um e-mail válido.'); $g('sbEmail').focus(); return; }
+        if(gmode === 'first' && pass === '123456'){ say('Escolha uma senha diferente da padrão.'); $g('sbPass').focus(); return; }
+        if((gmode === 'in' || gmode === 'up' || gmode === 'reset' || gmode === 'first') && pass.length < 6){ say('A senha precisa ter pelo menos 6 caracteres.'); $g('sbPass').focus(); return; }
+        if((gmode === 'up' || gmode === 'reset' || gmode === 'first') && pass !== pass2){ say('As duas senhas não são iguais.'); $g('sbPass2').focus(); return; }
         busy(true);
         try{
           if(gmode === 'in'){ say('Entrando…', true); const {error} = await sb.auth.signInWithPassword({email, password: pass}); if(error) say(trMsg(error)); }
@@ -76,27 +78,30 @@
             if(error) say(trMsg(error)); else if(!data.session) say('Conta criada, mas o Supabase pediu confirmação por e-mail. Confira sua caixa de entrada.', true); }
           else if(gmode === 'forgot'){ say('Enviando…', true); const {error} = await sb.auth.resetPasswordForEmail(email, {redirectTo: location.origin + location.pathname});
             if(error) say(trMsg(error)); else say('Se esse e-mail tiver conta, chega um link para criar uma senha nova. Olhe também o spam.', true); }
-          else if(gmode === 'reset'){ say('Salvando…', true); const {error} = await sb.auth.updateUser({password: pass});
-            if(error) say(trMsg(error)); else { history.replaceState(null, '', location.pathname); say('Senha trocada!', true); setTimeout(() => { resetDone && resetDone(); }, 600); } }
+          else if(gmode === 'reset' || gmode === 'first'){ say('Salvando…', true); const {error} = await sb.auth.updateUser(gmode === 'first' ? {password: pass, data: {must_change: false}} : {password: pass});
+            if(error) say(/different from the old|same/i.test(error.message || '') ? 'A senha nova precisa ser diferente da atual.' : trMsg(error)); else { if(gmode === 'reset') history.replaceState(null, '', location.pathname); say('Senha trocada!', true); setTimeout(() => { resetDone && resetDone(); }, 600); } }
         } finally { busy(false); }
       });
     }
-    const T = {in:['Bem-vindo de volta','Entrar'], up:['Criar sua conta','Criar conta'], forgot:['Recuperar senha','Enviar link'], reset:['Escolha uma senha nova','Salvar nova senha'], who:['Quem é você no time?','Confirmar']}[gmode];
+    const T = {in:['Bem-vindo de volta','Entrar'], up:['Criar sua conta','Criar conta'], forgot:['Recuperar senha','Enviar link'], reset:['Escolha uma senha nova','Salvar nova senha'], who:['Quem é você no time?','Confirmar'], first:['Primeiro acesso: crie sua senha','Salvar e entrar']}[gmode];
     const $g = id => document.getElementById(id);
     $g('sbTitle').textContent = T[0]; $g('sbGo').textContent = T[1];
     el.querySelectorAll('[data-gm]').forEach(b => b.setAttribute('aria-selected', b.dataset.gm === gmode));
-    el.querySelector('.lg-tabs').hidden = gmode === 'forgot' || gmode === 'reset' || gmode === 'who';
-    $g('fEmail').hidden = gmode === 'reset' || gmode === 'who';
+    el.querySelector('.lg-tabs').hidden = gmode === 'forgot' || gmode === 'reset' || gmode === 'who' || gmode === 'first';
+    $g('fEmail').hidden = gmode === 'reset' || gmode === 'who' || gmode === 'first';
+    $g('sbEmailL').textContent = gmode === 'in' ? 'Usuário ou e-mail' : 'E-mail'; $g('sbEmail').placeholder = gmode === 'in' ? 'ex.: tony' : 'voce@email.com';
     $g('fPass').hidden = gmode === 'forgot' || gmode === 'who';
     $g('fPlayer').hidden = !(gmode === 'up' || gmode === 'who'); if(gmode === 'up' || gmode === 'who') loadFree();
     $g('sbSkip').hidden = gmode !== 'who';
-    $g('fPass2').hidden = !(gmode === 'up' || gmode === 'reset');
+    $g('fPass2').hidden = !(gmode === 'up' || gmode === 'reset' || gmode === 'first');
     $g('sbPass').autocomplete = gmode === 'in' ? 'current-password' : 'new-password';
     $g('sbForgot').hidden = gmode !== 'in'; $g('sbBack').hidden = gmode !== 'forgot';
-    const m = $g('sbMsg'); m.textContent = msg || (gmode === 'forgot' ? 'Digite o e-mail da sua conta.' : gmode === 'who' ? 'Sua conta ainda não está ligada a um jogador. Escolha uma vez só: suas avaliações saem por ela.' : ''); m.classList.toggle('info', !msg && (gmode === 'who' || gmode === 'forgot')); m.classList.remove('ok');
+    const m = $g('sbMsg'); m.textContent = msg || (gmode === 'forgot' ? 'Digite o e-mail da sua conta.' : gmode === 'first' ? 'Sua conta foi criada com a senha padrão. Escolha uma senha só sua para continuar.' : gmode === 'who' ? 'Sua conta ainda não está ligada a um jogador. Escolha uma vez só: suas avaliações saem por ela.' : ''); m.classList.toggle('info', !msg && (gmode === 'who' || gmode === 'forgot' || gmode === 'first')); m.classList.remove('ok');
     const ft = el.querySelector('.lg-foot'); if(ft) ft.hidden = gmode !== 'in' && gmode !== 'up';
     if(!ready){ m.textContent = 'Falta configurar o Supabase em js/supabase-config.js.'; $g('sbGo').disabled = true; }
   }
+  const USER_DOMAIN = 'tazmaniacs.example';
+  let pwDone = false;
   let resetDone = null, whoDone = null, pendUid = '', freeCount = 0;
   async function loadFree(){
     const sel = document.getElementById('sbPlayer'); if(!sel || !sb) return;
@@ -117,7 +122,10 @@
     const done = async s => {
       if(s && s.user){
         if(recovering || gmode === 'reset'){ resetDone = () => finish(s); gate('', 'reset'); return; }
-        if(checking || resolved) return; checking = true;
+        if(checking || resolved) return;
+        const md = s.user.user_metadata || {};
+        if(md.must_change && !pwDone){ resetDone = () => { pwDone = true; done(s); }; gate('', 'first'); return; }
+        checking = true;
         let skip = false; try{ skip = localStorage.getItem('taz.skipwho.' + s.user.id) === '1'; }catch(_){}
         let mine = 'x'; if(!skip){ const r = await sb.rpc('team_my_name'); mine = r.error ? 'x' : r.data; }
         checking = false;
