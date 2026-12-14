@@ -733,10 +733,10 @@ button:disabled{opacity:.4;cursor:default}
 <div class="toast" id="toast"><span id="toastTxt"></span><button id="undo">Desfazer</button></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="js/supabase-config.js?v=29"></script>
-<script src="js/login-fx.js?v=29"></script>
-<script src="js/mapas.js?v=29"></script>
-<script src="js/supabase-adapter.js?v=29"></script>
+<script src="js/supabase-config.js?v=30"></script>
+<script src="js/login-fx.js?v=30"></script>
+<script src="js/mapas.js?v=30"></script>
+<script src="js/supabase-adapter.js?v=30"></script>
 <script>
 {
 let ROSTER=['Mattz','Luizinho','Tony','V1nox','Dub','Faros','Jambo'];
@@ -1337,9 +1337,9 @@ function renderMapas(){
   <div class="mgrid">${mine.map(x=>stCard(x,true)).join('')||'<p class="sub">Nenhuma estratégia do time neste mapa ainda.'+(canStrat()?' Crie uma abaixo ou importe uma sugestão.':' O admin do time cadastra aqui.')+'</p>'}</div>
   ${canStrat()&&!stErr?`<form class="sec" id="stForm" style="margin-top:14px;--c:var(--ok)"><h2>${ed?'Editar estratégia':'Nova estratégia'}</h2>
     <div class="pform" style="grid-template-columns:140px minmax(0,1fr)"><label class="f">Lado<select name="side"><option value="TR"${ed&&ed.side==='TR'?' selected':''}>TR</option><option value="CT"${ed&&ed.side==='CT'?' selected':''}>CT</option></select></label>
-    <label class="f">Título<input name="title" required maxlength="80" value="${ed?esc(ed.title):''}" placeholder="Ex.: Execução A com 3 smokes"></label>
+    <label class="f">Título<input name="title" required value="${ed?esc(ed.title):''}" placeholder="Ex.: Execução A com 3 smokes"></label>
     <label class="f full">Passos (um por linha)<textarea name="steps" required rows="5" placeholder="Smoke na base CT, no Jungle e na Escada (Stairs)&#10;3 pela Rampa e 2 pelo Palácio&#10;...">${ed?esc((ed.steps||[]).join('\n')):''}</textarea></label>
-    <label class="f full">Link de referência (opcional)<input name="link" type="url" placeholder="https://..." value="${ed&&ed.link?esc(ed.link):''}"></label></div>
+    <label class="f full">Link de referência (opcional)<input name="link" type="text" inputmode="url" placeholder="https://..." value="${ed&&ed.link?esc(ed.link):''}"></label></div>
     <div class="save"><button class="go" type="submit">${ed?'Salvar alterações':'Adicionar estratégia'}</button>${ed?'<button type="button" id="stCancel">Cancelar</button>':''}<span class="msg" id="stMsg"></span></div></form>`:''}
   <div class="sghead"><h3 style="font-size:18px">Sugestões pesquisadas</h3><div class="sgfil">${['todas','TR','CT'].map(v=>`<button type="button" data-sgside="${v}" aria-pressed="${sgSide===v}">${v==='todas'?'Todas':v}</button>`).join('')}</div></div>
   <p class="sub" style="margin-bottom:10px">Montadas a partir de guias com dados de partidas, análises de times profissionais e guias de posição. Cada card tem as fontes.</p>
@@ -1366,9 +1366,9 @@ $('mBody').addEventListener('click',async e=>{
     if(error){showToast('Não consegui adicionar: '+rpcErr(error),null);e.target.disabled=false;return}showToast('Estratégia adicionada ao time',null);loadStrats()}
 });
 $('mBody').addEventListener('submit',async e=>{if(e.target.id!=='stForm')return;e.preventDefault();const f=e.target;
-  const steps=f.steps.value.split('\n').map(x=>x.trim()).filter(Boolean).slice(0,15);const link=f.link.value.trim();
+  const steps=f.steps.value.split('\n').map(x=>x.trim()).filter(Boolean);let link=f.link.value.trim();if(link&&!/^https?:\/\//i.test(link))link='https://'+link;link=link.replace(/^http:\/\//i,'https://');
   if(link&&!/^https:\/\//.test(link)){$('stMsg').textContent='O link precisa começar com https://';return}
-  const row={team:stTm(),map:mapSel,side:f.side.value,title:f.title.value.trim().slice(0,80),steps,link:link||null};
+  const row={team:stTm(),map:mapSel,side:f.side.value,title:f.title.value.trim(),steps,link:link||null};
   $('stMsg').textContent='Salvando…';
   const {error}=stEdit?await sb.from('team_strats').update({side:row.side,title:row.title,steps:row.steps,link:row.link,updated_at:new Date().toISOString()}).eq('id',stEdit):await sb.from('team_strats').insert(row);
   if(error){$('stMsg').textContent='Não consegui salvar: '+rpcErr(error);return}stEdit=null;loadStrats()});
