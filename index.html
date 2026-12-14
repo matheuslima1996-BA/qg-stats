@@ -1,5 +1,939 @@
 <!DOCTYPE html>
+<html lang="pt-BR">
+<head>
 <meta charset="utf-8">
-<meta http-equiv="refresh" content="0; url=redondo-dos-taz-supabase/">
-<title>QG Stats</title>
-<a href="redondo-dos-taz-supabase/">Abrir o QG Stats</a>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>QG Stats · Painel do time</title>
+<meta name="claude:search" content="Painel de avaliação de um time de Counter-Strike com 7 jogadores. A cada partida de Premier ou FACEIT registra kills, assistências, mortes, ADR e notas de 1 a 5 em comunicação, utilitária, posicionamento, trade e mental, e calcula uma nota de 0 a 100 por jogador. Os companheiros também se avaliam de forma anônima, de 0 a 10 em cada critério. Mostra placar de ranking com tendência, gráfico de evolução, radar por jogador, pontos fortes do time, aproveitamento por mapa e dicas de treino específicas para os pontos fracos de cada jogador. Visual escuro de jogo tático, tipo scoreboard ou scouting report.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Teko:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0e1116;--panel:#161b22;--panel2:#1d232c;--line:#2a323d;--ink:#e9edf2;--mute:#8b96a5;--ct:#5d9cec;--t:#e5a83b;--hs:#ff4b3a;--ok:#7bd88f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Chakra Petch",Inter,sans-serif;line-height:1.05;margin:0}
+.num{font-family:Teko,"Chakra Petch",sans-serif;line-height:.9;font-variant-numeric:tabular-nums}
+.wrap{max-width:1200px;margin:0 auto;padding:0 16px}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:4px;border:1px solid var(--line);background:var(--panel2);padding:0 16px;font-family:"Chakra Petch",sans-serif;font-weight:600}
+button:hover{border-color:var(--t);color:var(--t)}
+:focus-visible{outline:2px solid var(--t);outline-offset:2px}
+.sec[hidden]{display:none}.sec{background:var(--panel);border:1px solid var(--line);border-top:3px solid var(--c,var(--t));border-radius:6px;padding:20px}
+.sec h2{font-size:26px}
+.sub{color:var(--mute);font-size:14px;margin:6px 0 0}
+.scroll{overflow-x:auto}
+html{scroll-padding-top:72px}
+#fbGate{--red:#e3242b;position:fixed;inset:0;z-index:50;overflow:auto;background:radial-gradient(circle at var(--mx,30%) var(--my,40%),rgba(227,36,43,.22),transparent 45%),radial-gradient(ellipse at 20% 0,#3b0a0d,#0a0a0b 65%);color:#f2f2f2}
+#fbGate::after{content:"";position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(115deg,rgba(255,255,255,.018) 0 2px,transparent 2px 9px)}
+.lg-field{position:fixed;inset:0;cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3E%3Cpath d='M16 2v10M16 20v10M2 16h10M20 16h10' stroke='%2333ff66' stroke-width='2'/%3E%3C/svg%3E") 16 16,crosshair}
+.lg-grid{position:relative;z-index:2;min-height:100%;max-width:1160px;margin:0 auto;padding:32px 20px 120px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,420px);gap:40px;align-items:center;pointer-events:none}
+.lg-grid>*{pointer-events:auto}
+.lg-brand{pointer-events:none}
+.lg-brand .lg-logo,.lg-brand .lg-roster{pointer-events:auto}
+.lg-logo{width:min(340px,70vw);aspect-ratio:1;border-radius:50%;overflow:hidden;box-shadow:0 0 0 3px var(--red),0 0 60px rgba(227,36,43,.55),0 20px 50px rgba(0,0,0,.6);transition:transform .15s ease-out;will-change:transform}
+.lg-logo img{width:100%;height:100%;object-fit:cover;display:block}
+.lg-kick{display:block;margin-top:24px;font:700 15px "Chakra Petch",sans-serif;color:var(--red);text-transform:none}
+.lg-brand h1{font-size:clamp(40px,6vw,64px);color:#fff;margin-top:4px}
+.lg-brand h1 b{color:var(--red)}
+.lg-lead{color:#c9c2c2;max-width:44ch;margin:12px 0 16px;font-size:17px}
+.lg-roster{display:flex;flex-wrap:wrap;gap:6px}
+.lg-roster span{font:600 13px "Chakra Petch",sans-serif;padding:6px 10px;border:1px solid rgba(227,36,43,.45);border-radius:3px;background:rgba(0,0,0,.4);transition:background .15s,color .15s}
+.lg-roster span:hover{background:var(--red);color:#fff}
+.lg-card{background:rgba(16,16,18,.94);border:1px solid rgba(227,36,43,.5);border-radius:8px;padding:22px;box-shadow:0 24px 60px rgba(0,0,0,.6);backdrop-filter:blur(6px)}
+.lg-tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:#0a0a0b;border-radius:6px;padding:4px;margin-bottom:16px}
+.lg-tabs[hidden]{display:none}
+.lg-tabs button{border:0;background:transparent;color:#8d8d93;min-height:44px}
+.lg-tabs button:hover{color:#fff}
+.lg-tabs button[aria-selected=true]{background:#1c1c20;color:#fff;box-shadow:inset 0 -2px 0 var(--red)}
+.lg-title{font-size:24px;margin-bottom:4px;color:#fff}
+.lg-f{display:flex;flex-direction:column;gap:6px;margin-top:12px;font:600 13px "Chakra Petch",sans-serif;color:#9a9aa1}
+.lg-f[hidden]{display:none}
+.lg-f select{width:100%;min-height:48px;border:1px solid #2c2c32;border-radius:4px;background:#0a0a0b;padding:0 12px;font:16px Inter,sans-serif;color:#fff}
+.lg-f input{width:100%;min-height:48px;border:1px solid #2c2c32;border-radius:4px;background:#0a0a0b;padding:0 12px;font:16px Inter,sans-serif;color:#fff}
+.lg-f input:focus{border-color:var(--red);outline:none;box-shadow:0 0 0 2px rgba(227,36,43,.35)}
+.lg-pw{position:relative;display:block}.lg-pw input{padding-right:52px}
+.lg-eye{position:absolute;right:2px;top:2px;bottom:2px;min-height:0;width:46px;padding:0;border:0;background:transparent;color:#8d8d93;display:grid;place-items:center}
+.lg-eye:hover{color:#fff}
+.lg-msg{min-height:22px;margin:12px 0 0;font-size:14px;color:#ff7b72}.lg-msg.ok{color:#7bd88f}.lg-msg.info{color:#c9c2c2}.lg-foot[hidden]{display:none}
+.lg-go{width:100%;margin-top:8px;min-height:52px;background:var(--red);border-color:var(--red);color:#fff;font-size:17px;letter-spacing:.02em}
+.lg-go:hover{color:#fff;filter:brightness(1.12)}.lg-go:disabled{opacity:.6}
+.lg-links{display:flex;justify-content:center;margin-top:8px}
+.lg-link{border:0;background:none;color:#9a9aa1;font:500 14px Inter,sans-serif;text-decoration:underline;min-height:40px}.lg-link:hover{color:#fff}
+.lg-link[hidden]{display:none}
+.lg-foot{color:#8d8d93;font-size:13px;margin:8px 0 0;text-align:center}
+.lg-hud{position:fixed;z-index:3;left:50%;bottom:16px;transform:translateX(-50%);width:min(560px,calc(100% - 24px));display:flex;gap:12px;align-items:center;background:rgba(10,10,11,.92);border:1px solid rgba(51,255,102,.35);border-radius:6px;padding:10px 10px 10px 14px}
+.lg-hudtxt{flex:1;display:flex;flex-direction:column;font-size:13px;color:#c9c2c2;position:relative;padding-bottom:6px}
+.lg-hudtxt b{font:700 14px "Chakra Petch",sans-serif;color:#33ff66}
+.lg-hudtxt i{position:absolute;left:0;bottom:0;height:3px;width:0;background:#33ff66;border-radius:2px;transition:width .1s linear}
+#hudGo{background:#33ff66;border-color:#33ff66;color:#0a0a0b;white-space:nowrap}
+#hudGo:hover{color:#0a0a0b;filter:brightness(1.1)}#hudGo:disabled{opacity:.7}
+#fbGate.aiming .lg-brand{opacity:.35;transition:opacity .3s}
+.lg-tg{position:absolute;border-radius:50%;padding:0;min-height:0;border:3px solid #fff;background:radial-gradient(circle,#fff 0 18%,var(--red) 19% 45%,#fff 46% 60%,var(--red) 61%);box-shadow:0 0 18px rgba(227,36,43,.7);cursor:inherit;animation:tgIn .18s ease-out}
+.lg-tg.gone{transform:scale(0);opacity:0;transition:.18s}
+@keyframes tgIn{from{transform:scale(0)}}
+.lg-mark{position:fixed;pointer-events:none;transform:translate(-50%,-50%);font:700 18px "Chakra Petch",sans-serif;animation:mk .65s ease-out forwards}
+.lg-mark.hit{color:#33ff66}
+.lg-mark.miss{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.35)}
+@keyframes mk{to{transform:translate(-50%,-140%);opacity:0}}
+@media(max-width:860px){.lg-grid{grid-template-columns:minmax(0,1fr);gap:24px;padding-top:24px}.lg-brand{text-align:center}.lg-logo{margin:0 auto;width:min(220px,60vw)}.lg-lead{margin-inline:auto}.lg-roster{justify-content:center}}
+.brandrow{display:flex;align-items:center;gap:10px;font:700 15px "Chakra Petch",sans-serif;color:var(--t);margin-bottom:10px}
+.brandrow img{width:40px;height:40px;object-fit:contain;border-radius:50%}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+
+.hero{background:linear-gradient(180deg,#24170d 0%,#3a2312 100%);border-bottom:1px solid #4a2f18;padding:28px 0 30px}
+.hgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.9fr);gap:24px;align-items:start}
+@media(max-width:900px){.hgrid{grid-template-columns:minmax(0,1fr)}}
+.hero h1{font-size:clamp(36px,5.5vw,52px)}
+.hero h1 b{color:var(--t)}
+.hero p{color:#d4cbbd;margin:10px 0 0;max-width:40ch}
+.status{font-size:13px;color:#b9a27e;margin-top:10px;font-family:"Chakra Petch",sans-serif}
+.kp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:18px}
+.kp div{background:rgba(14,17,22,.6);border:1px solid #4a2f18;border-radius:4px;padding:10px 12px}
+.kp .num{font-size:40px;display:block;color:var(--t)}
+.kp small{font-size:12px;color:#b9a27e;font-family:"Chakra Petch",sans-serif}
+.form{display:flex;gap:4px;margin-top:12px;flex-wrap:wrap}
+.form i{width:26px;height:26px;border-radius:3px;display:grid;place-items:center;font:600 13px "Chakra Petch",sans-serif;font-style:normal;color:#0e1116}
+.form i.V{background:var(--ok)}.form i.D{background:var(--hs)}.form i.E{background:var(--mute)}
+.board{background:rgba(14,17,22,.88);border:1px solid rgba(229,168,59,.35);border-radius:6px;overflow:hidden}
+.bh{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line);gap:8px;flex-wrap:wrap}
+.bh h2{font-size:20px}
+.filt{display:flex;gap:6px;flex-wrap:wrap}
+.filt button{min-height:36px;font-size:13px;padding:0 12px}
+.filt button[aria-pressed=true]{border-color:var(--t);color:var(--t)}
+table{width:100%;border-collapse:collapse}
+th{font:600 12px "Chakra Petch",sans-serif;color:var(--mute);text-align:right;padding:8px 10px;border-bottom:1px solid var(--line)}
+th:nth-child(-n+2){text-align:left}
+td{padding:8px 10px;border-bottom:1px solid #1f262f;text-align:right;font-family:"Chakra Petch",sans-serif;font-size:15px;white-space:nowrap}
+td:nth-child(-n+2){text-align:left}
+tr.me td{background:rgba(229,168,59,.07)}
+.pos{color:var(--mute);width:28px}
+.pn{display:flex;align-items:center;gap:8px;font-weight:600}
+.pn i{width:10px;height:10px;border-radius:2px;flex:none}
+.pn small{color:var(--t);font-weight:500}
+.nota{font-family:Teko,sans-serif;font-size:30px;line-height:1}
+.up{color:var(--ok)}.dn{color:var(--hs)}.eq{color:var(--mute)}
+.spark{width:90px;height:26px;display:block;margin-left:auto}
+.ex{font-size:12px;color:#b9a27e;padding:8px 16px}
+@media(max-width:600px){.hide-s{display:none}td,th{padding:8px 6px}}
+
+
+.nav{position:sticky;top:0;z-index:20;background:rgba(14,17,22,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.navin{max-width:1200px;margin:0 auto;padding:8px 16px;display:flex;align-items:center;gap:12px}
+.nav-logo{flex:none;display:block}.nav-logo img{width:38px;height:38px;border-radius:50%;display:block;box-shadow:0 0 0 2px var(--t)}
+.tabs{flex:1;display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}
+.tabs a{flex:none;position:relative;color:var(--mute);text-decoration:none;font:600 14px "Chakra Petch",sans-serif;padding:12px}
+.tabs a:hover{color:var(--ink)}
+.tabs a.on{color:var(--ink)}.tabs a.on::after{content:"";position:absolute;left:12px;right:12px;bottom:5px;height:2px;border-radius:2px;background:var(--t)}
+.cta{flex:none;display:flex;align-items:center;gap:6px;height:40px;padding:0 14px;border-radius:4px;background:var(--t);color:#0e1116;font:700 14px "Chakra Petch",sans-serif;text-decoration:none}
+.cta:hover{filter:brightness(1.1)}.cta[hidden]{display:none}
+.me-btn{flex:none;display:flex;align-items:center;gap:8px;min-height:46px;padding:0 14px 0 4px;border-radius:999px;background:var(--panel2);border:1px solid var(--line)}
+.me-btn:hover{border-color:var(--pc,var(--t));color:var(--ink)}
+.av{position:relative;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;overflow:hidden;background:var(--pc,var(--line));font:700 15px "Chakra Petch",sans-serif;color:#0e1116;flex:none}
+.av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.me-btn{position:relative}
+.me-btn .dot{position:absolute;top:-2px;left:28px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#ff4b3a;color:#fff;font:700 12px/20px "Chakra Petch",sans-serif;text-align:center;box-shadow:0 0 0 2px var(--bg)}
+.pend{max-width:1200px;margin:16px auto 0;padding:0 16px}
+.pend>div{display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:linear-gradient(90deg,rgba(255,75,58,.18),rgba(229,168,59,.12));border:1px solid rgba(255,75,58,.5);border-radius:6px;padding:12px 14px}
+.pend b{font-family:"Chakra Petch",sans-serif}
+.pend .sp{flex:1;min-width:200px}
+.pend button{background:var(--t);border-color:var(--t);color:#0e1116}
+.noacc{font:600 11px "Chakra Petch",sans-serif;color:var(--mute);border:1px dashed var(--line);border-radius:3px;padding:1px 6px}
+.share{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px;background:var(--panel2);border-left:3px solid #25d366;border-radius:4px;padding:12px}
+.share[hidden]{display:none}
+.share .sp{flex:1;min-width:220px;font-size:14px}
+.share a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:4px;background:#25d366;color:#0e1116;font:700 14px "Chakra Petch",sans-serif;text-decoration:none}
+.me-n{font:600 14px "Chakra Petch",sans-serif}
+@media(max-width:720px){.cta span,.me-n{display:none}.cta{padding:0 12px}.me-btn{padding:0 4px}.nav-logo{display:none}}
+
+
+main{padding:24px 0 48px;display:flex;flex-direction:column;gap:20px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0 6px}
+.chip{min-height:38px;font-size:13px;padding:0 14px 0 10px;display:flex;gap:8px;align-items:center;border-radius:999px;background:transparent;color:var(--mute);border:1px solid var(--line);transition:background .15s,border-color .15s,color .15s}
+.chip i{width:12px;height:12px;border-radius:50%;border:2px solid var(--pc);background:transparent;flex:none}
+.chip:hover{color:var(--ink);border-color:var(--pc)}
+.chip[aria-pressed=true]{background:color-mix(in srgb,var(--pc) 16%,transparent);border-color:color-mix(in srgb,var(--pc) 65%,transparent);color:var(--ink)}
+.chip[aria-pressed=true] i{background:var(--pc)}
+.chip.all{--pc:var(--mute);border-style:dashed}
+svg.chart{width:100%;display:block}
+.g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
+@media(max-width:860px){.g2{grid-template-columns:minmax(0,1fr)}}
+.pstat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}
+.pstat div{background:var(--panel2);border-radius:4px;padding:10px;text-align:center}
+.pstat .num{font-size:34px;display:block}
+.pstat small{font-size:12px;color:var(--mute);font-family:"Chakra Petch",sans-serif}
+.hb{display:grid;grid-template-columns:120px minmax(0,1fr) 48px;gap:10px;align-items:center;padding:6px 0;font-size:14px}
+.hb .tr{height:12px;background:var(--line);border-radius:2px;overflow:hidden}
+.hb .tr i{display:block;height:100%;background:var(--c,var(--t))}
+.hb b{font-family:"Chakra Petch",sans-serif;text-align:right}
+.tip{background:var(--panel2);border-left:3px solid var(--t);padding:10px 12px;border-radius:4px;font-size:14px;margin-top:14px}
+.drills{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px;margin-top:12px}
+.dr{background:var(--panel2);border:1px solid var(--line);border-top:3px solid var(--hs);border-radius:4px;padding:14px}
+.dr.mid{border-top-color:var(--t)}
+.dr h4{margin:0;font:700 18px "Chakra Petch",sans-serif;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.dr h4 small{font:500 13px "Chakra Petch",sans-serif;color:var(--mute)}
+.dr p{margin:6px 0 8px;font-size:13px;color:var(--mute)}
+.dr ol{margin:0;padding-left:20px;font-size:14px;color:#d9dee5}
+.dr li{margin:6px 0}
+.dr li b{color:var(--ink)}
+.focus{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px;margin-top:10px}
+.fo{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 10px;text-align:left;padding:10px 12px;min-height:56px;border-left:4px solid var(--pc)}
+.fo b{font-weight:600}
+.fo small{grid-column:2;color:var(--mute);font:500 12px Inter,sans-serif}
+.fo i{grid-row:1/3;width:10px;height:10px;border-radius:2px;background:var(--pc);margin-top:6px}
+.lg{display:flex;gap:14px;font-size:13px;color:var(--mute);margin-top:6px;flex-wrap:wrap}
+.lg span::before{content:"";display:inline-block;width:14px;height:3px;margin-right:6px;vertical-align:middle;background:var(--lc)}
+
+
+.mhead{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-top:14px}
+@media(max-width:760px){.mhead{grid-template-columns:repeat(2,minmax(0,1fr))}}
+label.f{display:flex;flex-direction:column;gap:4px;font:600 12px "Chakra Petch",sans-serif;color:var(--mute)}
+label.f input,label.f select{min-height:44px;border:1px solid var(--line);border-radius:4px;padding:0 10px;background:var(--bg);font:16px Inter,sans-serif;color:var(--ink);width:100%}
+.seg{display:flex;gap:4px}
+.seg label{flex:1 1 0;cursor:pointer;position:relative}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg span{display:grid;place-items:center;min-height:44px;border:1px solid var(--line);border-radius:4px;background:var(--panel2);font:600 14px "Chakra Petch",sans-serif;color:var(--ink)}
+.seg input:checked+span{background:var(--c2,var(--t));border-color:var(--c2,var(--t));color:#0e1116}
+.seg input:focus-visible+span{outline:2px solid var(--t);outline-offset:2px}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;margin-top:16px}
+@media(max-width:360px){.pgrid{grid-template-columns:minmax(0,1fr)}}
+.pc{background:var(--panel2);border:1px solid var(--line);border-left:4px solid var(--pc);border-radius:4px;padding:12px}
+.pc.off .body{display:none}
+.pc.off{opacity:.6}
+.pc header{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.pc header label{display:flex;align-items:center;gap:10px;cursor:pointer;font:600 17px "Chakra Petch",sans-serif}
+.pc header input{width:22px;height:22px;accent-color:var(--t)}
+.pc .live{font-family:Teko,sans-serif;font-size:28px;color:var(--t);line-height:1}
+.st4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:10px 0}
+.st4 input{min-height:44px;width:100%;border:1px solid var(--line);border-radius:4px;background:var(--bg);font-size:16px;padding:0 8px;color:var(--ink)}
+.st4 label{font:600 11px "Chakra Petch",sans-serif;color:var(--mute);display:flex;flex-direction:column;gap:3px}
+.rt{display:grid;grid-template-columns:100px minmax(0,1fr);gap:8px;align-items:center;margin-top:6px;font-size:13px;color:var(--mute)}
+.rt .seg span{min-height:36px;font-size:13px}
+.save{display:flex;gap:10px;align-items:center;margin-top:16px;flex-wrap:wrap}
+.save .go{background:var(--t);border-color:var(--t);color:#0e1116;min-width:180px}
+.save .go:hover{color:#0e1116;filter:brightness(1.1)}
+.msg{font-size:14px;color:var(--mute)}
+
+
+.hl{display:flex;flex-direction:column;gap:6px;margin-top:14px}
+.hi{display:grid;grid-template-columns:44px minmax(0,1fr) auto auto;gap:12px;align-items:center;background:var(--panel2);border-radius:4px;padding:10px 12px;border-left:4px solid var(--mute)}
+.hi.V{border-left-color:var(--ok)}.hi.D{border-left-color:var(--hs)}
+.hi .r{font-family:Teko,sans-serif;font-size:26px;text-align:center}
+.hi.V .r{color:var(--ok)}.hi.D .r{color:var(--hs)}
+.hi b{display:block}
+.hi small{color:var(--mute);font-size:13px}
+.hi .mvp{font:600 13px "Chakra Petch",sans-serif;text-align:right;white-space:nowrap}
+.hi .act{display:flex;gap:6px}
+.hi .act button{min-height:36px;padding:0 10px;font-size:13px}
+@media(max-width:560px){.hi{grid-template-columns:40px minmax(0,1fr)}.hi .mvp,.hi .act{grid-column:2}.hi .mvp{text-align:left}}
+.rules{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;margin-top:14px}
+@media(max-width:760px){.rules{grid-template-columns:minmax(0,1fr)}}
+.rules h3{font-size:18px;margin-bottom:8px}
+.rules ul{margin:0;padding-left:18px;color:#c9d1db;font-size:15px}
+.rules li{margin:4px 0}
+.split{display:flex;height:34px;border-radius:4px;overflow:hidden;margin-top:14px;font:600 13px "Chakra Petch",sans-serif}
+.split div{display:grid;place-items:center;color:#0e1116}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--panel2);border:1px solid var(--t);padding:8px 8px 8px 16px;border-radius:4px;display:none;gap:12px;align-items:center;z-index:9}
+
+
+.who{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;align-items:center}
+.rlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px;margin-top:14px}
+.rm{text-align:left;display:grid;gap:2px;padding:10px 12px;min-height:56px;border-left:4px solid var(--line)}
+.rm small{color:var(--mute);font:500 12px Inter,sans-serif}
+.rm.done{border-left-color:var(--ok)}.rm.todo{border-left-color:var(--t)}
+.rm[aria-pressed=true]{border-color:var(--t);background:#262d38}
+.rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px;margin-top:16px}
+.rc{background:var(--panel2);border:1px solid var(--line);border-left:4px solid var(--pc);border-radius:4px;padding:12px}
+.rc h3{font-size:18px;display:flex;justify-content:space-between;gap:8px}
+.rc h3 small{font:500 13px "Chakra Petch",sans-serif;color:var(--mute)}
+.sl{display:grid;grid-template-columns:110px minmax(0,1fr) 34px;gap:8px;align-items:center;font-size:13px;color:var(--mute);margin-top:4px}
+.sl input{width:100%;height:36px;accent-color:var(--ok)}
+.sl output{font:600 20px Teko,sans-serif;color:var(--ink);text-align:right}
+.priv{background:var(--panel2);border-left:3px solid var(--ct);padding:10px 12px;border-radius:4px;font-size:13px;color:#c9d1db;margin-top:16px}
+
+/* ===== layout de aplicativo (tela cheia) ===== */
+.app{padding:18px clamp(14px,2.2vw,36px) 48px;display:block}
+.sec{background:var(--panel);border:1px solid var(--line);border-top:1px solid var(--line);border-radius:10px;padding:18px 20px}
+.sec h2{font-size:20px;display:flex;align-items:center;gap:10px}
+.sec h2::before{content:"";width:4px;height:18px;border-radius:2px;background:var(--c,var(--t));flex:none}
+.sec .sub{font-size:13px}
+.bar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:14px;padding:8px clamp(14px,2.2vw,36px);background:rgba(14,17,22,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);flex:none}
+.brand img{width:40px;height:40px;border-radius:50%;box-shadow:0 0 0 2px var(--t)}
+.brand b{display:block;font:700 15px "Chakra Petch",sans-serif;color:var(--t);line-height:1.1}
+.brand small{display:block;font-size:12px;color:var(--mute)}
+.bar .tabs{flex:1;justify-content:center}
+.tabs a{display:flex;align-items:center;gap:6px}
+.tabs .cnt{min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:#ff4b3a;color:#fff;font:700 12px/20px "Chakra Petch",sans-serif;text-align:center}
+.tabs .cnt[hidden],.tabs a[hidden]{display:none}
+.toolbar{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.toolbar h1{font-size:clamp(26px,2.4vw,34px)}
+.toolbar .meta2{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:4px}
+.toolbar .status{margin:0;font-size:13px;color:var(--mute)}
+.toolbar .ex{padding:3px 8px;border-radius:3px;background:rgba(229,168,59,.14);color:var(--t);font-size:12px}
+.toolbar .filt[hidden]{display:none}
+.filt{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:4px;gap:2px}
+.filt button{border:0;background:transparent;min-height:36px}
+.filt button[aria-pressed=true]{background:var(--panel2);color:var(--t)}
+.kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+.kpi2{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:flex;flex-direction:column;justify-content:space-between;min-height:104px}
+.kpi2 small{font:600 12px "Chakra Petch",sans-serif;color:var(--mute)}
+.kpi2 .num{font-size:46px;color:var(--ink)}
+.kpi2 .num.t{color:var(--t)}
+.kpi2 .form{margin-top:8px}
+.g-main{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:14px;margin-top:14px;align-items:stretch}
+.g-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:14px;align-items:stretch}
+.g-part{display:grid;grid-template-columns:minmax(0,2fr) minmax(320px,1fr);gap:14px;align-items:start}
+.g-part .side{position:sticky;top:76px;max-height:calc(100vh - 92px);overflow:auto}
+.g-jog{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:14px;margin-top:6px;align-items:start}
+#rankCard table td{padding:10px}
+#rankCard .ex2{font-size:12px;color:var(--mute);margin-top:8px}
+#evo{min-height:320px}
+#jogador .drills{grid-template-columns:minmax(0,1fr);margin-top:12px}
+.pgrid{align-items:start}
+.ptab{display:flex;flex-direction:column;gap:6px;grid-column:1/-1}
+.ph,.pr{display:grid;grid-template-columns:28px minmax(110px,1.6fr) repeat(4,minmax(52px,1fr)) 56px;gap:8px;align-items:center}
+.ph{font:600 12px "Chakra Petch",sans-serif;color:var(--mute);padding:0 12px}
+.ph span:nth-child(n+3){text-align:center}
+.pr{background:var(--panel2);border:1px solid var(--line);border-left:4px solid var(--pc);border-radius:6px;padding:8px 12px}
+.pr input[type=checkbox]{width:22px;height:22px;accent-color:var(--t);margin:0}
+.pr input[type=number]{min-height:44px;width:100%;border:1px solid var(--line);border-radius:4px;background:var(--bg);font-size:16px;padding:0 6px;text-align:center;color:var(--ink)}
+.pr.off{opacity:.45}.pr.off input[type=number]{pointer-events:none}
+.pn2{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.pn2 b{font:600 16px "Chakra Petch",sans-serif}
+.me2{color:var(--t);font-size:12px}
+.pr .live{font-family:Teko,sans-serif;font-size:28px;color:var(--t);text-align:center;line-height:1}
+.pr input[type=number]::-webkit-inner-spin-button,.pr input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}.pr input[type=number]{-moz-appearance:textfield}
+.prov{color:var(--t);border:1px solid rgba(229,168,59,.5);border-radius:3px;padding:0 5px;font-size:11px}
+@media(max-width:560px){.ph,.pr{grid-template-columns:22px minmax(64px,1fr) repeat(4,minmax(38px,.8fr)) 34px;gap:4px}.pr .live{font-size:22px}.pr{padding:8px}.pr input[type=number]{padding:0 2px;font-size:15px}.ph{padding:0 8px}}
+.focus{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}
+.view[hidden]{display:none}
+@media(max-width:1300px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.kpis .kpi2:last-child{grid-column:span 2}.g-3{grid-template-columns:repeat(2,minmax(0,1fr))}.g-jog{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.g-jog>:last-child{grid-column:1/-1}}
+@media(max-width:1100px){.g-main,.g-part{grid-template-columns:minmax(0,1fr)}.g-part .side{position:static;max-height:none}.bar .tabs{justify-content:flex-start}}
+@media(max-width:760px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.kpis .kpi2:last-child{grid-column:1/-1}.g-3,.g-jog{grid-template-columns:minmax(0,1fr)}.brand span{display:none}.sec{padding:16px}.kpi2 .num{font-size:38px}}
+</style>
+<header class="bar">
+  <a class="brand" href="#geral"><img src="img/logo.png" alt=""><span><b>QG Stats</b><small>Painel do time</small></span></a>
+  <nav class="tabs" id="tabs"><a href="#geral">Visão geral</a><a href="#jogadores">Jogadores</a><a href="#avaliar">Avaliar<span class="cnt" id="tabCnt" hidden></span></a><a href="#partidas">Partidas</a><a href="#regras">Regras</a><a href="#admin" id="tabAdm" hidden>Admin</a></nav>
+  <a class="cta" href="#partidas"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v12M2 8h12" stroke="currentColor" stroke-width="2.5"/></svg><span>Registrar partida</span></a>
+  <button type="button" class="me-btn" id="meBtn" aria-label="Meu perfil"><span class="av" id="navAv"></span><span class="me-n" id="navName">Meu perfil</span></button>
+</header>
+<div class="pend" id="pend" hidden></div>
+<main class="app">
+  <div class="toolbar">
+    <div><h1 id="vTitle">Visão geral</h1><div class="meta2"><span class="status" id="status">Conectando…</span><span class="ex" id="exNote" hidden>Dados de exemplo — somem com a primeira partida registrada</span></div></div>
+    <div class="filt" id="filt"><button data-f="all" aria-pressed="true">Todas</button><button data-f="10" aria-pressed="false">Últimas 10</button><button data-f="Premier" aria-pressed="false">Premier</button><button data-f="FACEIT" aria-pressed="false">FACEIT</button></div>
+  </div>
+
+  <div class="view" data-view="geral">
+    <div class="kpis">
+      <div class="kpi2"><small>Partidas</small><span class="num" id="kN">0</span></div>
+      <div class="kpi2"><small>Vitórias</small><span class="num t" id="kW">–</span></div>
+      <div class="kpi2"><small>Nota média do time</small><span class="num" id="kT">–</span></div>
+      <div class="kpi2"><small>Melhor mapa</small><span class="num" id="kM" style="font-size:34px">–</span></div>
+      <div class="kpi2"><small>Últimos resultados</small><div class="form" id="formStrip" aria-label="Últimos resultados"></div></div>
+    </div>
+    <div class="g-main">
+      <section class="sec" id="rankCard" style="--c:var(--t)">
+        <h2>Ranking do time</h2>
+      <div class="scroll"><table>
+        <thead><tr><th>#</th><th>Jogador</th><th>Nota</th><th>Tend.</th><th class="hide-s">K/D</th><th class="hide-s">ADR</th><th>Jogos</th><th class="hide-s">Últimas</th></tr></thead>
+        <tbody id="rank"></tbody>
+      </table></div>
+      </section>
+      <section class="sec" id="evolucao" style="--c:var(--ct)">
+    <h2>Evolução da nota por partida</h2>
+    <p class="sub">Clique nos nomes para ligar ou desligar cada jogador. A linha tracejada é a média do time.</p>
+    <div class="chips" id="evoChips"></div>
+    <svg class="chart" id="evo" height="300" role="img" aria-label="Gráfico de evolução da nota"></svg>
+      </section>
+    </div>
+    <div class="g-3" id="time">
+      <section class="sec" style="--c:var(--ok)"><h2>Critérios coletivos <span class="sub" style="font-weight:400">média 0–10</span></h2><div id="crit" style="margin-top:8px"></div><div class="tip" id="ctip"></div></section>
+      <section class="sec" style="--c:var(--ok)"><h2>Aproveitamento por mapa</h2><div id="maps" style="margin-top:8px"></div></section>
+      <section class="sec" style="--c:var(--hs)"><h2>Foco de treino</h2><p class="sub">O ponto mais abaixo de cada um. Clique para ver o plano.</p><div class="focus" id="focus"></div></section>
+    </div>
+  </div>
+
+  <div class="view" data-view="jogadores" hidden>
+    <section class="sec" id="jogador">
+      <h2>Raio-X do jogador</h2>
+      <p class="sub">Compara o jogador com a média do time. Critérios coletivos de 0 a 10, vindos só das avaliações anônimas dos colegas.</p>
+      <div class="chips" id="pChips"></div>
+      <div class="g-jog">
+        <div class="sec" style="background:var(--panel2)"><svg class="chart" id="radar" viewBox="0 0 440 330" role="img" aria-label="Radar do jogador"></svg>
+          <div class="lg"><span style="--lc:var(--t)" id="lgP">Jogador</span><span style="--lc:#8b96a5">Média do time</span></div></div>
+        <div class="sec" style="background:var(--panel2)"><div class="pstat" id="pstat" style="margin-top:0"></div><div id="pbars" style="margin-top:14px"></div></div>
+        <div class="sec" style="background:var(--panel2)"><h2 id="drTitle" style="font-size:18px">Treino recomendado</h2><p class="sub" id="drSub"></p><div class="tip" id="ptip"></div><div class="drills" id="drills"></div></div>
+      </div>
+    </section>
+  </div>
+
+  <div class="view" data-view="avaliar" hidden>
+  <section class="sec" id="avaliar" style="--c:var(--ok)">
+    <h2>Avaliar colegas — anônimo</h2>
+    <p class="sub">Depois da partida, cada um dá de 0 a 10 para os companheiros que jogaram com ele, olhando os números e o que viu em jogo. Ninguém vê quem deu cada nota, nem os administradores: o painel só mostra médias, e só quando o jogador tem 2 ou mais avaliações na partida.</p>
+    <div class="who" id="who"></div>
+    <div class="rlist" id="rlist"></div>
+    <form id="rf"></form>
+    <div class="priv"><b>Como o anonimato funciona:</b> cada nota é gravada só com a partida e o jogador avaliado, sem a sua conta e sem horário. O site guarda apenas que a sua conta já avaliou aquela partida (para ninguém votar duas vezes), numa tabela que nenhuma tela do site lê, nem a dos administradores. Cada login fica ligado a um jogador, escolhido na criação da conta; para trocar, peça ao Mattz. A avaliação enviada não pode ser alterada.</div>
+  </section>
+  </div>
+
+  <div class="view" data-view="partidas" hidden>
+    <div class="g-part">
+      <div>
+  <section class="sec" id="registrar">
+    <h2 id="fTitle">Registrar partida</h2>
+    <p class="sub">Marque quem jogou e copie K, A, D e ADR do placar do jogo (Tab → Cycle stats mostra o ADR no Premier). A nota aparece provisória e fica completa quando os colegas avaliarem.</p>
+    <form id="mf">
+      <div class="mhead">
+        <label class="f">Data<input type="date" name="date" required></label>
+        <label class="f">Modo<select name="mode"><option>Premier</option><option>FACEIT</option></select></label>
+        <label class="f">Mapa<input name="map" list="maplist" required placeholder="Mirage" autocomplete="off"></label>
+        <label class="f">Rounds nós<input type="number" name="us" min="0" max="40" inputmode="numeric" required></label>
+        <label class="f">Rounds eles<input type="number" name="them" min="0" max="40" inputmode="numeric" required></label>
+        <label class="f">Resultado<input name="resv" readonly tabindex="-1" id="resv" value="–"></label>
+      </div>
+      <datalist id="maplist"><option>Ancient</option><option>Anubis</option><option>Dust2</option><option>Inferno</option><option>Mirage</option><option>Nuke</option><option>Overpass</option><option>Train</option></datalist>
+      <div class="pgrid" id="pgrid"></div>
+      <div class="save">
+        <button class="go" type="submit" id="fSave">Salvar partida</button>
+        <button type="button" id="fCancel" hidden>Cancelar edição</button>
+        <span class="msg" id="fMsg"></span>
+      </div>
+      <div class="share" id="share" hidden><span class="sp" id="shareTxt"></span><a id="shareWa" href="#" target="_blank" rel="noopener">Avisar no WhatsApp</a><button type="button" id="shareCopy">Copiar mensagem</button></div>
+    </form>
+  </section>
+  <section class="sec" id="regInfo" hidden style="--c:var(--t)">
+    <h2>Registro de partidas</h2>
+    <p class="sub">Só os administradores do site (o Mattz e quem ele adicionar) registram, editam e apagam partidas. Assim que uma partida aparecer no histórico, você já pode avaliar seus colegas aqui embaixo.</p>
+  </section>
+      </div>
+      <div class="side">
+  <section class="sec" id="historico" style="--c:var(--mute)">
+    <h2>Histórico de partidas</h2>
+    <div class="hl" id="hist"></div>
+  </section>
+      </div>
+    </div>
+  </div>
+
+  <div class="view" data-view="regras" hidden>
+  <section class="sec" id="regras" style="--c:var(--ct)">
+    <h2>Como a nota funciona</h2>
+    <div class="split"><div style="flex:50;background:var(--ct)">Desempenho individual · 50</div><div style="flex:50;background:var(--t)">Jogo coletivo · 50</div></div>
+    <div class="rules">
+      <div>
+        <h3>Individual (scoreboard)</h3>
+        <ul>
+          <li><b>K/D — até 20 pts.</b> K/D 1.50 ou mais = 20; K/D 1.00 = 13.</li>
+          <li><b>ADR — até 20 pts.</b> ADR 100 ou mais = 20; ADR 75 = 15.</li>
+          <li><b>Assistências — até 10 pts.</b> 6 ou mais = 10.</li>
+          <li>Se o ADR ficar em branco, K/D e assistências são esticados para valer os 50.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Coletivo (0 a 10, 10 pts cada)</h3>
+        <ul>
+          <li><b>Comunicação:</b> info curta e certa, call no tempo.</li>
+          <li><b>Utilitária:</b> smoke/flash/molotov com propósito, nada morre no bolso.</li>
+          <li><b>Posicionamento:</b> não morrer sozinho, segurar o setup combinado.</li>
+          <li><b>Trade:</b> trocou o parceiro, jogou perto do time.</li>
+          <li><b>Mental:</b> sem tilt, puxou o time pra cima.</li>
+        </ul>
+        <p class="sub">Vem da média das <b>avaliações anônimas dos colegas</b>. Enquanto o jogador não tiver 2 ou mais avaliações na partida, a nota fica <b>provisória</b>: só a parte individual, convertida para 0 a 100.</p>
+      </div>
+    </div>
+    <p class="sub" style="margin-top:14px"><b>Tendência</b> = média das últimas 5 partidas do jogador menos a média das 5 anteriores. ▲ verde é evolução.</p>
+  </section>
+  </div>
+
+  <div class="view" data-view="admin" hidden>
+  <section class="sec" id="admins" hidden style="--c:var(--ct)">
+    <h2>Administração</h2>
+    <h3 style="font-size:18px;margin-top:10px">Logins dos jogadores</h3>
+    <p class="sub">Cada jogador entra com a própria tag e senha. Login novo ou senha zerada começa com <b>123456</b>, e o site obriga a trocar no primeiro acesso.</p>
+    <div id="accList" style="margin-top:12px;display:flex;flex-direction:column;gap:6px"></div>
+    <p class="msg" id="accMsg" style="margin-top:8px"></p>
+    <h3 style="font-size:18px;margin-top:22px">Administradores</h3>
+    <p class="sub">Quem está aqui registra, edita e apaga partidas e cuida dos logins.</p>
+    <div id="admList" style="margin-top:12px;display:flex;flex-direction:column;gap:6px"></div>
+    <form id="admForm" class="save"><label class="f" style="flex:1 1 240px">Tag do CS<select name="tag" required></select></label><button class="go" type="submit" style="align-self:end">Tornar admin</button><span class="msg" id="admMsg"></span></form>
+  </section>
+  </div>
+</main>
+<style>
+.pf{position:fixed;inset:0;z-index:40;background:rgba(5,7,10,.72);display:grid;place-items:center;padding:16px;overflow:auto}
+.pf[hidden]{display:none}
+.pf-box{position:relative;width:min(640px,100%);background:var(--panel);border:1px solid var(--line);border-top:4px solid var(--pc,var(--t));border-radius:8px;padding:22px;max-height:calc(100vh - 32px);overflow:auto}
+.pf-x{position:absolute;right:10px;top:10px;width:44px;padding:0;background:transparent;border:0;font-size:20px;color:var(--mute)}
+.pf-head{display:flex;gap:16px;align-items:center}
+.pf-av{position:relative;padding:0;border:0;background:none;border-radius:50%;min-height:0}
+.pf-av .av{width:96px;height:96px;font-size:36px;box-shadow:0 0 0 3px var(--pc,var(--t))}
+.pf-av .cam{position:absolute;right:-2px;bottom:-2px;width:32px;height:32px;border-radius:50%;background:var(--t);display:grid;place-items:center;color:#0e1116}
+.pf-head h2{font-size:30px}
+.badge{display:inline-block;margin-top:6px;font:700 12px "Chakra Petch",sans-serif;padding:3px 8px;border-radius:3px;background:var(--t);color:#0e1116}
+.pf-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:18px}
+.pf-tiles div{background:var(--panel2);border-radius:4px;padding:10px;text-align:center}
+.pf-tiles .num{font-size:34px;display:block}
+.pf-tiles small{font:500 12px "Chakra Petch",sans-serif;color:var(--mute)}
+.pf h3{font-size:17px;margin:18px 0 6px}
+.pf-spark{width:100%;height:70px;display:block}
+.pf-pend{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--panel2);border-left:3px solid var(--t);border-radius:4px;padding:10px 12px;margin-top:16px;font-size:14px}
+.pf-foot{display:flex;gap:8px;flex-wrap:wrap;margin-top:20px;border-top:1px solid var(--line);padding-top:16px}
+.pf-foot .danger{margin-left:auto;border-color:#5a2a2a;color:#ff8a7a}
+.pf-foot .danger:hover{background:#3a1717;color:#fff}
+.pf ol{margin:6px 0 0;padding-left:20px;font-size:14px;color:#d9dee5}.pf li{margin:4px 0}
+@media(max-width:480px){.pf-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.pf-av .av{width:76px;height:76px}}
+</style>
+<div class="pf" id="pf" hidden role="dialog" aria-modal="true" aria-labelledby="pfName">
+  <div class="pf-box" id="pfBox">
+    <button type="button" class="pf-x" id="pfClose" aria-label="Fechar">✕</button>
+    <div class="pf-head">
+      <button type="button" class="pf-av" id="pfAvBtn" aria-label="Alterar foto de perfil"><span class="av" id="pfAv"></span><span class="cam" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24"><path d="M4 7h3l2-3h6l2 3h3v12H4z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="13" r="4" fill="none" stroke="currentColor" stroke-width="2"/></svg></span></button>
+      <div><h2 id="pfName">Meu perfil</h2><div class="sub" id="pfMail"></div><span class="badge" id="pfAdm" hidden>Administrador</span></div>
+    </div>
+    <input type="file" accept="image/*" id="pfFile" hidden>
+    <p class="msg" id="pfMsg" style="margin:10px 0 0"></p>
+    <div id="pfBody"></div>
+    <div class="pf-foot"><button type="button" id="pfPhoto">Alterar foto</button><button type="button" id="pfNotif" hidden>Ativar avisos no navegador</button><button type="button" id="logout" class="danger">Sair da conta</button></div>
+  </div>
+</div>
+<div class="toast" id="toast"><span id="toastTxt"></span><button id="undo">Desfazer</button></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="js/supabase-config.js?v=14"></script>
+<script src="js/login-fx.js?v=14"></script>
+<script src="js/supabase-adapter.js?v=14"></script>
+<script>
+{
+const ROSTER=['Mattz','Luizinho','Tony','V1nox','Dub','Faros','Jambo'];
+const ME='Mattz';
+const COL={Mattz:'#e5a83b',Luizinho:'#5d9cec',Tony:'#7bd88f',V1nox:'#ff6b9a',Dub:'#b38cff',Faros:'#4fd1c5',Jambo:'#ff8a4c'};
+const CRIT=['Comunicação','Utilitária','Posicionamento','Trade','Mental'];
+const AX=['K/D','ADR','Assist.',...CRIT];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const fdate=k=>{const [y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('pt-BR',{day:'2-digit',month:'short'})};
+
+/* ---------- nota ---------- */
+function notaRaw(s,c10){
+  const kdP=Math.min(s.k/Math.max(s.d,1)/1.5,1)*20,aP=Math.min(s.a/6,1)*10;
+  const ind=s.adr!=null?kdP+Math.min(s.adr/100,1)*20+aP:(kdP+aP)/30*50;
+  return Math.round(c10?ind+c10.reduce((a,v)=>a+v,0):ind*2);
+}
+let peers=[],peerAgg={};
+function buildAgg(){peerAgg={};peers.forEach(d=>{if(!d||typeof d.m!=='string'||typeof d.to!=='string'||!Array.isArray(d.s)||d.s.length!==5)return;const o=peerAgg[d.m+'|'+d.to]=peerAgg[d.m+'|'+d.to]||{n:0,sum:[0,0,0,0,0]};o.n++;d.s.forEach((v,i)=>o.sum[i]+=Math.max(0,Math.min(10,+v||0)))})}
+const peerN=(m,n)=>(peerAgg[m.id+'|'+n]||{n:0}).n;
+const crit=(m,n)=>{const a=peerAgg[m.id+'|'+n];if(a&&a.n>=2)return a.sum.map(v=>v/a.n);const c=m.p[n].c;return Array.isArray(c)&&c.length===5?c.map(v=>v*2):null};
+const avgN=a=>{const v=a.filter(x=>x!=null);return v.length?avg(v):null};
+const fmtC=v=>v==null?'–':v.toFixed(1);
+const notaM=(m,n)=>notaRaw(m.p[n],crit(m,n));
+const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
+
+/* ---------- dados ---------- */
+let matches=[],sample=false,db=null,mode='wait',filt='all',sel=new Set(ROSTER),pSel=ME,editId=null,undo=null,tt;
+function genSample(){
+  let s=7;const r=()=>(s=(s*9301+49297)%233280)/233280;const maps=['Mirage','Inferno','Ancient','Dust2','Nuke','Anubis'];const out=[];
+  const skill={Mattz:.62,Luizinho:.58,Tony:.5,V1nox:.66,Dub:.45,Faros:.55,Jambo:.5};
+  for(let i=0;i<14;i++){const d=new Date();d.setDate(d.getDate()-(14-i)*2);
+    const us=8+Math.floor(r()*6),them=8+Math.floor(r()*6),win=r()>.42;const fin=win?[13,Math.min(them,11)]:[Math.min(us,11),13];
+    const lineup=ROSTER.slice().sort(()=>r()-.5).slice(0,5),p={};
+    lineup.forEach(n=>{const g=skill[n]+i*.008+(r()-.5)*.25;const k=Math.round(10+g*16+r()*4),dd=Math.round(22-g*10+r()*4);
+      p[n]={k,a:Math.round(2+r()*5),d:dd,adr:Math.round(55+g*55+r()*10),c:CRIT.map(()=>Math.max(1,Math.min(5,Math.round(2+g*3+(r()-.5)*2))))}});
+    out.push({id:'s'+i,t:i,date:d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()),mode:r()>.4?'Premier':'FACEIT',map:maps[Math.floor(r()*maps.length)],us:fin[0],them:fin[1],p})}
+  return out;
+}
+const local={get(){try{return JSON.parse(localStorage.getItem('team.matches')||'[]')}catch(e){return []}},set(v){try{localStorage.setItem('team.matches',JSON.stringify(v))}catch(e){}}};
+function setData(list){matches=list;sample=!list.length;render()}
+async function saveMatch(m){
+  if(mode==='db'){await db.doc('team_matches/'+m.id).set(m)}
+  else{const l=local.get().filter(x=>x.id!==m.id);l.push(m);local.set(l);setData(l)}
+}
+async function delMatch(id){
+  if(mode==='db'){await db.doc('team_matches/'+id).delete()}
+  else{const l=local.get().filter(x=>x.id!==id);local.set(l);setData(l)}
+}
+const res=m=>m.us>m.them?'V':m.us<m.them?'D':'E';
+
+/* ---------- agregados ---------- */
+function view(){
+  let ms=(sample?genSample():matches).slice().sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:a.t-b.t);
+  if(filt==='Premier'||filt==='FACEIT')ms=ms.filter(m=>m.mode===filt);
+  if(filt==='10')ms=ms.slice(-10);
+  return ms;
+}
+function stats(ms,n){
+  const g=ms.filter(m=>m.p[n]).map(m=>({...m.p[n],c:crit(m,n),pv:peerN(m,n),nota:notaM(m,n)}));
+  if(!g.length)return null;
+  const K=g.reduce((a,x)=>a+x.k,0),D=g.reduce((a,x)=>a+x.d,0),ad=g.filter(x=>x.adr!=null);
+  const notas=g.map(x=>x.nota),l5=notas.slice(-5),p5=notas.slice(-10,-5);
+  return {n,jogos:g.length,nota:avg(notas),kd:K/Math.max(D,1),adr:ad.length?avg(ad.map(x=>x.adr)):null,a:avg(g.map(x=>x.a)),
+    pv:g.reduce((a,x)=>a+x.pv,0),prov:g.filter(x=>!x.c).length,c:CRIT.map((_,i)=>avgN(g.map(x=>x.c?x.c[i]:null))),trend:p5.length?avg(l5)-avg(p5):null,notas};
+}
+
+/* ---------- render ---------- */
+function render(){
+  if($('pf')&&!$('pf').hidden)setTimeout(renderProfile);
+  if($('pend'))renderPend();
+  const ms=view(),all=ROSTER.map(n=>stats(ms,n));renderRate();
+  $('exNote').hidden=!sample;
+  $('status').textContent=(mode==='db'?'Conectado — todo o time vê os mesmos dados.':mode==='wait'?'Conectando à base do time…':'Salvando só neste navegador.');
+  // KPIs
+  const W=ms.filter(m=>res(m)==='V').length;
+  $('kN').textContent=ms.length;$('kW').textContent=ms.length?Math.round(W/ms.length*100)+'%':'–';
+  const tn=avg(ms.flatMap(m=>Object.keys(m.p).map(n=>notaM(m,n))));$('kT').textContent=tn!=null?Math.round(tn):'–';
+  const bm=mapStats(ms).filter(x=>x.n>=2).sort((a,b)=>b.w/b.n-a.w/a.n)[0];$('kM').textContent=bm?bm.map:'–';
+  $('formStrip').innerHTML=ms.slice(-10).map(m=>`<i class="${res(m)}" title="${esc(m.map)} ${m.us}–${m.them}">${res(m)==='V'?'W':res(m)==='D'?'L':'T'}</i>`).join('');
+  // ranking
+  const rk=all.filter(Boolean).sort((a,b)=>b.nota-a.nota);
+  const rest=ROSTER.filter(n=>!rk.find(x=>x.n===n));
+  $('rank').innerHTML=rk.map((s,i)=>{const tr=s.trend==null?'<span class="eq">—</span>':s.trend>=1?`<span class="up">▲ ${s.trend.toFixed(0)}</span>`:s.trend<=-1?`<span class="dn">▼ ${Math.abs(s.trend).toFixed(0)}</span>`:'<span class="eq">= 0</span>';
+    return `<tr class="${s.n===ME?'me':''}"><td class="pos">${i+1}</td><td><span class="pn"><i style="background:${COL[s.n]}"></i>${s.n}${s.n===ME?' <small>você</small>':''}</span></td><td class="nota">${Math.round(s.nota)}</td><td>${tr}</td><td class="hide-s">${s.kd.toFixed(2)}</td><td class="hide-s">${s.adr!=null?Math.round(s.adr):'–'}</td><td>${s.jogos}</td><td class="hide-s">${spark(s.notas.slice(-10),COL[s.n])}</td></tr>`}).join('')
+    +rest.map(n=>`<tr><td class="pos">–</td><td><span class="pn"><i style="background:${COL[n]}"></i>${n}</span></td><td class="nota eq">–</td><td></td><td class="hide-s"></td><td class="hide-s"></td><td>0</td><td class="hide-s"></td></tr>`).join('');
+  // chips
+  $('evoChips').innerHTML=`<button class="chip all" data-p="__all" aria-pressed="false">${sel.size===ROSTER.length?'Limpar':'Todos'}</button>`+ROSTER.map(n=>`<button class="chip" style="--pc:${COL[n]}" data-p="${n}" aria-pressed="${sel.has(n)}"><i></i>${n}</button>`).join('');
+  $('pChips').innerHTML=ROSTER.map(n=>`<button class="chip" style="--pc:${COL[n]}" data-q="${n}" aria-pressed="${pSel===n}"><i></i>${n}</button>`).join('');
+  drawEvo(ms);drawPlayer(ms,all);drawTeam(ms,all);renderHist(ms);
+}
+function spark(v,c){if(v.length<2)return '';const pts=v.map((y,i)=>`${(i/(v.length-1)*96+2).toFixed(1)},${(28-y/100*26).toFixed(1)}`).join(' ');return `<svg class="spark" viewBox="0 0 100 30" preserveAspectRatio="none"><polyline points="${pts}" fill="none" stroke="${c}" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>`}
+function mapStats(ms){const by={};ms.forEach(m=>{const o=by[m.map]=by[m.map]||{map:m.map,n:0,w:0};o.n++;if(res(m)==='V')o.w++});return Object.values(by)}
+
+function drawEvo(ms){
+  const svg=$('evo'),W=svg.clientWidth||700,H=300,L=34,R=12,T=14,B=28;
+  if(!ms.length){svg.innerHTML=`<text x="${W/2}" y="150" fill="#8b96a5" text-anchor="middle" font-size="14">Sem partidas ainda</text>`;return}
+  const x=i=>L+(ms.length===1?(W-L-R)/2:i/(ms.length-1)*(W-L-R)),y=v=>T+(1-v/100)*(H-T-B);
+  let s='';[0,25,50,75,100].forEach(v=>{s+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="#2a323d"/><text x="${L-8}" y="${y(v)+4}" fill="#8b96a5" font-size="11" text-anchor="end">${v}</text>`});
+  const step=Math.max(1,Math.ceil(ms.length/Math.max(2,Math.floor((W-L-R)/70))));
+  ms.forEach((m,i)=>{if((i%step===0&&(i===ms.length-1||x(ms.length-1)-x(i)>70))||i===ms.length-1)s+=`<text x="${x(i)}" y="${H-8}" fill="#8b96a5" font-size="11" text-anchor="${i===ms.length-1&&ms.length>1?'end':i===0&&ms.length>1?'start':'middle'}">${fdate(m.date)}</text>`});
+  const tavg=ms.map(m=>avg(Object.keys(m.p).map(n=>notaM(m,n))));
+  s+=`<polyline points="${tavg.map((v,i)=>x(i)+','+y(v)).join(' ')}" fill="none" stroke="#8b96a5" stroke-width="2" stroke-dasharray="5 5"/>`;
+  ROSTER.filter(n=>sel.has(n)).forEach(n=>{const pts=ms.map((m,i)=>m.p[n]?[x(i),y(notaM(m,n))]:null).filter(Boolean);if(!pts.length)return;
+    const w=n===ME?3.5:2.2;s+=`<polyline points="${pts.map(p=>p.join(',')).join(' ')}" fill="none" stroke="${COL[n]}" stroke-width="${w}" stroke-linejoin="round"/>`+pts.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="3.5" fill="${COL[n]}"/>`).join('')});
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=s;
+}
+function norm(s){return s?[Math.min(s.kd/1.5,1),s.adr!=null?Math.min(s.adr/100,1):0,Math.min(s.a/6,1),...s.c.map(v=>v==null?0:v/10)]:null}
+function drawPlayer(ms,all){
+  const s=all[ROSTER.indexOf(pSel)],valid=all.filter(Boolean);
+  const team=valid.length?norm({kd:avg(valid.map(x=>x.kd)),adr:avg(valid.filter(x=>x.adr!=null).map(x=>x.adr))??0,a:avg(valid.map(x=>x.a)),c:CRIT.map((_,i)=>avgN(valid.map(x=>x.c[i])))}):null;
+  const cx=220,cy=165,R=112,ang=i=>-Math.PI/2+i/AX.length*Math.PI*2,pt=(i,v)=>[cx+Math.cos(ang(i))*R*v,cy+Math.sin(ang(i))*R*v];
+  let g='';[.25,.5,.75,1].forEach(k=>{g+=`<polygon points="${AX.map((_,i)=>pt(i,k).join(',')).join(' ')}" fill="none" stroke="#2a323d"/>`});
+  AX.forEach((a,i)=>{const [x2,y2]=pt(i,1),[lx,ly]=pt(i,1.18);g+=`<line x1="${cx}" y1="${cy}" x2="${x2}" y2="${y2}" stroke="#2a323d"/><text x="${lx}" y="${ly+4}" fill="#c9d1db" font-size="12" text-anchor="${Math.abs(lx-cx)<10?'middle':lx>cx?'start':'end'}">${a}</text>`});
+  if(team)g+=`<polygon points="${team.map((v,i)=>pt(i,v).join(',')).join(' ')}" fill="rgba(139,150,165,.15)" stroke="#8b96a5" stroke-width="2" stroke-dasharray="5 4"/>`;
+  const pv=norm(s);if(pv)g+=`<polygon points="${pv.map((v,i)=>pt(i,v).join(',')).join(' ')}" fill="${COL[pSel]}33" stroke="${COL[pSel]}" stroke-width="2.5"/>`;
+  $('radar').innerHTML=g;$('lgP').textContent=pSel;$('lgP').style.setProperty('--lc',COL[pSel]);
+  drawDrills(s,valid);
+  if(!s){$('pstat').innerHTML='';$('pbars').innerHTML='';$('ptip').textContent=pSel+' ainda não tem partidas neste filtro.';return}
+  $('pstat').innerHTML=[[Math.round(s.nota),'nota média'],[s.kd.toFixed(2),'K/D'],[s.adr!=null?Math.round(s.adr):'–','ADR']].map(([v,l])=>`<div><span class="num" style="color:${COL[pSel]}">${v}</span><small>${l}</small></div>`).join('');
+  $('pbars').innerHTML=CRIT.map((c,i)=>`<div class="hb" style="--c:${COL[pSel]}"><span>${c}</span><div class="tr"><i style="width:${(s.c[i]||0)*10}%"></i></div><b>${fmtC(s.c[i])}</b></div>`).join('');
+  const diffs=CRIT.map((c,i)=>[c,s.c[i]==null?null:s.c[i]-(team?team[3+i]*10:0)]).filter(d=>d[1]!=null).sort((a,b)=>a[1]-b[1]);
+  if(!diffs.length){$('ptip').innerHTML=`Os critérios coletivos aparecem quando ${pSel} receber 2 ou mais avaliações dos colegas numa partida.${s.prov?` Notas provisórias: ${s.prov} de ${s.jogos} partidas.`:''}`;return}
+  const best=diffs[diffs.length-1],worst=diffs[0];
+  $('ptip').innerHTML=`<b>Ponto forte:</b> ${best[0]} (${best[1]>=0?'+':''}${best[1].toFixed(1)} vs time). <b>A treinar:</b> ${worst[0]} (${worst[1].toFixed(1)} vs time).${s.trend!=null?` Tendência: ${s.trend>=0?'+':''}${s.trend.toFixed(0)} pts nas últimas 5.`:''} Avaliações recebidas dos colegas: ${s.pv}.`;
+}
+function drawTeam(ms,all){
+  const valid=all.filter(Boolean);drawFocus(all);
+  const cs=CRIT.map((c,i)=>[c,avgN(ms.flatMap(m=>Object.keys(m.p).map(n=>{const k=crit(m,n);return k?k[i]:null})))]);
+  $('crit').innerHTML=cs.map(([c,v])=>`<div class="hb" style="--c:${v==null?'#2a323d':v>=7.5?'var(--ok)':v>=6?'var(--t)':'var(--hs)'}"><span>${c}</span><div class="tr"><i style="width:${(v||0)*10}%"></i></div><b>${v!=null?v.toFixed(1):'–'}</b></div>`).join('');
+  const sorted=cs.filter(x=>x[1]!=null).sort((a,b)=>a[1]-b[1]);
+  $('ctip').innerHTML=sorted.length?`<b>Foco do time na semana:</b> ${sorted[0][0]} — é o critério mais baixo. Combine um treino em cima disso (ex.: retake com utilitária, execuções no servidor).`:'Registre partidas para ver o foco do time.';
+  const mp=mapStats(ms).sort((a,b)=>b.n-a.n);
+  $('maps').innerHTML=mp.length?mp.map(x=>{const p=x.w/x.n;return `<div class="hb" style="--c:${p>=.6?'var(--ok)':p>=.45?'var(--t)':'var(--hs)'}"><span>${esc(x.map)} <small style="color:var(--mute)">${x.n} jg</small></span><div class="tr"><i style="width:${p*100}%"></i></div><b>${Math.round(p*100)}%</b></div>`}).join(''):'<p class="sub">Sem partidas ainda.</p>';
+}
+function renderHist(ms){
+  const list=ms.slice().reverse();
+  $('hist').innerHTML=list.length?list.map(m=>{const ent=Object.keys(m.p).map(n=>[n,notaM(m,n)]).sort((a,b)=>b[1]-a[1]);const mvp=ent[0];const pvc=Object.keys(m.p).reduce((a,n)=>a+peerN(m,n),0);
+    return `<div class="hi ${res(m)}"><span class="r">${res(m)==='V'?'W':res(m)==='D'?'L':'T'}</span><span><b>${esc(m.map)} · ${m.us}–${m.them}</b><small>${esc(m.mode)} · ${fdate(m.date)} · ${ent.map(e=>e[0]).join(', ')}${pvc?` · ${pvc} avaliações de colegas`:''}${Object.keys(m.p).some(n=>crit(m,n)===null)?' · <span class="prov">nota provisória</span>':''}</small></span><span class="mvp">MVP: <span style="color:${COL[mvp[0]]||'#fff'}">${mvp[0]}</span> ${mvp[1]}</span>${sample||!canReg?'<span></span>':`<span class="act"><button data-ed="${esc(m.id)}">Editar</button><button data-del="${esc(m.id)}">Apagar</button></span>`}</div>`}).join(''):'<p class="sub">Nenhuma partida registrada.</p>';
+}
+
+/* ---------- formulário ---------- */
+function buildForm(m){
+  const f=$('mf');f.reset();
+  f.date.value=m?m.date:today();f.mode.value=m?m.mode:'Premier';f.map.value=m?m.map:'';f.us.value=m?m.us:'';f.them.value=m?m.them:'';
+  const last=(sample?[]:matches).slice().sort((a,b)=>a.t-b.t).pop();
+  const on=n=>m?!!m.p[n]:last?!!last.p[n]:ROSTER.indexOf(n)<5;
+  $('pgrid').innerHTML='<div class="ptab"><div class="ph"><span></span><span>Jogador</span><span>K</span><span>A</span><span>D</span><span>ADR</span><span>Nota</span></div>'+ROSTER.map(n=>{const p=m&&m.p[n];return `<div class="pr${on(n)?'':' off'}" style="--pc:${COL[n]}" data-n="${n}">
+    <input type="checkbox" name="on_${n}" aria-label="${n} jogou"${on(n)?' checked':''}>
+    <span class="pn2"><b>${n}</b>${n===ME?'<small class="me2">você</small>':''}<span class="noacc" data-na="${n}"${freeSet.has(n)?'':' hidden'}>sem conta</span></span>
+    ${[['k',99],['a',99],['d',99],['adr',300]].map(([k,mx])=>`<input type="number" name="${k}_${n}" min="0" max="${mx}" inputmode="numeric" aria-label="${k.toUpperCase()} de ${n}" value="${p&&p[k]!=null?p[k]:''}"${k==='adr'?' placeholder="–"':''}>`).join('')}
+    <span class="live" id="lv_${n}"></span></div>`}).join('')+'</div>';
+  editId=m?m.id:null;$('fTitle').textContent=m?'Editar partida':'Registrar partida';$('fCancel').hidden=!m;$('fSave').textContent=m?'Salvar alterações':'Salvar partida';$('fMsg').textContent='';
+  live();
+}
+function readP(n){const f=$('mf').elements,v=k=>f[k+'_'+n].value;if(!f['on_'+n].checked)return null;
+  return {k:+v('k')||0,a:+v('a')||0,d:+v('d')||0,adr:v('adr')===''?null:+v('adr')}}
+function live(){const f=$('mf').elements;
+  ROSTER.forEach(n=>{const p=readP(n),el=$('lv_'+n);el.textContent=p&&(p.k||p.d)?notaRaw(p,null):'';const row=$('pgrid').querySelector(`[data-n="${n}"]`);row.classList.toggle('off',!p);row.querySelectorAll('input[type=number]').forEach(i=>{i.tabIndex=p?0:-1})});
+  const u=f.us.value,t=f.them.value;$('resv').value=u===''||t===''?'–':+u>+t?'Vitória':+u<+t?'Derrota':'Empate';
+}
+$('mf').addEventListener('input',live);$('mf').addEventListener('change',live);
+$('mf').addEventListener('submit',async e=>{
+  e.preventDefault();const f=e.target,p={};ROSTER.forEach(n=>{const x=readP(n);if(x)p[n]=x});
+  if(!Object.keys(p).length){$('fMsg').textContent='Marque pelo menos um jogador.';return}
+  const m={id:editId||('m'+Date.now()),t:Date.now(),date:f.date.value,mode:f.mode.value,map:f.map.value.trim(),us:+f.us.value,them:+f.them.value,p};
+  if(editId){const old=matches.find(x=>x.id===editId);if(old)m.t=old.t}
+  $('fSave').disabled=true;$('fMsg').textContent='Salvando…';
+  try{const wasEdit=!!editId;await saveMatch(m);$('fMsg').textContent='';showToast(wasEdit?'Partida atualizada':'Partida salva',null);buildForm(null);if(!wasEdit)showShare(m)}
+  catch(err){$('fMsg').textContent='Não consegui salvar: '+(err&&err.code==='invalid_argument'?'só os administradores podem registrar partidas.':err&&err.message?err.message:'sem permissão de escrita')}
+  $('fSave').disabled=false;
+});
+$('fCancel').onclick=()=>buildForm(null);
+
+/* ---------- eventos ---------- */
+$('filt').addEventListener('click',e=>{const f=e.target.dataset.f;if(!f)return;filt=f;$('filt').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===f));render()});
+$('evoChips').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;const n=b.dataset.p;if(n==='__all'){sel=sel.size===ROSTER.length?new Set():new Set(ROSTER)}else{sel.has(n)?sel.delete(n):sel.add(n)}render()});
+$('pChips').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(!b)return;pSel=b.dataset.q;render()});
+$('hist').addEventListener('click',async e=>{
+  const ed=e.target.dataset.ed,dl=e.target.dataset.del;
+  if(ed){buildForm(matches.find(m=>m.id===ed));go('partidas')}
+  if(dl){const m=matches.find(x=>x.id===dl);try{await delMatch(dl);showToast('Partida apagada',m)}catch(err){showToast('Sem permissão para apagar',null)}}
+});
+function showToast(msg,m){undo=m;$('toastTxt').textContent=msg;$('undo').hidden=!m;const t=$('toast');t.style.display='flex';clearTimeout(tt);tt=setTimeout(()=>t.style.display='none',6000)}
+$('undo').onclick=async()=>{if(!undo)return;const m=undo;undo=null;$('toast').style.display='none';try{await saveMatch(m)}catch(e){}};
+const ro=new ResizeObserver(()=>drawEvo(view()));ro.observe($('evo'));
+
+
+/* ---------- avaliação anônima (Supabase) ---------- */
+let canReg=true,myName=null,myRated=new Set(),rateSel=null,sb=null,isAdm=false;
+const rpcErr=e=>String(e&&e.message||e||'erro').replace(/^.*?:\s*/,'');
+async function loadMine(){
+  if(!sb)return;
+  const a=await sb.rpc('team_my_name'),b=await sb.rpc('team_my_rated');
+  myName=!a.error&&ROSTER.includes(a.data)?a.data:null;
+  myRated=new Set(!b.error&&Array.isArray(b.data)?b.data:[]);
+  renderRate();renderMe();
+}
+function renderRate(){
+  const who=$('who');
+  if(!sb){who.innerHTML='<span class="sub">Entre no site para avaliar seus colegas.</span>';$('rlist').innerHTML='';return}
+  who.innerHTML=myName?`<span>Avaliando como <b style="color:${COL[myName]}">${myName}</b> — ligado ao seu login.</span>`:'<span class="sub">Sua conta não está ligada a nenhum jogador do time, então não aparece partida para avaliar. Se você joga, peça ao Mattz para ligar sua conta.</span>';
+  const rl=$('rlist');
+  if(!myName){rl.innerHTML='';$('rf').innerHTML='';return}
+  if(sample){rl.innerHTML='<p class="sub">Assim que houver partidas registradas, elas aparecem aqui para avaliar.</p>';$('rf').innerHTML='';return}
+  const mine=matches.filter(m=>m.p[myName]&&Object.keys(m.p).length>1).sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:b.t-a.t).slice(0,12);
+  rl.innerHTML=mine.length?mine.map(m=>{const d=myRated.has(m.id);return `<button type="button" class="rm ${d?'done':'todo'}" data-rm="${esc(m.id)}" aria-pressed="${rateSel===m.id}"${d?' disabled':''}><span>${esc(m.map)} · ${m.us}–${m.them}</span><small>${fdate(m.date)} · ${d?'✓ avaliada':'pendente'}</small></button>`}).join(''):`<p class="sub">Nenhuma partida registrada com ${myName} ainda.</p>`;
+  if(rateSel&&(!mine.find(m=>m.id===rateSel)||myRated.has(rateSel))){rateSel=null;$('rf').innerHTML=''}
+}
+function buildRate(){
+  const m=matches.find(x=>x.id===rateSel),f=$('rf');if(!m){f.innerHTML='';return}
+  const mates=Object.keys(m.p).filter(n=>n!==myName);
+  f.innerHTML=`<div class="rgrid">${mates.map(n=>{const p=m.p[n];return `<div class="rc" style="--pc:${COL[n]}"><h3>${n}<small>${p.k}/${p.a}/${p.d}${p.adr!=null?' · '+p.adr+' ADR':''}</small></h3>
+    ${CRIT.map((c,i)=>`<label class="sl"><span>${c}</span><input type="range" min="0" max="10" step="1" name="r${i}_${n}" value="5"><output>5</output></label>`).join('')}</div>`}).join('')}</div>
+    <div class="save"><button class="go" type="submit">Enviar avaliação anônima</button><span class="msg" id="rMsg">${esc(m.map)} · ${fdate(m.date)} — depois de enviada não dá para mudar.</span></div>`;
+}
+$('rlist').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(!b||b.disabled)return;rateSel=b.dataset.rm;renderRate();buildRate()});
+$('rf').addEventListener('input',e=>{if(e.target.type==='range')e.target.nextElementSibling.value=e.target.value});
+$('rf').addEventListener('submit',async e=>{
+  e.preventDefault();const m=matches.find(x=>x.id===rateSel);if(!m||!myName||!sb)return;
+  const votes={};Object.keys(m.p).filter(n=>n!==myName).forEach(n=>{votes[n]=CRIT.map((_,i)=>+e.target.elements['r'+i+'_'+n].value)});
+  const btn=e.target.querySelector('button[type=submit]');btn.disabled=true;$('rMsg').textContent='Enviando…';
+  const {error}=await sb.rpc('team_submit_peer',{p_match:m.id,p_votes:votes});
+  if(error){$('rMsg').textContent='Não consegui enviar: '+rpcErr(error);btn.disabled=false;return}
+  myRated.add(m.id);rateSel=null;try{db&&db.collection('peer').get()}catch(_){}$('rf').innerHTML='';renderRate();showToast('Avaliação anônima enviada',null);
+});
+function applyReg(){
+  $('registrar').hidden=!canReg;$('admins').hidden=!isAdm;document.querySelector('.bar .cta').hidden=!canReg;$('tabAdm').hidden=!isAdm;if(curView==='admin'&&!isAdm)go('geral');$('regInfo').hidden=canReg;render();
+}
+/* ---------- administradores ---------- */
+async function loadAdmins(){
+  if(!isAdm||!window.redondoAdmins)return;
+  const tag=em=>window.redondoTag?window.redondoTag(em):em;
+  try{const l=await window.redondoAdmins.list();const me=(window.redondoEmail&&window.redondoEmail()||'').toLowerCase();
+    $('admList').innerHTML=l.map(em=>`<div class="hi" style="grid-template-columns:minmax(0,1fr) auto"><span><b>${esc(tag(em))}</b>${em===me?'<small> · você</small>':''}</span><span class="act"><button type="button" data-adel="${esc(em)}"${l.length<2||em===me?' disabled':''}>Remover</button></span></div>`).join('');
+    const lower=new Set(l.map(e=>tag(e).toLowerCase()));
+    $('admForm').tag.innerHTML='<option value="">Escolha o jogador</option>'+ROSTER.filter(n=>!lower.has(n.toLowerCase())).map(n=>`<option>${n}</option>`).join('')}
+  catch(e){$('admList').innerHTML='<p class="sub">Não consegui ler a lista de administradores.</p>'}
+  loadAccounts();
+}
+async function loadAccounts(){
+  if(!isAdm||!sb)return;
+  const {data,error}=await sb.rpc('team_free_names');
+  if(error){$('accList').innerHTML='<p class="sub">Rode o SQL de logins por tag no Supabase para gerenciar os logins aqui.</p>';return}
+  freeSet=new Set(data||[]);document.querySelectorAll('[data-na]').forEach(el=>{el.hidden=!freeSet.has(el.dataset.na)});
+  $('accList').innerHTML=ROSTER.map(n=>{const has=!freeSet.has(n);return `<div class="hi" style="grid-template-columns:minmax(0,1fr) auto;border-left-color:${COL[n]}"><span><b>${n}</b><small>${has?'tag: '+n.toLowerCase():'sem login'}</small></span><span class="act">${has?(n===myName?'':`<button type="button" data-reset="${n}">Zerar senha</button>`):`<button type="button" data-create="${n}">Criar login</button>`}</span></div>`}).join('');
+}
+$('accList').addEventListener('click',async e=>{
+  const c=e.target.dataset.create,r=e.target.dataset.reset;if(!c&&!r)return;
+  e.target.disabled=true;$('accMsg').textContent='Salvando…';
+  const {error}=c?await sb.rpc('team_create_login',{p_name:c}):await sb.rpc('team_reset_password',{p_name:r});
+  if(error){$('accMsg').textContent='Não consegui: '+rpcErr(error);e.target.disabled=false;return}
+  const n=c||r;$('accMsg').textContent=c?`Login criado: tag ${n}, senha 123456. Ele troca no primeiro acesso.`:`Senha de ${n} voltou para 123456. Ele troca no próximo acesso.`;loadAccounts();
+});
+$('admForm').addEventListener('submit',async e=>{e.preventDefault();const t=e.target.tag.value;if(!t)return;$('admMsg').textContent='Adicionando…';
+  try{await window.redondoAdmins.add(window.redondoTagEmail(t));$('admMsg').textContent='';loadAdmins()}catch(err){$('admMsg').textContent='Não consegui: '+rpcErr(err)}});
+$('admList').addEventListener('click',async e=>{const em=e.target.dataset.adel;if(!em)return;try{await window.redondoAdmins.remove(em);loadAdmins()}catch(err){showToast('Não consegui remover',null)}});
+$('logout').addEventListener('click',()=>{window.redondoSignOut&&window.redondoSignOut()});
+
+/* ---------- dicas de treino ---------- */
+const DR={
+ 'K/D':{why:'Está morrendo mais do que mata em relação ao time.',d:[
+  ['Deathmatch só headshot (10 min)','sem correr atirando; pare, mire na altura da cabeça e só depois atire.'],
+  ['Prefire do mapa da semana (Yprac, 5 min)','limpe os ângulos mais comuns do mapa que o time mais joga.'],
+  ['Revisar 2 mortes da última partida','pergunte: morri por mira, posição ou timing? Ajuste só isso no próximo jogo.']]},
+ 'ADR':{why:'Está causando menos dano por round que o time.',d:[
+  ['Spray transfer (Recoil Master, 5 min)','2 alvos por spray com AK e M4 — dano em quem sobrou conta muito.'],
+  ['Granada de dano em todo round','aprenda 2 molotovs e 1 HE de retake por mapa; usar sempre que o time for entrar.'],
+  ['Finalizar o alvo no DM','não troque de alvo enquanto o atual não morrer; menos dano “jogado fora”.']]},
+ 'Assist.':{why:'Está participando pouco das kills dos colegas.',d:[
+  ['3 pop-flashes por mapa','treine no servidor local e combine o call “flashando” antes de soltar.'],
+  ['Jogar colado no entry','fique a um passo de quem entra e entre junto para trocar ou ajudar no duelo.'],
+  ['Dano antes do colega finalizar','em retakes, atire em quem o parceiro está duelando em vez de procurar outro ângulo.']]},
+ 'Comunicação':{why:'Os colegas sentem falta de info ou de calls mais claros.',d:[
+  ['Call em 3 partes','“quantos + onde + dano” (ex.: “2 no B, um 80”). Treine falando em voz alta no DM.'],
+  ['Morreu? Uma frase e silêncio','passe a última info e deixe o canal livre para quem está vivo, principalmente em clutch.'],
+  ['1 vídeo de comms de time pro por semana','repare como as info são curtas e no tempo certo.']]},
+ 'Utilitária':{why:'A utilitária está sendo pouco ou mal aproveitada.',d:[
+  ['2 smokes + 1 molotov por lado (10 min)','do mapa da semana, no servidor local, até sair de olho fechado.'],
+  ['Nada morre no bolso','se a situação está perdida, solte a granada antes de morrer.'],
+  ['Compra com utilitária completa','em round de full, compre o kit de granadas antes de upgrade de arma.']]},
+ 'Posicionamento':{why:'Está morrendo sozinho ou fora do setup combinado.',d:[
+  ['Demo em 2D (5 min)','veja de cima onde você morreu sem ninguém por perto e marque esses pontos.'],
+  ['Trocar de posição depois da kill','após matar, recue ou mude de ângulo — não espere o trade no mesmo lugar.'],
+  ['Setup fixo de CT por 1 semana','combine as posições com o time e respeite-as em todas as partidas.']]},
+ 'Trade':{why:'Os colegas estão morrendo sem troca.',d:[
+  ['Regra dos 2 segundos','se o parceiro entrou num duelo, você aparece até 2s depois.'],
+  ['Retake 2v2 com um amigo','pratiquem entrar em dupla trocando a kill um do outro.'],
+  ['Distância de um ângulo','fique sempre a no máximo um ângulo do colega mais próximo.']]},
+ 'Mental':{why:'Os colegas sentem que o mental está oscilando.',d:[
+  ['Pausa depois de 2 derrotas seguidas','5 min longe do PC antes de entrar em outra fila.'],
+  ['1 objetivo por partida','ex.: “hoje só foco em trade” — tira a pressão de resultado.'],
+  ['Fim de jogo: 1 coisa boa e 1 a corrigir','sem culpar ninguém; leve isso para as anotações.']]}
+};
+function teamRaw(valid){const ad=valid.filter(x=>x.adr!=null);return {kd:avg(valid.map(x=>x.kd)),adr:ad.length?avg(ad.map(x=>x.adr)):null,a:avg(valid.map(x=>x.a)),c:CRIT.map((_,i)=>avgN(valid.map(x=>x.c[i])))}}
+function weak(s,t){
+  const ax=[['K/D',s.kd,t.kd,s.kd/1.5,v=>v.toFixed(2)],['ADR',s.adr,t.adr,s.adr!=null?s.adr/100:null,v=>Math.round(v)],['Assist.',s.a,t.a,s.a/6,v=>v.toFixed(1)],...CRIT.map((c,i)=>[c,s.c[i],t.c[i],s.c[i]/10,v=>v.toFixed(1)])];
+  return ax.filter(a=>a[1]!=null&&a[2]!=null).map(([k,v,tv,n,f])=>{const rel=tv?(tv-v)/tv:0;return {k,v,tv,f,score:rel+Math.max(0,.65-Math.min(n,1))*.6}}).sort((a,b)=>b.score-a.score);
+}
+function drawDrills(s,valid){
+  $('drTitle').textContent='Treino recomendado para '+pSel;
+  if(!s){$('drSub').textContent='';$('drills').innerHTML='';return}
+  const w=weak(s,teamRaw(valid)),top=w.filter(x=>x.score>.03).slice(0,3);
+  const pick=top.length?top:w.slice(0,1);
+  $('drSub').textContent=top.length?'Os pontos em que '+pSel+' está mais abaixo, com exercícios que cabem em 30 min de treino.':pSel+' está na média ou acima em tudo. Para manter, um treino no ponto menos forte:';
+  $('drills').innerHTML=pick.map(x=>{const d=DR[x.k];const below=x.v<x.tv;return `<div class="dr${x.score<.12?' mid':''}"><h4>${x.k}<small>${x.f(x.v)} · time ${x.f(x.tv)}</small></h4><p>${below?d.why:'Ponto menos forte, mesmo estando na média.'}</p><ol>${d.d.map(([a,b])=>`<li><b>${a}</b> — ${b}</li>`).join('')}</ol></div>`}).join('');
+}
+function drawFocus(all){
+  const valid=all.filter(Boolean);
+  if(!valid.length){$('focus').innerHTML='<p class="sub">Registre partidas para ver o foco de cada um.</p>';return}
+  const t=teamRaw(valid);
+  $('focus').innerHTML=ROSTER.map((n,i)=>{const s=all[i];if(!s)return '';const w=weak(s,t)[0];return `<button type="button" class="fo" style="--pc:${COL[n]}" data-fo="${n}"><i></i><b>${n}</b><small>${w.k}: ${w.f(w.v)} (time ${w.f(w.tv)})</small></button>`}).join('');
+}
+$('focus').addEventListener('click',e=>{const b=e.target.closest('[data-fo]');if(!b)return;pSel=b.dataset.fo;render();go('jogadores')});
+
+
+
+/* ---------- avisos de avaliação ---------- */
+let freeSet=new Set(),seenPend=null;
+const pendList=()=>myName&&!sample?matches.filter(m=>m.p[myName]&&Object.keys(m.p).length>1&&!myRated.has(m.id)).sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:b.t-a.t):[];
+function renderPend(){
+  const l=pendList(),bar=$('pend');
+  let dot=$('meBtn').querySelector('.dot');
+  if(l.length){if(!dot){dot=document.createElement('span');dot.className='dot';$('meBtn').appendChild(dot)}dot.textContent=l.length;$('meBtn').setAttribute('aria-label','Meu perfil — '+l.length+' partida(s) para avaliar')}
+  else{if(dot)dot.remove();$('meBtn').setAttribute('aria-label','Meu perfil')}
+  bar.hidden=!l.length||curView==='avaliar';
+  $('tabCnt').hidden=!l.length;$('tabCnt').textContent=l.length;
+  if(l.length){const m=l[0];bar.innerHTML=`<div><span class="sp"><b>${l.length===1?'Nova partida para avaliar':l.length+' partidas para avaliar'}</b> — ${esc(m.map)} ${m.us}–${m.them} · ${fdate(m.date)} — dê sua nota para os colegas que jogaram com você.</span><button type="button" data-rate="${esc(m.id)}">Avaliar agora</button></div>`}
+  const ids=new Set(l.map(m=>m.id));
+  if(seenPend){const novas=l.filter(m=>!seenPend.has(m.id));if(novas.length){const m=novas[0];showToast(`Nova partida: ${m.map} ${m.us}–${m.them}. Avalie seus colegas!`,null);
+    try{if('Notification' in window&&Notification.permission==='granted'&&document.hidden)new Notification('QG Stats',{body:`Nova partida para avaliar: ${m.map} ${m.us}–${m.them}`,icon:'img/logo.png'})}catch(e){}}}
+  if(myName&&mode==='db'&&!sample)seenPend=ids;
+}
+$('pend').addEventListener('click',e=>{const b=e.target.closest('[data-rate]');if(!b)return;go('avaliar');rateSel=b.dataset.rate;renderRate();buildRate()});
+function showShare(m){
+  const r=res(m)==='V'?'vitória':res(m)==='D'?'derrota':'empate';
+  const url=location.origin+location.pathname;
+  const msg=`Partida registrada no painel: ${m.map} ${m.us}–${m.them} (${r}). Entra lá e avalia a galera que jogou: ${url}`;
+  $('shareTxt').textContent='Avise o time para avaliar: '+msg;$('shareWa').href='https://wa.me/?text='+encodeURIComponent(msg);$('share').hidden=false;$('share').dataset.msg=msg;
+}
+$('shareCopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('share').dataset.msg||'');showToast('Mensagem copiada',null)}catch(e){showToast('Não consegui copiar',null)}});
+async function loadFreeNames(){if(!sb)return;const {data,error}=await sb.rpc('team_free_names');if(error||!Array.isArray(data))return;freeSet=new Set(data);document.querySelectorAll('[data-na]').forEach(el=>{el.hidden=!freeSet.has(el.dataset.na)})}
+/* ---------- perfil ---------- */
+let myUid=null,myEmail='',avVer=Date.now();
+const initials=n=>(n||'?').slice(0,2).toUpperCase();
+function avHtml(){const url=myUid&&window.redondoAvatarUrl?window.redondoAvatarUrl(myUid,avVer):'';return `${esc(initials(myName||myEmail))}${url?`<img src="${esc(url)}" alt="" onerror="this.remove()">`:''}`}
+function renderMe(){
+  const c=myName?COL[myName]:'var(--t)';
+  $('meBtn').style.setProperty('--pc',c);$('navAv').innerHTML=avHtml();$('navName').textContent=myName||'Meu perfil';renderPend();
+  if(!$('pf').hidden)renderProfile();
+}
+function renderProfile(){
+  const c=myName?COL[myName]:'var(--t)';$('pfBox').style.setProperty('--pc',c);$('pfAv').style.setProperty('--pc',c);
+  $('pfAv').innerHTML=avHtml();$('pfName').textContent=myName||'Meu perfil';$('pfMail').textContent=myEmail?'tag: '+(window.redondoTag?window.redondoTag(myEmail):myEmail):'';$('pfAdm').hidden=!isAdm;
+  const body=$('pfBody');
+  if(!myName){body.innerHTML='<div class="pf-pend"><span>Você ainda não escolheu quem é no time.</span><button type="button" data-go="avaliar">Escolher meu jogador</button></div>';return}
+  const ms=(sample?[]:matches).slice().sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:a.t-b.t);
+  const all=ROSTER.map(n=>stats(ms,n)),s=all[ROSTER.indexOf(myName)],valid=all.filter(Boolean);
+  const pend=ms.filter(m=>m.p[myName]&&Object.keys(m.p).length>1&&!myRated.has(m.id)).length;
+  const pendH=pend?`<div class="pf-pend"><span>Você tem <b>${pend}</b> partida${pend>1?'s':''} para avaliar os colegas.</span><button type="button" data-go="avaliar">Avaliar agora</button></div>`:'';
+  if(!s){body.innerHTML=pendH+'<p class="sub" style="margin-top:16px">Suas estatísticas aparecem aqui depois da sua primeira partida registrada.</p>';return}
+  const pos=valid.slice().sort((a,b)=>b.nota-a.nota).findIndex(x=>x.n===myName)+1;
+  const mine=ms.filter(m=>m.p[myName]),W=mine.filter(m=>res(m)==='V').length;
+  const v=s.notas.slice(-12),W2=600,H=70;
+  const pts=v.map((y,i)=>`${(v.length<2?W2/2:i/(v.length-1)*(W2-12)+6).toFixed(1)},${(H-6-y/100*(H-12)).toFixed(1)}`).join(' ');
+  const w=weak(s,teamRaw(valid))[0],d=DR[w.k];
+  body.innerHTML=pendH+`<div class="pf-tiles">${[[Math.round(s.nota),'nota média'],[pos+'º de '+valid.length,'no ranking'],[s.trend==null?'–':(s.trend>=0?'+':'')+s.trend.toFixed(0),'tendência'],[s.kd.toFixed(2),'K/D'],[s.adr!=null?Math.round(s.adr):'–','ADR'],[mine.length?Math.round(W/mine.length*100)+'%':'–','vitórias ('+mine.length+' jg)']].map(([a,b])=>`<div><span class="num" style="color:${COL[myName]}">${a}</span><small>${b}</small></div>`).join('')}</div>
+   <h3>Suas últimas notas</h3>${v.length<2?'<p class="sub">O gráfico aparece a partir da sua 2ª partida.</p>':''}<svg ${v.length<2?'hidden ':''}class="pf-spark" viewBox="0 0 ${W2} ${H}" preserveAspectRatio="none"><line x1="0" x2="${W2}" y1="${H-6-75/100*(H-12)}" y2="${H-6-75/100*(H-12)}" stroke="#2a323d" stroke-dasharray="4 4"/><polyline points="${pts}" fill="none" stroke="${COL[myName]}" stroke-width="3" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>
+   <h3>Critérios coletivos</h3>${CRIT.map((c,i)=>`<div class="hb" style="--c:${COL[myName]}"><span>${c}</span><div class="tr"><i style="width:${(s.c[i]||0)*10}%"></i></div><b>${fmtC(s.c[i])}</b></div>`).join('')}
+   <h3>Seu foco de treino: ${w.k} <span class="sub" style="font-size:13px">${w.f(w.v)} · time ${w.f(w.tv)}</span></h3><ol>${d.d.map(([a,b])=>`<li><b>${a}</b> — ${b}</li>`).join('')}</ol>`;
+}
+function openProfile(){$('pfNotif').hidden=!('Notification' in window)||Notification.permission!=='default';$('pf').hidden=false;$('pfMsg').textContent='';renderProfile();$('pfClose').focus()}
+function closeProfile(){$('pf').hidden=true;$('meBtn').focus()}
+$('meBtn').addEventListener('click',openProfile);
+$('pfClose').addEventListener('click',closeProfile);
+$('pfNotif').addEventListener('click',async()=>{try{const r=await Notification.requestPermission();$('pfNotif').hidden=true;$('pfMsg').textContent=r==='granted'?'Avisos ativados: com o site aberto, você recebe um aviso quando sair partida nova.':'O navegador não liberou os avisos.'}catch(e){$('pfNotif').hidden=true}});
+$('pf').addEventListener('click',e=>{if(e.target.id==='pf')closeProfile();const g=e.target.closest('[data-go]');if(g){closeProfile();go(g.dataset.go)}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('pf').hidden)closeProfile()});
+$('pfPhoto').addEventListener('click',()=>$('pfFile').click());$('pfAvBtn').addEventListener('click',()=>$('pfFile').click());
+function squarePng(file){return new Promise((ok,bad)=>{const img=new Image();img.onload=()=>{const c=document.createElement('canvas');c.width=c.height=256;const k=Math.min(img.width,img.height);c.getContext('2d').drawImage(img,(img.width-k)/2,(img.height-k)/2,k,k,0,0,256,256);c.toBlob(b=>b?ok(b):bad(new Error('imagem inválida')),'image/png');URL.revokeObjectURL(img.src)};img.onerror=()=>bad(new Error('não consegui abrir a imagem'));img.src=URL.createObjectURL(file)})}
+$('pfFile').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+  if(!window.redondoUploadAvatar){$('pfMsg').textContent='Envio de foto indisponível.';return}
+  $('pfMsg').textContent='Enviando foto…';
+  try{await window.redondoUploadAvatar(await squarePng(f));avVer=Date.now();$('pfMsg').textContent='Foto atualizada!';renderMe();renderProfile()}
+  catch(err){$('pfMsg').textContent='Não consegui enviar a foto: '+rpcErr(err)}});
+/* aba ativa na navegação */
+/* ---------- telas ---------- */
+const VIEWS={geral:'Visão geral',jogadores:'Jogadores',avaliar:'Avaliar colegas',partidas:'Partidas',regras:'Como a nota funciona',admin:'Administração'};
+let curView='geral';
+function go(v){
+  if(!VIEWS[v]||(v==='admin'&&!isAdm))v='geral';
+  curView=v;
+  document.querySelectorAll('.view').forEach(el=>{el.hidden=el.dataset.view!==v});
+  document.querySelectorAll('#tabs a').forEach(t=>t.classList.toggle('on',t.getAttribute('href')==='#'+v));
+  $('vTitle').textContent=VIEWS[v];
+  $('filt').hidden=!(v==='geral'||v==='jogadores');
+  if(location.hash!=='#'+v&&!/type=recovery/.test(location.hash))history.replaceState(null,'','#'+v);
+  window.scrollTo(0,0);
+  if(v==='geral')requestAnimationFrame(()=>drawEvo(view()));
+  try{renderPend()}catch(e){}
+}
+addEventListener('hashchange',()=>go(location.hash.slice(1)));
+document.querySelector('.bar .cta').addEventListener('click',e=>{e.preventDefault();go('partidas');setTimeout(()=>{const f=document.querySelector('#mf input[name=map]');if(f)f.focus()},50)});
+go(location.hash.slice(1)||'geral');
+/* ---------- início ---------- */
+buildForm(null);
+setData(local.get());
+(async()=>{
+  if(!(window.claude&&claude.use)){mode='local';sb=null;renderRate();render();return}
+  let u=null;try{u=await claude.use('user');db=await claude.use('db')}catch(e){db=null}
+  sb=window.redondoSb||null;
+  if(!db||!u){mode='local';$('status').textContent='Não consegui conectar ao banco do site.';return}
+  mode='db';$('status').textContent='Carregando partidas do time…';
+  try{isAdm=!!(await u.isOwner())}catch(e){isAdm=false}
+  try{myUid=await u.id()}catch(e){}myEmail=window.redondoEmail?window.redondoEmail():'';renderMe();
+  canReg=isAdm;applyReg();loadAdmins();loadFreeNames();
+  const timer=setTimeout(()=>{$('status').textContent='O banco está demorando para responder. Tente recarregar a página.'},10000);
+  db.collection('peer').onSnapshot(snap=>{peers=snap.docs.map(d=>d.data());buildAgg();render()},()=>{});
+  db.collection('team_matches').onSnapshot(snap=>{clearTimeout(timer);setData(snap.docs.map(d=>({...d.data(),id:d.id})).filter(m=>m&&m.p&&typeof m.p==='object'))},
+    err=>{clearTimeout(timer);$('status').textContent='Não consegui ler as partidas: '+(err&&err.message||'erro')});
+  loadMine();
+})();
+}
+</script>
+</body>
+</html>

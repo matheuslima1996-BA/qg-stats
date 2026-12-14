@@ -1,11 +1,11 @@
-# Redondo dos Taz — Painel do time
+# QG Stats — Painel do time
 
 Painel de avaliação do time de CS (Mattz, Luizinho, Tony, V1nox, Dub, Faros, Jambo):
 ranking com nota de 0 a 100 por partida, evolução, raio-X com dicas de treino,
 avaliação anônima entre colegas e registro de partidas só pelos administradores.
 
 ## Instalar (uma vez)
-1. Supabase > **SQL Editor** > New query > cole `painel-time.sql` > **Run**.
+1. Supabase > **SQL Editor** > New query > cole `sql/painel-time.sql`, depois `sql/login-por-tag.sql` > **Run**.
 2. Envie para o GitHub os arquivos `index.html`, `js/supabase-adapter.js`, `painel-time.sql` e este README.
 3. O site continua no mesmo endereço do GitHub Pages; o login é o mesmo do bolão.
 
