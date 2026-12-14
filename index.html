@@ -257,6 +257,15 @@ label.f input,label.f select{min-height:44px;border:1px solid var(--line);border
 .sl output{font:600 20px Teko,sans-serif;color:var(--ink);text-align:right}
 .priv{background:var(--panel2);border-left:3px solid var(--ct);padding:10px 12px;border-radius:4px;font-size:13px;color:#c9d1db;margin-top:16px}
 
+
+/* ===== temas por time ===== */
+:root[data-team=taz]{--bg:#130c0d;--panel:#1d1315;--panel2:#26191c;--line:#3b2629;--t:#ff5a4f}
+:root[data-team=star]{--bg:#0f0c18;--panel:#181326;--panel2:#211a33;--line:#33294d;--t:#a98bff}
+:root[data-team] body{background:radial-gradient(ellipse at 50% -10%,color-mix(in srgb,var(--t) 14%,transparent),transparent 55%) fixed,var(--bg)}
+.teamsw{display:flex;align-items:center;gap:8px;flex:none;padding:4px 6px 4px 12px;border-radius:999px;border:1px solid color-mix(in srgb,var(--t) 50%,transparent);background:color-mix(in srgb,var(--t) 12%,transparent);font:700 13px "Chakra Petch",sans-serif;color:var(--t)}
+.teamsw select{background:transparent;border:0;color:var(--ink);font:600 13px "Chakra Petch",sans-serif;min-height:32px;cursor:pointer}
+.teamsw select option{background:var(--panel);color:var(--ink)}
+.teamsw[hidden]{display:none}
 /* ===== layout de aplicativo (tela cheia) ===== */
 .app{padding:18px clamp(14px,2.2vw,36px) 48px;display:block}
 .sec{background:var(--panel);border:1px solid var(--line);border-top:1px solid var(--line);border-radius:10px;padding:18px 20px}
@@ -327,7 +336,8 @@ label.f input,label.f select{min-height:44px;border:1px solid var(--line);border
 @media(max-width:760px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.kpis .kpi2:last-child{grid-column:1/-1}.g-3,.g-jog{grid-template-columns:minmax(0,1fr)}.brand span{display:none}.sec{padding:16px}.kpi2 .num{font-size:38px}}
 </style>
 <header class="bar">
-  <a class="brand" href="#geral"><img src="img/emblem.svg" alt=""><span><b>QG Stats</b><small>Painel do time</small></span></a>
+  <a class="brand" href="#geral"><img src="img/emblem.svg" alt=""><span><b>QG Stats</b><small id="brandTeam">Painel do time</small></span></a>
+  <label class="teamsw" id="teamSw" hidden>Time<select id="teamSel" aria-label="Time exibido"></select></label>
   <nav class="tabs" id="tabs"><a href="#geral">Visão geral</a><a href="#jogadores">Jogadores</a><a href="#avaliar">Avaliar<span class="cnt" id="tabCnt" hidden></span></a><a href="#partidas">Partidas</a><a href="#pessoal">Meu espaço</a><a href="#regras">Regras</a><a href="#admin" id="tabAdm" hidden>Admin</a></nav>
   <a class="cta" href="#partidas"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v12M2 8h12" stroke="currentColor" stroke-width="2.5"/></svg><span>Registrar partida</span></a>
   <button type="button" class="me-btn" id="meBtn" aria-label="Meu perfil"><span class="av" id="navAv"></span><span class="me-n" id="navName">Meu perfil</span></button>
@@ -531,7 +541,7 @@ label.f input,label.f select{min-height:44px;border:1px solid var(--line);border
     <h2>Administração</h2>
     <h3 style="font-size:18px;margin-top:10px">Elenco e logins</h3>
     <p class="sub">Cada jogador entra com a própria tag e senha. Jogador novo ou senha zerada começa com <b>123456</b>, e o site obriga a trocar no primeiro acesso. Quem sai do elenco some do ranking e das avaliações novas, mas as partidas antigas continuam no histórico.</p>
-    <form id="addForm" class="save" style="margin-top:12px"><label class="f" style="flex:1 1 220px">Tag do jogador novo<input name="tag" required maxlength="20" placeholder="ex.: Star" autocomplete="off" pattern="[A-Za-z0-9_.\-]{2,20}" title="2 a 20 letras, números, ponto, traço ou _"></label><label class="f" style="flex:0 0 90px">Cor<input type="color" name="color" style="padding:4px;height:44px"></label><button class="go" type="submit" style="align-self:end">Adicionar e criar login</button><span class="msg" id="addMsg"></span></form>
+    <form id="addForm" class="save" style="margin-top:12px"><label class="f" style="flex:1 1 220px">Tag do jogador novo<input name="tag" required maxlength="20" placeholder="ex.: Star" autocomplete="off" pattern="[A-Za-z0-9_.\-]{2,20}" title="2 a 20 letras, números, ponto, traço ou _"></label><label class="f" style="flex:0 0 160px">Time<select name="team"></select></label><label class="f" style="flex:0 0 90px">Cor<input type="color" name="color" style="padding:4px;height:44px"></label><button class="go" type="submit" style="align-self:end">Adicionar e criar login</button><span class="msg" id="addMsg"></span></form>
     <div id="accList" style="margin-top:12px;display:flex;flex-direction:column;gap:6px"></div>
     <p class="msg" id="accMsg" style="margin-top:8px"></p>
     <h3 style="font-size:18px;margin-top:22px">Administradores</h3>
@@ -581,13 +591,14 @@ label.f input,label.f select{min-height:44px;border:1px solid var(--line);border
 <div class="toast" id="toast"><span id="toastTxt"></span><button id="undo">Desfazer</button></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="js/supabase-config.js?v=18"></script>
-<script src="js/login-fx.js?v=18"></script>
-<script src="js/supabase-adapter.js?v=18"></script>
+<script src="js/supabase-config.js?v=19"></script>
+<script src="js/login-fx.js?v=19"></script>
+<script src="js/supabase-adapter.js?v=19"></script>
 <script>
 {
 let ROSTER=['Mattz','Luizinho','Tony','V1nox','Dub','Faros','Jambo'];
-let players=ROSTER.map(n=>({name:n,active:true}));
+let players=ROSTER.map(n=>({name:n,active:true,team:'taz'}));
+let TEAMS=[{id:'taz',name:'Tazmaniacs'},{id:'star',name:'Star'}],curTeam='taz',myTeam=null;
 const PALETTE=['#e5a83b','#5d9cec','#7bd88f','#ff6b9a','#b38cff','#4fd1c5','#ff8a4c','#f2e05c','#9ad0ff','#ff9de2','#a3e635','#c4a484'];
 const ME='Mattz';
 const COL=new Proxy({Mattz:'#e5a83b',Luizinho:'#5d9cec',Tony:'#7bd88f',V1nox:'#ff6b9a',Dub:'#b38cff',Faros:'#4fd1c5',Jambo:'#ff8a4c'},{get:(o,k)=>o[k]||'#8b96a5'});
@@ -628,7 +639,8 @@ function genSample(){
   return out;
 }
 const local={get(){try{return JSON.parse(localStorage.getItem('team.matches')||'[]')}catch(e){return []}},set(v){try{localStorage.setItem('team.matches',JSON.stringify(v))}catch(e){}}};
-function setData(list){matches=list;sample=!list.length;render()}
+let rawMatches=[];
+function setData(list){rawMatches=list;matches=list.filter(m=>(m.team||'taz')===curTeam);sample=!matches.length;render()}
 async function saveMatch(m){
   if(mode==='db'){await db.doc('team_matches/'+m.id).set(m)}
   else{const l=local.get().filter(x=>x.id!==m.id);l.push(m);local.set(l);setData(l)}
@@ -762,7 +774,7 @@ $('mf').addEventListener('input',live);$('mf').addEventListener('change',live);
 $('mf').addEventListener('submit',async e=>{
   e.preventDefault();const f=e.target,p={};ROSTER.forEach(n=>{const x=readP(n);if(x)p[n]=x});
   if(!Object.keys(p).length){$('fMsg').textContent='Marque pelo menos um jogador.';return}
-  const m={id:editId||('m'+Date.now()),t:Date.now(),date:f.date.value,mode:f.mode.value,map:f.map.value.trim(),us:+f.us.value,them:+f.them.value,p};
+  const m={id:editId||('m'+Date.now()),t:Date.now(),team:curTeam,date:f.date.value,mode:f.mode.value,map:f.map.value.trim(),us:+f.us.value,them:+f.them.value,p};
   if(editId){const old=matches.find(x=>x.id===editId);if(old)m.t=old.t}
   $('fSave').disabled=true;$('fMsg').textContent='Salvando…';
   try{const wasEdit=!!editId;await saveMatch(m);$('fMsg').textContent='';showToast(wasEdit?'Partida atualizada':'Partida salva',null);buildForm(null);if(!wasEdit)showShare(m)}
@@ -791,7 +803,7 @@ const rpcErr=e=>String(e&&e.message||e||'erro').replace(/^.*?:\s*/,'');
 async function loadMine(){
   if(!sb)return;
   const a=await sb.rpc('team_my_name'),b=await sb.rpc('team_my_rated');
-  myName=!a.error&&ROSTER.includes(a.data)?a.data:null;
+  myName=!a.error&&typeof a.data==='string'&&a.data?a.data:null;applyTeam();
   myRated=new Set(!b.error&&Array.isArray(b.data)?b.data:[]);
   renderRate();renderMe();
 }
@@ -843,23 +855,27 @@ async function loadAccounts(){
   if(error){$('accList').innerHTML='<p class="sub">Rode o SQL do elenco no Supabase para gerenciar os jogadores aqui.</p>';return}
   freeSet=new Set(data||[]);document.querySelectorAll('[data-na]').forEach(el=>{el.hidden=!freeSet.has(el.dataset.na)});
   const used=new Set(players.map(p=>(p.color||'').toLowerCase()));$('addForm').color.value=PALETTE.find(c=>!used.has(c))||'#8b96a5';
-  $('accList').innerHTML=players.map(p=>{const n=p.name,has=p.active&&!freeSet.has(n);
+  $('addForm').team.innerHTML=TEAMS.map(t=>`<option value="${esc(t.id)}"${t.id===curTeam?' selected':''}>${esc(t.name)}</option>`).join('');
+  const order=players.slice().sort((a,b)=>(a.team===curTeam?0:1)-(b.team===curTeam?0:1)||a.team.localeCompare(b.team));
+  $('accList').innerHTML=order.map(p=>{const n=p.name,has=p.active&&!freeSet.has(n);
     const btns=!p.active?`<button type="button" data-act="1" data-n="${esc(n)}">Voltar ao elenco</button>`
       :(has?(n===myName?'':`<button type="button" data-reset="${esc(n)}">Zerar senha</button>`):`<button type="button" data-create="${esc(n)}">Criar login</button>`)+(n===myName?'':`<button type="button" data-act="0" data-n="${esc(n)}">Tirar do elenco</button>`);
-    return `<div class="hi" style="grid-template-columns:auto minmax(0,1fr) auto;border-left-color:${COL[n]}${p.active?'':';opacity:.55'}"><input type="color" value="${esc(COL[n])}" data-col="${esc(n)}" aria-label="Cor de ${esc(n)}" style="width:40px;height:36px;padding:2px;border:1px solid var(--line);border-radius:4px;background:var(--bg)"><span><b>${esc(n)}</b><small>${!p.active?'fora do elenco':has?'tag: '+esc(n.toLowerCase()):'sem login'}</small></span><span class="act">${btns}</span></div>`}).join('');
+    return `<div class="hi" style="grid-template-columns:auto minmax(0,1fr) auto;border-left-color:${COL[n]}${p.active?'':';opacity:.55'}"><input type="color" value="${esc(COL[n])}" data-col="${esc(n)}" aria-label="Cor de ${esc(n)}" style="width:40px;height:36px;padding:2px;border:1px solid var(--line);border-radius:4px;background:var(--bg)"><span><b>${esc(n)}</b><small>${!p.active?'fora do elenco':has?'tag: '+esc(n.toLowerCase()):'sem login'}</small></span><span class="act"><select data-team="${esc(n)}" aria-label="Time de ${esc(n)}" style="min-height:36px;border:1px solid var(--line);border-radius:4px;background:var(--bg);color:var(--ink);padding:0 6px">${TEAMS.map(t=>`<option value="${esc(t.id)}"${t.id===p.team?' selected':''}>${esc(t.name)}</option>`).join('')}</select>${btns}</span></div>`}).join('');
 }
 async function loadRoster(){
   if(!sb)return;
-  const {data,error}=await sb.from('team_players').select('name,color,active,created_at').order('created_at');
+  let {data,error}=await sb.from('team_players').select('name,color,active,created_at,team').order('created_at');
+  if(error)({data,error}=await sb.from('team_players').select('name,color,active,created_at').order('created_at'));
+  const tq=await sb.from('teams').select('id,name').order('id');if(!tq.error&&Array.isArray(tq.data)&&tq.data.length)TEAMS=tq.data.map(t=>({id:String(t.id),name:String(t.name)}));
   if(error||!Array.isArray(data)||!data.length)return;
-  players=data.map(r=>({name:String(r.name),color:/^#[0-9a-f]{6}$/i.test(r.color)?r.color:'#8b96a5',active:!!r.active}));
+  players=data.map(r=>({name:String(r.name),color:/^#[0-9a-f]{6}$/i.test(r.color)?r.color:'#8b96a5',active:!!r.active,team:r.team?String(r.team):'taz'}));
   players.forEach(p=>{COL[p.name]=p.color});
-  const before=new Set(ROSTER);ROSTER=players.filter(p=>p.active).map(p=>p.name);
-  ROSTER.forEach(n=>{if(!before.has(n))sel.add(n)});
-  if(!ROSTER.includes(pSel))pSel=ROSTER[0]||pSel;
-  if(!editId)buildForm(null);
-  render();loadAdmins();
+  rosterLoaded=true;applyTeam(true);loadAdmins();
 }
+$('accList').addEventListener('change',async e=>{const tn=e.target.dataset.team;if(!tn)return;
+  const {error}=await sb.rpc('team_set_team',{p_name:tn,p_team:e.target.value});
+  if(error){$('accMsg').textContent='Não consegui mudar o time: '+rpcErr(error);return}
+  $('accMsg').textContent=`${tn} agora é do time ${(TEAMS.find(t=>t.id===e.target.value)||{}).name||e.target.value}.`;loadRoster()});
 $('accList').addEventListener('change',async e=>{const n=e.target.dataset.col;if(!n)return;
   const {error}=await sb.rpc('team_set_color',{p_name:n,p_color:e.target.value});
   if(error){$('accMsg').textContent='Não consegui trocar a cor: '+rpcErr(error);return}
@@ -870,7 +886,7 @@ $('accList').addEventListener('click',async e=>{const n=e.target.dataset.n,a=e.t
   $('accMsg').textContent=a==='1'?`${n} voltou ao elenco.`:`${n} saiu do elenco. As partidas antigas dele continuam no histórico.`;loadRoster()});
 $('addForm').addEventListener('submit',async e=>{e.preventDefault();const f=e.target,t=f.tag.value.trim();
   if(!/^[A-Za-z0-9_.\-]{2,20}$/.test(t)){$('addMsg').textContent='Use de 2 a 20 letras, números, ponto, traço ou _.';return}
-  $('addMsg').textContent='Adicionando…';const {error}=await sb.rpc('team_add_player',{p_name:t,p_color:f.color.value});
+  $('addMsg').textContent='Adicionando…';const {error}=await sb.rpc('team_add_player',{p_name:t,p_color:f.color.value,p_team:f.team.value||curTeam});
   if(error){$('addMsg').textContent='Não consegui: '+rpcErr(error);return}
   f.reset();$('addMsg').textContent=`${t} entrou no elenco. Login: tag ${t.toLowerCase()}, senha 123456.`;loadRoster()});
 $('accList').addEventListener('click',async e=>{
@@ -1071,6 +1087,31 @@ $('pf2').addEventListener('submit',async e=>{
 $('pList').addEventListener('click',async e=>{const id=e.target.dataset.pdel;if(!id)return;
   const {error}=await sb.from('personal_matches').delete().eq('id',id);if(error){showToast('Não consegui apagar',null);return}loadPersonal()});
 pSelfInit();$('pf2').date.value=today();
+
+/* ---------- times ---------- */
+let rosterLoaded=false;
+function applyTeam(force){
+  const me=players.find(p=>p.name===myName);myTeam=me?me.team:null;
+  let want=curTeam;
+  if(isAdm){let saved=null;try{saved=localStorage.getItem('qg.team')}catch(e){}want=TEAMS.some(t=>t.id===saved)?saved:(myTeam||curTeam)}
+  else if(myTeam)want=myTeam;
+  const changed=want!==curTeam;curTeam=want;
+  document.documentElement.dataset.team=curTeam;
+  const tn=(TEAMS.find(t=>t.id===curTeam)||{name:curTeam}).name;
+  $('brandTeam').textContent=tn;
+  $('teamSw').hidden=!isAdm||TEAMS.length<2;
+  $('teamSel').innerHTML=TEAMS.map(t=>`<option value="${esc(t.id)}"${t.id===curTeam?' selected':''}>${esc(t.name)}</option>`).join('');
+  if(!rosterLoaded&&!force&&!changed)return;
+  const before=new Set(ROSTER);
+  ROSTER=players.filter(p=>p.active&&p.team===curTeam).map(p=>p.name);
+  if(changed){sel=new Set(ROSTER)}else ROSTER.forEach(n=>{if(!before.has(n))sel.add(n)});
+  if(!ROSTER.includes(pSel))pSel=(myName&&ROSTER.includes(myName))?myName:(ROSTER[0]||pSel);
+  matches=rawMatches.filter(m=>(m.team||'taz')===curTeam);sample=!matches.length;
+  if(!editId)buildForm(null);
+  render();
+}
+$('teamSel').addEventListener('change',e=>{try{localStorage.setItem('qg.team',e.target.value)}catch(_){}
+  curTeam=e.target.value;applyTeam(true);loadAccounts()});
 /* ---------- início ---------- */
 buildForm(null);
 setData(local.get());
