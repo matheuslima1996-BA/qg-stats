@@ -58,7 +58,7 @@
       });
       $g('sbForm').addEventListener('submit', async e => {
         e.preventDefault(); if(!sb) return;
-        const ident = $g('sbEmail').value.trim(), email = ident.includes('@') ? ident : (ident ? ident.toLowerCase() + '@' + USER_DOMAIN : ''), pass = $g('sbPass').value, pass2 = $g('sbPass2').value;
+        const ident = $g('sbEmail').value.trim(), email = ident.includes('@') ? ident : (ident ? ((window.USER_ALIASES || {})[ident.toLowerCase()] || ident.toLowerCase() + '@' + USER_DOMAIN) : ''), pass = $g('sbPass').value, pass2 = $g('sbPass2').value;
         const say = (t, ok) => { const m = $g('sbMsg'); m.textContent = t; m.classList.toggle('ok', !!ok); };
         const go = $g('sbGo'); const busy = b => { go.disabled = b; };
         const player = $g('sbPlayer').value;

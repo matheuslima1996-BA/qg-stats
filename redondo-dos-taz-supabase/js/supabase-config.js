@@ -6,3 +6,6 @@
 window.SUPABASE_URL = "https://tdaksytazffflvdytlrj.supabase.co";
 window.SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRkYWtzeXRhemZmZmx2ZHl0bHJqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU1MjYzNDUsImV4cCI6MjExMTEwMjM0NX0.OtT0y_PbWFy0MLnJtBuesfdFfJiQ8rvPWNTBrAjRc-E";
 window.ADMIN_EMAILS = ["matheusbjj96@gmail.com"];
+
+/* Usuários que entram com nome em vez de e-mail (nome -> e-mail da conta) */
+window.USER_ALIASES = { mattz: "matheusbjj96@gmail.com", matz: "matheusbjj96@gmail.com" };
