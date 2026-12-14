@@ -293,6 +293,15 @@ label.f input,label.f select{min-height:44px;border:1px solid var(--line);border
 .g-part .side{position:sticky;top:76px;max-height:calc(100vh - 92px);overflow:auto}
 .g-jog{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:14px;margin-top:6px;align-items:start}
 #rankCard table td{padding:10px}
+#rankCard .trd{font:600 18px "Chakra Petch",sans-serif}
+#rankCard th:nth-child(2),#rankCard th:nth-child(3),#rankCard td.trd{text-align:center}
+.star{margin:12px 0 6px}
+.star-in{display:flex;gap:14px;align-items:center;padding:14px 16px;border-radius:8px;background:linear-gradient(90deg,color-mix(in srgb,var(--pc) 22%,transparent),transparent);border:1px solid color-mix(in srgb,var(--pc) 55%,transparent);color:var(--pc)}
+.star-in div{display:flex;flex-direction:column;color:var(--ink)}
+.star-in small{font:600 12px "Chakra Petch",sans-serif;color:var(--mute)}
+.star-in b{font:700 26px "Chakra Petch",sans-serif;color:var(--pc);line-height:1.1}
+.star-in span{font-size:13px;color:#c9d1db}
+.star-in.empty{--pc:var(--line);background:var(--panel2)}
 #rankCard .ex2{font-size:12px;color:var(--mute);margin-top:8px}
 #evo{min-height:320px}
 #jogador .drills{grid-template-columns:minmax(0,1fr);margin-top:12px}
@@ -340,9 +349,11 @@ label.f input,label.f select{min-height:44px;border:1px solid var(--line);border
     </div>
     <div class="g-main">
       <section class="sec" id="rankCard" style="--c:var(--t)">
-        <h2>Ranking do time</h2>
+        <h2>Evolução individual</h2>
+        <p class="sub">Cada um comparado com ele mesmo — sem posição, sem placar entre vocês.</p>
+        <div class="star" id="star"></div>
       <div class="scroll"><table>
-        <thead><tr><th>#</th><th>Jogador</th><th>Nota</th><th>Tend.</th><th class="hide-s">K/D</th><th class="hide-s">ADR</th><th>Jogos</th><th class="hide-s">Últimas</th></tr></thead>
+        <thead><tr><th>Jogador</th><th>Últimas 5 × 5 anteriores</th><th>Semana × antes</th><th class="hide-s">Média</th><th class="hide-s">Jogos</th><th class="hide-s">Curva</th></tr></thead>
         <tbody id="rank"></tbody>
       </table></div>
       </section>
@@ -511,7 +522,7 @@ label.f input,label.f select{min-height:44px;border:1px solid var(--line);border
         <p class="sub">Vem da média das <b>avaliações anônimas dos colegas</b>. Enquanto o jogador não tiver 2 ou mais avaliações na partida, a nota fica <b>provisória</b>: só a parte individual, convertida para 0 a 100.</p>
       </div>
     </div>
-    <p class="sub" style="margin-top:14px"><b>Tendência</b> = média das últimas 5 partidas do jogador menos a média das 5 anteriores. ▲ verde é evolução.</p>
+    <p class="sub" style="margin-top:14px"><b>Sem ranking:</b> cada jogador é comparado só com ele mesmo. <b>Últimas 5 × 5 anteriores</b> = média das últimas 5 partidas menos a média das 5 anteriores. <b>Semana × antes</b> = média dos últimos 7 dias menos a média das 5 partidas antes disso. ▲ verde é evolução. A <b>maior evolução da semana</b> destaca quem mais subiu em relação a si mesmo.</p>
   </section>
   </div>
 
@@ -570,9 +581,9 @@ label.f input,label.f select{min-height:44px;border:1px solid var(--line);border
 <div class="toast" id="toast"><span id="toastTxt"></span><button id="undo">Desfazer</button></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="js/supabase-config.js?v=17"></script>
-<script src="js/login-fx.js?v=17"></script>
-<script src="js/supabase-adapter.js?v=17"></script>
+<script src="js/supabase-config.js?v=18"></script>
+<script src="js/login-fx.js?v=18"></script>
+<script src="js/supabase-adapter.js?v=18"></script>
 <script>
 {
 let ROSTER=['Mattz','Luizinho','Tony','V1nox','Dub','Faros','Jambo'];
@@ -645,6 +656,12 @@ function stats(ms,n){
 }
 
 /* ---------- render ---------- */
+function weekEvo(ms,n){
+  const d=new Date();d.setDate(d.getDate()-7);const cut=d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+  const g=ms.filter(m=>m.p[n]),wk=g.filter(m=>m.date>cut),prev=g.filter(m=>m.date<=cut).slice(-5);
+  if(!wk.length||!prev.length)return null;
+  return avg(wk.map(m=>notaM(m,n)))-avg(prev.map(m=>notaM(m,n)));
+}
 function render(){
   if($('pf')&&!$('pf').hidden)setTimeout(renderProfile);
   if($('pend'))renderPend();
@@ -658,11 +675,14 @@ function render(){
   const bm=mapStats(ms).filter(x=>x.n>=2).sort((a,b)=>b.w/b.n-a.w/a.n)[0];$('kM').textContent=bm?bm.map:'–';
   $('formStrip').innerHTML=ms.slice(-10).map(m=>`<i class="${res(m)}" title="${esc(m.map)} ${m.us}–${m.them}">${res(m)==='V'?'W':res(m)==='D'?'L':'T'}</i>`).join('');
   // ranking
-  const rk=all.filter(Boolean).sort((a,b)=>b.nota-a.nota);
-  const rest=ROSTER.filter(n=>!rk.find(x=>x.n===n));
-  $('rank').innerHTML=rk.map((s,i)=>{const tr=s.trend==null?'<span class="eq">—</span>':s.trend>=1?`<span class="up">▲ ${s.trend.toFixed(0)}</span>`:s.trend<=-1?`<span class="dn">▼ ${Math.abs(s.trend).toFixed(0)}</span>`:'<span class="eq">= 0</span>';
-    return `<tr class="${s.n===myName?'me':''}"><td class="pos">${i+1}</td><td><span class="pn"><i style="background:${COL[s.n]}"></i>${s.n}${s.n===myName?' <small>você</small>':''}</span></td><td class="nota">${Math.round(s.nota)}</td><td>${tr}</td><td class="hide-s">${s.kd.toFixed(2)}</td><td class="hide-s">${s.adr!=null?Math.round(s.adr):'–'}</td><td>${s.jogos}</td><td class="hide-s">${spark(s.notas.slice(-10),COL[s.n])}</td></tr>`}).join('')
-    +rest.map(n=>`<tr><td class="pos">–</td><td><span class="pn"><i style="background:${COL[n]}"></i>${n}</span></td><td class="nota eq">–</td><td></td><td class="hide-s"></td><td class="hide-s"></td><td>0</td><td class="hide-s"></td></tr>`).join('');
+  const allMs=(sample?genSample():matches).slice().sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:a.t-b.t);
+  const arrow=v=>v==null?'<span class="eq">—</span>':v>=1?`<span class="up">▲ ${v.toFixed(0)}</span>`:v<=-1?`<span class="dn">▼ ${Math.abs(v).toFixed(0)}</span>`:'<span class="eq">= 0</span>';
+  const names=ROSTER.slice().sort((a,b)=>a.localeCompare(b,'pt',{sensitivity:'base'}));
+  $('rank').innerHTML=names.map(n=>{const s=all[ROSTER.indexOf(n)],w=weekEvo(allMs,n);
+    return `<tr class="${n===myName?'me':''}"><td><span class="pn"><i style="background:${COL[n]}"></i>${esc(n)}${n===myName?' <small>você</small>':''}</span></td><td class="trd">${s?arrow(s.trend):'<span class="eq">—</span>'}</td><td class="trd">${arrow(w)}</td><td class="hide-s">${s?Math.round(s.nota):'–'}</td><td class="hide-s">${s?s.jogos:0}</td><td class="hide-s">${s?spark(s.notas.slice(-10),COL[n]):''}</td></tr>`}).join('');
+  const best=names.map(n=>[n,weekEvo(allMs,n)]).filter(x=>x[1]!=null&&x[1]>=1).sort((a,b)=>b[1]-a[1])[0];
+  $('star').innerHTML=best?`<div class="star-in" style="--pc:${COL[best[0]]}"><svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v14M5 10l7-7 7 7" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 21h14" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg><div><small>Maior evolução da semana</small><b>${esc(best[0])}</b><span>+${best[1].toFixed(0)} pts em relação às próprias partidas anteriores</span></div></div>`
+    :'<div class="star-in empty"><div><small>Maior evolução da semana</small><span>Aparece quando alguém jogar nesta semana e subir em relação às próprias partidas anteriores.</span></div></div>';
   // chips
   $('evoChips').innerHTML=`<button class="chip all" data-p="__all" aria-pressed="false">${sel.size===ROSTER.length?'Limpar':'Todos'}</button>`+ROSTER.map(n=>`<button class="chip" style="--pc:${COL[n]}" data-p="${n}" aria-pressed="${sel.has(n)}"><i></i>${n}</button>`).join('');
   $('pChips').innerHTML=ROSTER.map(n=>`<button class="chip" style="--pc:${COL[n]}" data-q="${n}" aria-pressed="${pSel===n}"><i></i>${n}</button>`).join('');
@@ -714,8 +734,8 @@ function drawTeam(ms,all){
 }
 function renderHist(ms){
   const list=ms.slice().reverse();
-  $('hist').innerHTML=list.length?list.map(m=>{const ent=Object.keys(m.p).map(n=>[n,notaM(m,n)]).sort((a,b)=>b[1]-a[1]);const mvp=ent[0];const pvc=Object.keys(m.p).reduce((a,n)=>a+peerN(m,n),0);
-    return `<div class="hi ${res(m)}"><span class="r">${res(m)==='V'?'W':res(m)==='D'?'L':'T'}</span><span><b>${esc(m.map)} · ${m.us}–${m.them}</b><small>${esc(m.mode)} · ${fdate(m.date)} · ${ent.map(e=>e[0]).join(', ')}${pvc?` · ${pvc} avaliações de colegas`:''}${Object.keys(m.p).some(n=>crit(m,n)===null)?' · <span class="prov">nota provisória</span>':''}</small></span><span class="mvp">MVP: <span style="color:${COL[mvp[0]]||'#fff'}">${mvp[0]}</span> ${mvp[1]}</span>${sample||!canReg?'<span></span>':`<span class="act"><button data-ed="${esc(m.id)}">Editar</button><button data-del="${esc(m.id)}">Apagar</button></span>`}</div>`}).join(''):'<p class="sub">Nenhuma partida registrada.</p>';
+  $('hist').innerHTML=list.length?list.map(m=>{const ent=Object.keys(m.p).map(n=>[n,notaM(m,n)]);const tavg=Math.round(avg(ent.map(e=>e[1])));const pvc=Object.keys(m.p).reduce((a,n)=>a+peerN(m,n),0);
+    return `<div class="hi ${res(m)}"><span class="r">${res(m)==='V'?'W':res(m)==='D'?'L':'T'}</span><span><b>${esc(m.map)} · ${m.us}–${m.them}</b><small>${esc(m.mode)} · ${fdate(m.date)} · ${ent.map(e=>e[0]).join(', ')}${pvc?` · ${pvc} avaliações de colegas`:''}${Object.keys(m.p).some(n=>crit(m,n)===null)?' · <span class="prov">nota provisória</span>':''}</small></span><span class="mvp">média do time <b style="font-size:16px">${tavg}</b></span>${sample||!canReg?'<span></span>':`<span class="act"><button data-ed="${esc(m.id)}">Editar</button><button data-del="${esc(m.id)}">Apagar</button></span>`}</div>`}).join(''):'<p class="sub">Nenhuma partida registrada.</p>';
 }
 
 /* ---------- formulário ---------- */
@@ -967,12 +987,12 @@ function renderProfile(){
   const pend=ms.filter(m=>m.p[myName]&&Object.keys(m.p).length>1&&!myRated.has(m.id)).length;
   const pendH=pend?`<div class="pf-pend"><span>Você tem <b>${pend}</b> partida${pend>1?'s':''} para avaliar os colegas.</span><button type="button" data-go="avaliar">Avaliar agora</button></div>`:'';
   if(!s){body.innerHTML=pendH+'<p class="sub" style="margin-top:16px">Suas estatísticas aparecem aqui depois da sua primeira partida registrada.</p>';return}
-  const pos=valid.slice().sort((a,b)=>b.nota-a.nota).findIndex(x=>x.n===myName)+1;
+  const wk=weekEvo(ms,myName);
   const mine=ms.filter(m=>m.p[myName]),W=mine.filter(m=>res(m)==='V').length;
   const v=s.notas.slice(-12),W2=600,H=70;
   const pts=v.map((y,i)=>`${(v.length<2?W2/2:i/(v.length-1)*(W2-12)+6).toFixed(1)},${(H-6-y/100*(H-12)).toFixed(1)}`).join(' ');
   const w=weak(s,teamRaw(valid))[0],d=DR[w.k];
-  body.innerHTML=pendH+`<div class="pf-tiles">${[[Math.round(s.nota),'nota média'],[pos+'º de '+valid.length,'no ranking'],[s.trend==null?'–':(s.trend>=0?'+':'')+s.trend.toFixed(0),'tendência'],[s.kd.toFixed(2),'K/D'],[s.adr!=null?Math.round(s.adr):'–','ADR'],[mine.length?Math.round(W/mine.length*100)+'%':'–','vitórias ('+mine.length+' jg)']].map(([a,b])=>`<div><span class="num" style="color:${COL[myName]}">${a}</span><small>${b}</small></div>`).join('')}</div>
+  body.innerHTML=pendH+`<div class="pf-tiles">${[[Math.round(s.nota),'nota média'],[wk==null?'–':(wk>=0?'+':'')+wk.toFixed(0),'semana × antes'],[s.trend==null?'–':(s.trend>=0?'+':'')+s.trend.toFixed(0),'tendência'],[s.kd.toFixed(2),'K/D'],[s.adr!=null?Math.round(s.adr):'–','ADR'],[mine.length?Math.round(W/mine.length*100)+'%':'–','vitórias ('+mine.length+' jg)']].map(([a,b])=>`<div><span class="num" style="color:${COL[myName]}">${a}</span><small>${b}</small></div>`).join('')}</div>
    <h3>Suas últimas notas</h3>${v.length<2?'<p class="sub">O gráfico aparece a partir da sua 2ª partida.</p>':''}<svg ${v.length<2?'hidden ':''}class="pf-spark" viewBox="0 0 ${W2} ${H}" preserveAspectRatio="none"><line x1="0" x2="${W2}" y1="${H-6-75/100*(H-12)}" y2="${H-6-75/100*(H-12)}" stroke="#2a323d" stroke-dasharray="4 4"/><polyline points="${pts}" fill="none" stroke="${COL[myName]}" stroke-width="3" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>
    <h3>Critérios coletivos</h3>${CRIT.map((c,i)=>`<div class="hb" style="--c:${COL[myName]}"><span>${c}</span><div class="tr"><i style="width:${(s.c[i]||0)*10}%"></i></div><b>${fmtC(s.c[i])}</b></div>`).join('')}
    <h3>Seu foco de treino: ${w.k} <span class="sub" style="font-size:13px">${w.f(w.v)} · time ${w.f(w.tv)}</span></h3><ol>${d.d.map(([a,b])=>`<li><b>${a}</b> — ${b}</li>`).join('')}</ol>`;
