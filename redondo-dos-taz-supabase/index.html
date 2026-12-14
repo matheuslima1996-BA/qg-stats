@@ -119,7 +119,7 @@ tr.me td{background:rgba(229,168,59,.07)}
 .ex{font-size:12px;color:#b9a27e;padding:8px 16px}
 @media(max-width:600px){.hide-s{display:none}td,th{padding:8px 6px}}
 </style>
-<header class="hero">
+<header class="hero" id="top">
   <div class="wrap hgrid">
     <div>
       <div class="brandrow"><img src="img/logo.png" alt="" onerror="this.remove()"><span>Redondo dos Taz</span></div>
@@ -148,21 +148,38 @@ tr.me td{background:rgba(229,168,59,.07)}
 </header>
 
 <style>
-.nav{position:sticky;top:0;z-index:5;background:rgba(14,17,22,.95);border-bottom:1px solid var(--line)}
-.nav .scroll{display:flex;gap:4px;padding:8px 16px;max-width:1200px;margin:0 auto}
-.nav a{flex:none;color:var(--mute);text-decoration:none;font:600 14px "Chakra Petch",sans-serif;padding:8px 12px;border-radius:4px}
-.nav a:hover{color:var(--t);background:var(--panel2)}
-.nav a.cta{color:#0e1116;background:var(--t)}
-@media(max-width:900px){.nav{position:static}}
+.nav{position:sticky;top:0;z-index:20;background:rgba(14,17,22,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.navin{max-width:1200px;margin:0 auto;padding:8px 16px;display:flex;align-items:center;gap:12px}
+.nav-logo{flex:none;display:block}.nav-logo img{width:38px;height:38px;border-radius:50%;display:block;box-shadow:0 0 0 2px var(--t)}
+.tabs{flex:1;display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}
+.tabs a{flex:none;position:relative;color:var(--mute);text-decoration:none;font:600 14px "Chakra Petch",sans-serif;padding:12px}
+.tabs a:hover{color:var(--ink)}
+.tabs a.on{color:var(--ink)}.tabs a.on::after{content:"";position:absolute;left:12px;right:12px;bottom:5px;height:2px;border-radius:2px;background:var(--t)}
+.cta{flex:none;display:flex;align-items:center;gap:6px;height:40px;padding:0 14px;border-radius:4px;background:var(--t);color:#0e1116;font:700 14px "Chakra Petch",sans-serif;text-decoration:none}
+.cta:hover{filter:brightness(1.1)}.cta[hidden]{display:none}
+.me-btn{flex:none;display:flex;align-items:center;gap:8px;min-height:46px;padding:0 14px 0 4px;border-radius:999px;background:var(--panel2);border:1px solid var(--line)}
+.me-btn:hover{border-color:var(--pc,var(--t));color:var(--ink)}
+.av{position:relative;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;overflow:hidden;background:var(--pc,var(--line));font:700 15px "Chakra Petch",sans-serif;color:#0e1116;flex:none}
+.av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.me-n{font:600 14px "Chakra Petch",sans-serif}
+@media(max-width:720px){.cta span,.me-n{display:none}.cta{padding:0 12px}.me-btn{padding:0 4px}.nav-logo{display:none}}
 </style>
-<nav class="nav"><div class="scroll"><a href="#evolucao">Evolução</a><a href="#jogador">Jogador</a><a href="#time">Time</a><a href="#avaliar">Avaliar colegas</a><a href="#historico">Histórico</a><a href="#regras">Como a nota funciona</a><a class="cta" href="#registrar">+ Registrar partida</a><a href="#" id="logout">Sair</a></div></nav>
+<nav class="nav"><div class="navin">
+  <a class="nav-logo" href="#top" aria-label="Topo"><img src="img/logo.png" alt=""></a>
+  <div class="tabs" id="tabs"><a href="#evolucao">Evolução</a><a href="#jogador">Jogador</a><a href="#time">Time</a><a href="#avaliar">Avaliar</a><a href="#historico">Histórico</a><a href="#regras">Regras</a></div>
+  <a class="cta" href="#registrar"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v12M2 8h12" stroke="currentColor" stroke-width="2.5"/></svg><span>Registrar partida</span></a>
+  <button type="button" class="me-btn" id="meBtn" aria-label="Meu perfil"><span class="av" id="navAv"></span><span class="me-n" id="navName">Meu perfil</span></button>
+</div></nav>
 
 <style>
 main{padding:24px 0 48px;display:flex;flex-direction:column;gap:20px}
 .chips{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0 6px}
-.chip{min-height:36px;font-size:13px;padding:0 12px;display:flex;gap:6px;align-items:center;opacity:.45}
-.chip[aria-pressed=true]{opacity:1;border-color:var(--pc)}
-.chip i{width:10px;height:10px;border-radius:2px;background:var(--pc)}
+.chip{min-height:38px;font-size:13px;padding:0 14px 0 10px;display:flex;gap:8px;align-items:center;border-radius:999px;background:transparent;color:var(--mute);border:1px solid var(--line);transition:background .15s,border-color .15s,color .15s}
+.chip i{width:12px;height:12px;border-radius:50%;border:2px solid var(--pc);background:transparent;flex:none}
+.chip:hover{color:var(--ink);border-color:var(--pc)}
+.chip[aria-pressed=true]{background:color-mix(in srgb,var(--pc) 16%,transparent);border-color:color-mix(in srgb,var(--pc) 65%,transparent);color:var(--ink)}
+.chip[aria-pressed=true] i{background:var(--pc)}
+.chip.all{--pc:var(--mute);border-style:dashed}
 svg.chart{width:100%;display:block}
 .g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
 @media(max-width:860px){.g2{grid-template-columns:minmax(0,1fr)}}
@@ -384,12 +401,49 @@ label.f input,label.f select{min-height:44px;border:1px solid var(--line);border
     <p class="sub" style="margin-top:14px"><b>Tendência</b> = média das últimas 5 partidas do jogador menos a média das 5 anteriores. ▲ verde é evolução.</p>
   </section>
 </main>
+<style>
+.pf{position:fixed;inset:0;z-index:40;background:rgba(5,7,10,.72);display:grid;place-items:center;padding:16px;overflow:auto}
+.pf[hidden]{display:none}
+.pf-box{position:relative;width:min(640px,100%);background:var(--panel);border:1px solid var(--line);border-top:4px solid var(--pc,var(--t));border-radius:8px;padding:22px;max-height:calc(100vh - 32px);overflow:auto}
+.pf-x{position:absolute;right:10px;top:10px;width:44px;padding:0;background:transparent;border:0;font-size:20px;color:var(--mute)}
+.pf-head{display:flex;gap:16px;align-items:center}
+.pf-av{position:relative;padding:0;border:0;background:none;border-radius:50%;min-height:0}
+.pf-av .av{width:96px;height:96px;font-size:36px;box-shadow:0 0 0 3px var(--pc,var(--t))}
+.pf-av .cam{position:absolute;right:-2px;bottom:-2px;width:32px;height:32px;border-radius:50%;background:var(--t);display:grid;place-items:center;color:#0e1116}
+.pf-head h2{font-size:30px}
+.badge{display:inline-block;margin-top:6px;font:700 12px "Chakra Petch",sans-serif;padding:3px 8px;border-radius:3px;background:var(--t);color:#0e1116}
+.pf-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:18px}
+.pf-tiles div{background:var(--panel2);border-radius:4px;padding:10px;text-align:center}
+.pf-tiles .num{font-size:34px;display:block}
+.pf-tiles small{font:500 12px "Chakra Petch",sans-serif;color:var(--mute)}
+.pf h3{font-size:17px;margin:18px 0 6px}
+.pf-spark{width:100%;height:70px;display:block}
+.pf-pend{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--panel2);border-left:3px solid var(--t);border-radius:4px;padding:10px 12px;margin-top:16px;font-size:14px}
+.pf-foot{display:flex;gap:8px;flex-wrap:wrap;margin-top:20px;border-top:1px solid var(--line);padding-top:16px}
+.pf-foot .danger{margin-left:auto;border-color:#5a2a2a;color:#ff8a7a}
+.pf-foot .danger:hover{background:#3a1717;color:#fff}
+.pf ol{margin:6px 0 0;padding-left:20px;font-size:14px;color:#d9dee5}.pf li{margin:4px 0}
+@media(max-width:480px){.pf-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.pf-av .av{width:76px;height:76px}}
+</style>
+<div class="pf" id="pf" hidden role="dialog" aria-modal="true" aria-labelledby="pfName">
+  <div class="pf-box" id="pfBox">
+    <button type="button" class="pf-x" id="pfClose" aria-label="Fechar">✕</button>
+    <div class="pf-head">
+      <button type="button" class="pf-av" id="pfAvBtn" aria-label="Alterar foto de perfil"><span class="av" id="pfAv"></span><span class="cam" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24"><path d="M4 7h3l2-3h6l2 3h3v12H4z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="13" r="4" fill="none" stroke="currentColor" stroke-width="2"/></svg></span></button>
+      <div><h2 id="pfName">Meu perfil</h2><div class="sub" id="pfMail"></div><span class="badge" id="pfAdm" hidden>Administrador</span></div>
+    </div>
+    <input type="file" accept="image/*" id="pfFile" hidden>
+    <p class="msg" id="pfMsg" style="margin:10px 0 0"></p>
+    <div id="pfBody"></div>
+    <div class="pf-foot"><button type="button" id="pfPhoto">Alterar foto</button><button type="button" id="logout" class="danger">Sair da conta</button></div>
+  </div>
+</div>
 <div class="toast" id="toast"><span id="toastTxt"></span><button id="undo">Desfazer</button></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="js/supabase-config.js?v=5"></script>
-<script src="js/login-fx.js?v=5"></script>
-<script src="js/supabase-adapter.js?v=5"></script>
+<script src="js/supabase-config.js?v=6"></script>
+<script src="js/login-fx.js?v=6"></script>
+<script src="js/supabase-adapter.js?v=6"></script>
 <script>
 {
 const ROSTER=['Mattz','Luizinho','Tony','V1nox','Dub','Faros','Jambo'];
@@ -459,6 +513,7 @@ function stats(ms,n){
 
 /* ---------- render ---------- */
 function render(){
+  if($('pf')&&!$('pf').hidden)setTimeout(renderProfile);
   const ms=view(),all=ROSTER.map(n=>stats(ms,n));renderRate();
   $('exNote').hidden=!sample;
   $('status').textContent=(sample?'Mostrando exemplo. ':'')+(mode==='db'?'Conectado — todo o time vê os mesmos dados.':mode==='wait'?'Conectando à base do time…':'Salvando só neste navegador.');
@@ -475,7 +530,7 @@ function render(){
     return `<tr class="${s.n===ME?'me':''}"><td class="pos">${i+1}</td><td><span class="pn"><i style="background:${COL[s.n]}"></i>${s.n}${s.n===ME?' <small>você</small>':''}</span></td><td class="nota">${Math.round(s.nota)}</td><td>${tr}</td><td class="hide-s">${s.kd.toFixed(2)}</td><td class="hide-s">${s.adr!=null?Math.round(s.adr):'–'}</td><td>${s.jogos}</td><td class="hide-s">${spark(s.notas.slice(-10),COL[s.n])}</td></tr>`}).join('')
     +rest.map(n=>`<tr><td class="pos">–</td><td><span class="pn"><i style="background:${COL[n]}"></i>${n}</span></td><td class="nota eq">–</td><td></td><td class="hide-s"></td><td class="hide-s"></td><td>0</td><td class="hide-s"></td></tr>`).join('');
   // chips
-  $('evoChips').innerHTML=ROSTER.map(n=>`<button class="chip" style="--pc:${COL[n]}" data-p="${n}" aria-pressed="${sel.has(n)}"><i></i>${n}</button>`).join('');
+  $('evoChips').innerHTML=`<button class="chip all" data-p="__all" aria-pressed="false">${sel.size===ROSTER.length?'Limpar':'Todos'}</button>`+ROSTER.map(n=>`<button class="chip" style="--pc:${COL[n]}" data-p="${n}" aria-pressed="${sel.has(n)}"><i></i>${n}</button>`).join('');
   $('pChips').innerHTML=ROSTER.map(n=>`<button class="chip" style="--pc:${COL[n]}" data-q="${n}" aria-pressed="${pSel===n}"><i></i>${n}</button>`).join('');
   drawEvo(ms);drawPlayer(ms,all);drawTeam(ms,all);renderHist(ms);
 }
@@ -562,7 +617,7 @@ $('fCancel').onclick=()=>buildForm(null);
 
 /* ---------- eventos ---------- */
 $('filt').addEventListener('click',e=>{const f=e.target.dataset.f;if(!f)return;filt=f;$('filt').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===f));render()});
-$('evoChips').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;const n=b.dataset.p;sel.has(n)?sel.delete(n):sel.add(n);render()});
+$('evoChips').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;const n=b.dataset.p;if(n==='__all'){sel=sel.size===ROSTER.length?new Set():new Set(ROSTER)}else{sel.has(n)?sel.delete(n):sel.add(n)}render()});
 $('pChips').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(!b)return;pSel=b.dataset.q;render()});
 $('hist').addEventListener('click',async e=>{
   const ed=e.target.dataset.ed,dl=e.target.dataset.del;
@@ -582,7 +637,7 @@ async function loadMine(){
   const a=await sb.rpc('team_my_name'),b=await sb.rpc('team_my_rated');
   myName=!a.error&&ROSTER.includes(a.data)?a.data:null;
   myRated=new Set(!b.error&&Array.isArray(b.data)?b.data:[]);
-  renderRate();
+  renderRate();renderMe();
 }
 function renderRate(){
   const who=$('who');
@@ -635,7 +690,7 @@ async function loadAdmins(){
 $('admForm').addEventListener('submit',async e=>{e.preventDefault();const em=e.target.email.value.trim();if(!em)return;$('admMsg').textContent='Adicionando…';
   try{await window.redondoAdmins.add(em);e.target.reset();$('admMsg').textContent='';loadAdmins()}catch(err){$('admMsg').textContent='Não consegui: '+rpcErr(err)}});
 $('admList').addEventListener('click',async e=>{const em=e.target.dataset.adel;if(!em)return;try{await window.redondoAdmins.remove(em);loadAdmins()}catch(err){showToast('Não consegui remover',null)}});
-$('logout').addEventListener('click',e=>{e.preventDefault();window.redondoSignOut&&window.redondoSignOut()});
+$('logout').addEventListener('click',()=>{window.redondoSignOut&&window.redondoSignOut()});
 
 /* ---------- dicas de treino ---------- */
 const DR={
@@ -693,6 +748,52 @@ function drawFocus(all){
 }
 $('focus').addEventListener('click',e=>{const b=e.target.closest('[data-fo]');if(!b)return;pSel=b.dataset.fo;render();$('jogador').scrollIntoView()});
 
+
+/* ---------- perfil ---------- */
+let myUid=null,myEmail='',avVer=Date.now();
+const initials=n=>(n||'?').slice(0,2).toUpperCase();
+function avHtml(){const url=myUid&&window.redondoAvatarUrl?window.redondoAvatarUrl(myUid,avVer):'';return `${esc(initials(myName||myEmail))}${url?`<img src="${esc(url)}" alt="" onerror="this.remove()">`:''}`}
+function renderMe(){
+  const c=myName?COL[myName]:'var(--t)';
+  $('meBtn').style.setProperty('--pc',c);$('navAv').innerHTML=avHtml();$('navName').textContent=myName||'Meu perfil';
+  if(!$('pf').hidden)renderProfile();
+}
+function renderProfile(){
+  const c=myName?COL[myName]:'var(--t)';$('pfBox').style.setProperty('--pc',c);$('pfAv').style.setProperty('--pc',c);
+  $('pfAv').innerHTML=avHtml();$('pfName').textContent=myName||'Meu perfil';$('pfMail').textContent=myEmail;$('pfAdm').hidden=!isAdm;
+  const body=$('pfBody');
+  if(!myName){body.innerHTML='<div class="pf-pend"><span>Você ainda não escolheu quem é no time.</span><button type="button" data-go="avaliar">Escolher meu jogador</button></div>';return}
+  const ms=(sample?[]:matches).slice().sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:a.t-b.t);
+  const all=ROSTER.map(n=>stats(ms,n)),s=all[ROSTER.indexOf(myName)],valid=all.filter(Boolean);
+  const pend=ms.filter(m=>m.p[myName]&&Object.keys(m.p).length>1&&!myRated.has(m.id)).length;
+  const pendH=pend?`<div class="pf-pend"><span>Você tem <b>${pend}</b> partida${pend>1?'s':''} para avaliar os colegas.</span><button type="button" data-go="avaliar">Avaliar agora</button></div>`:'';
+  if(!s){body.innerHTML=pendH+'<p class="sub" style="margin-top:16px">Suas estatísticas aparecem aqui depois da sua primeira partida registrada.</p>';return}
+  const pos=valid.slice().sort((a,b)=>b.nota-a.nota).findIndex(x=>x.n===myName)+1;
+  const mine=ms.filter(m=>m.p[myName]),W=mine.filter(m=>res(m)==='V').length;
+  const v=s.notas.slice(-12),W2=600,H=70;
+  const pts=v.map((y,i)=>`${(v.length<2?W2/2:i/(v.length-1)*(W2-12)+6).toFixed(1)},${(H-6-y/100*(H-12)).toFixed(1)}`).join(' ');
+  const w=weak(s,teamRaw(valid))[0],d=DR[w.k];
+  body.innerHTML=pendH+`<div class="pf-tiles">${[[Math.round(s.nota),'nota média'],[pos+'º de '+valid.length,'no ranking'],[s.trend==null?'–':(s.trend>=0?'+':'')+s.trend.toFixed(0),'tendência'],[s.kd.toFixed(2),'K/D'],[s.adr!=null?Math.round(s.adr):'–','ADR'],[mine.length?Math.round(W/mine.length*100)+'%':'–','vitórias ('+mine.length+' jg)']].map(([a,b])=>`<div><span class="num" style="color:${COL[myName]}">${a}</span><small>${b}</small></div>`).join('')}</div>
+   <h3>Suas últimas notas</h3>${v.length<2?'<p class="sub">O gráfico aparece a partir da sua 2ª partida.</p>':''}<svg ${v.length<2?'hidden ':''}class="pf-spark" viewBox="0 0 ${W2} ${H}" preserveAspectRatio="none"><line x1="0" x2="${W2}" y1="${H-6-75/100*(H-12)}" y2="${H-6-75/100*(H-12)}" stroke="#2a323d" stroke-dasharray="4 4"/><polyline points="${pts}" fill="none" stroke="${COL[myName]}" stroke-width="3" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>
+   <h3>Critérios coletivos</h3>${CRIT.map((c,i)=>`<div class="hb" style="--c:${COL[myName]}"><span>${c}</span><div class="tr"><i style="width:${s.c[i]*10}%"></i></div><b>${s.c[i].toFixed(1)}</b></div>`).join('')}
+   <h3>Seu foco de treino: ${w.k} <span class="sub" style="font-size:13px">${w.f(w.v)} · time ${w.f(w.tv)}</span></h3><ol>${d.d.map(([a,b])=>`<li><b>${a}</b> — ${b}</li>`).join('')}</ol>`;
+}
+function openProfile(){$('pf').hidden=false;$('pfMsg').textContent='';renderProfile();$('pfClose').focus()}
+function closeProfile(){$('pf').hidden=true;$('meBtn').focus()}
+$('meBtn').addEventListener('click',openProfile);
+$('pfClose').addEventListener('click',closeProfile);
+$('pf').addEventListener('click',e=>{if(e.target.id==='pf')closeProfile();const g=e.target.closest('[data-go]');if(g){closeProfile();$(g.dataset.go).scrollIntoView()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('pf').hidden)closeProfile()});
+$('pfPhoto').addEventListener('click',()=>$('pfFile').click());$('pfAvBtn').addEventListener('click',()=>$('pfFile').click());
+function squarePng(file){return new Promise((ok,bad)=>{const img=new Image();img.onload=()=>{const c=document.createElement('canvas');c.width=c.height=256;const k=Math.min(img.width,img.height);c.getContext('2d').drawImage(img,(img.width-k)/2,(img.height-k)/2,k,k,0,0,256,256);c.toBlob(b=>b?ok(b):bad(new Error('imagem inválida')),'image/png');URL.revokeObjectURL(img.src)};img.onerror=()=>bad(new Error('não consegui abrir a imagem'));img.src=URL.createObjectURL(file)})}
+$('pfFile').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+  if(!window.redondoUploadAvatar){$('pfMsg').textContent='Envio de foto indisponível.';return}
+  $('pfMsg').textContent='Enviando foto…';
+  try{await window.redondoUploadAvatar(await squarePng(f));avVer=Date.now();$('pfMsg').textContent='Foto atualizada!';renderMe();renderProfile()}
+  catch(err){$('pfMsg').textContent='Não consegui enviar a foto: '+rpcErr(err)}});
+/* aba ativa na navegação */
+{const tabs=[...document.querySelectorAll('#tabs a')];const io=new IntersectionObserver(es=>{es.forEach(en=>{if(en.isIntersecting){tabs.forEach(t=>t.classList.toggle('on',t.getAttribute('href')==='#'+en.target.id));const on=tabs.find(t=>t.classList.contains('on'));if(on)on.scrollIntoView({block:'nearest',inline:'nearest'})}})},{rootMargin:'-45% 0px -50% 0px'});
+ ['evolucao','jogador','time','avaliar','historico','regras'].forEach(id=>{const el=$(id);if(el)io.observe(el)})}
 /* ---------- início ---------- */
 buildForm(null);
 setData(local.get());
@@ -703,6 +804,7 @@ setData(local.get());
   if(!db||!u){mode='local';$('status').textContent='Não consegui conectar ao banco do site.';return}
   mode='db';$('status').textContent='Carregando partidas do time…';
   try{isAdm=!!(await u.isOwner())}catch(e){isAdm=false}
+  try{myUid=await u.id()}catch(e){}myEmail=window.redondoEmail?window.redondoEmail():'';renderMe();
   canReg=isAdm;applyReg();loadAdmins();
   const timer=setTimeout(()=>{$('status').textContent='O banco está demorando para responder. Tente recarregar a página.'},10000);
   db.collection('peer').onSnapshot(snap=>{peers=snap.docs.map(d=>d.data());buildAgg();render()},()=>{});
