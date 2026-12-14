@@ -295,6 +295,20 @@ label.f input,label.f select{min-height:44px;border:1px solid var(--line);border
 #evo{min-height:320px}
 #jogador .drills{grid-template-columns:minmax(0,1fr);margin-top:12px}
 .pgrid{align-items:start}
+.ptab{display:flex;flex-direction:column;gap:6px;grid-column:1/-1}
+.ph,.pr{display:grid;grid-template-columns:28px minmax(110px,1.6fr) repeat(4,minmax(52px,1fr)) 56px;gap:8px;align-items:center}
+.ph{font:600 12px "Chakra Petch",sans-serif;color:var(--mute);padding:0 12px}
+.ph span:nth-child(n+3){text-align:center}
+.pr{background:var(--panel2);border:1px solid var(--line);border-left:4px solid var(--pc);border-radius:6px;padding:8px 12px}
+.pr input[type=checkbox]{width:22px;height:22px;accent-color:var(--t);margin:0}
+.pr input[type=number]{min-height:44px;width:100%;border:1px solid var(--line);border-radius:4px;background:var(--bg);font-size:16px;padding:0 6px;text-align:center;color:var(--ink)}
+.pr.off{opacity:.45}.pr.off input[type=number]{pointer-events:none}
+.pn2{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.pn2 b{font:600 16px "Chakra Petch",sans-serif}
+.me2{color:var(--t);font-size:12px}
+.pr .live{font-family:Teko,sans-serif;font-size:28px;color:var(--t);text-align:center;line-height:1}
+.pr input[type=number]::-webkit-inner-spin-button,.pr input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}.pr input[type=number]{-moz-appearance:textfield}
+.prov{color:var(--t);border:1px solid rgba(229,168,59,.5);border-radius:3px;padding:0 5px;font-size:11px}
+@media(max-width:560px){.ph,.pr{grid-template-columns:22px minmax(64px,1fr) repeat(4,minmax(38px,.8fr)) 34px;gap:4px}.pr .live{font-size:22px}.pr{padding:8px}.pr input[type=number]{padding:0 2px;font-size:15px}.ph{padding:0 8px}}
 .focus{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}
 .view[hidden]{display:none}
 @media(max-width:1300px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.kpis .kpi2:last-child{grid-column:span 2}.g-3{grid-template-columns:repeat(2,minmax(0,1fr))}.g-jog{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.g-jog>:last-child{grid-column:1/-1}}
@@ -347,7 +361,7 @@ label.f input,label.f select{min-height:44px;border:1px solid var(--line);border
   <div class="view" data-view="jogadores" hidden>
     <section class="sec" id="jogador">
       <h2>Raio-X do jogador</h2>
-      <p class="sub">Compara o jogador com a média do time. Critérios coletivos de 0 a 10: média dos colegas quando a partida tem 2+ avaliações anônimas, senão a nota do capitão.</p>
+      <p class="sub">Compara o jogador com a média do time. Critérios coletivos de 0 a 10, vindos só das avaliações anônimas dos colegas.</p>
       <div class="chips" id="pChips"></div>
       <div class="g-jog">
         <div class="sec" style="background:var(--panel2)"><svg class="chart" id="radar" viewBox="0 0 440 330" role="img" aria-label="Radar do jogador"></svg>
@@ -374,7 +388,7 @@ label.f input,label.f select{min-height:44px;border:1px solid var(--line);border
       <div>
   <section class="sec" id="registrar">
     <h2 id="fTitle">Registrar partida</h2>
-    <p class="sub">Só os administradores registram partidas. Marque quem jogou, copie K/A/D do scoreboard e dê as notas de 1 a 5 do coletivo (ideal: decidir em conversa rápida no fim da partida).</p>
+    <p class="sub">Marque quem jogou e copie K, A, D e ADR do placar do jogo (Tab → Cycle stats mostra o ADR no Premier). A nota aparece provisória e fica completa quando os colegas avaliarem.</p>
     <form id="mf">
       <div class="mhead">
         <label class="f">Data<input type="date" name="date" required></label>
@@ -431,7 +445,7 @@ label.f input,label.f select{min-height:44px;border:1px solid var(--line);border
           <li><b>Trade:</b> trocou o parceiro, jogou perto do time.</li>
           <li><b>Mental:</b> sem tilt, puxou o time pra cima.</li>
         </ul>
-        <p class="sub">Quem vale: a média das <b>avaliações anônimas dos colegas</b> quando o jogador recebeu 2 ou mais naquela partida. Antes disso, vale a nota de 1 a 5 do capitão (×2).</p>
+        <p class="sub">Vem da média das <b>avaliações anônimas dos colegas</b>. Enquanto o jogador não tiver 2 ou mais avaliações na partida, a nota fica <b>provisória</b>: só a parte individual, convertida para 0 a 100.</p>
       </div>
     </div>
     <p class="sub" style="margin-top:14px"><b>Tendência</b> = média das últimas 5 partidas do jogador menos a média das 5 anteriores. ▲ verde é evolução.</p>
@@ -492,9 +506,9 @@ label.f input,label.f select{min-height:44px;border:1px solid var(--line);border
 <div class="toast" id="toast"><span id="toastTxt"></span><button id="undo">Desfazer</button></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="js/supabase-config.js?v=12"></script>
-<script src="js/login-fx.js?v=12"></script>
-<script src="js/supabase-adapter.js?v=12"></script>
+<script src="js/supabase-config.js?v=13"></script>
+<script src="js/login-fx.js?v=13"></script>
+<script src="js/supabase-adapter.js?v=13"></script>
 <script>
 {
 const ROSTER=['Mattz','Luizinho','Tony','V1nox','Dub','Faros','Jambo'];
@@ -512,12 +526,14 @@ const fdate=k=>{const [y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d).
 function notaRaw(s,c10){
   const kdP=Math.min(s.k/Math.max(s.d,1)/1.5,1)*20,aP=Math.min(s.a/6,1)*10;
   const ind=s.adr!=null?kdP+Math.min(s.adr/100,1)*20+aP:(kdP+aP)/30*50;
-  return Math.round(ind+c10.reduce((a,v)=>a+v,0));
+  return Math.round(c10?ind+c10.reduce((a,v)=>a+v,0):ind*2);
 }
 let peers=[],peerAgg={};
 function buildAgg(){peerAgg={};peers.forEach(d=>{if(!d||typeof d.m!=='string'||typeof d.to!=='string'||!Array.isArray(d.s)||d.s.length!==5)return;const o=peerAgg[d.m+'|'+d.to]=peerAgg[d.m+'|'+d.to]||{n:0,sum:[0,0,0,0,0]};o.n++;d.s.forEach((v,i)=>o.sum[i]+=Math.max(0,Math.min(10,+v||0)))})}
 const peerN=(m,n)=>(peerAgg[m.id+'|'+n]||{n:0}).n;
-const crit=(m,n)=>{const a=peerAgg[m.id+'|'+n];return a&&a.n>=2?a.sum.map(v=>v/a.n):m.p[n].c.map(v=>v*2)};
+const crit=(m,n)=>{const a=peerAgg[m.id+'|'+n];if(a&&a.n>=2)return a.sum.map(v=>v/a.n);const c=m.p[n].c;return Array.isArray(c)&&c.length===5?c.map(v=>v*2):null};
+const avgN=a=>{const v=a.filter(x=>x!=null);return v.length?avg(v):null};
+const fmtC=v=>v==null?'–':v.toFixed(1);
 const notaM=(m,n)=>notaRaw(m.p[n],crit(m,n));
 const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
 
@@ -559,7 +575,7 @@ function stats(ms,n){
   const K=g.reduce((a,x)=>a+x.k,0),D=g.reduce((a,x)=>a+x.d,0),ad=g.filter(x=>x.adr!=null);
   const notas=g.map(x=>x.nota),l5=notas.slice(-5),p5=notas.slice(-10,-5);
   return {n,jogos:g.length,nota:avg(notas),kd:K/Math.max(D,1),adr:ad.length?avg(ad.map(x=>x.adr)):null,a:avg(g.map(x=>x.a)),
-    pv:g.reduce((a,x)=>a+x.pv,0),c:CRIT.map((_,i)=>avg(g.map(x=>x.c[i]))),trend:p5.length?avg(l5)-avg(p5):null,notas};
+    pv:g.reduce((a,x)=>a+x.pv,0),prov:g.filter(x=>!x.c).length,c:CRIT.map((_,i)=>avgN(g.map(x=>x.c?x.c[i]:null))),trend:p5.length?avg(l5)-avg(p5):null,notas};
 }
 
 /* ---------- render ---------- */
@@ -602,10 +618,10 @@ function drawEvo(ms){
     const w=n===ME?3.5:2.2;s+=`<polyline points="${pts.map(p=>p.join(',')).join(' ')}" fill="none" stroke="${COL[n]}" stroke-width="${w}" stroke-linejoin="round"/>`+pts.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="3.5" fill="${COL[n]}"/>`).join('')});
   svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=s;
 }
-function norm(s){return s?[Math.min(s.kd/1.5,1),s.adr!=null?Math.min(s.adr/100,1):0,Math.min(s.a/6,1),...s.c.map(v=>v/10)]:null}
+function norm(s){return s?[Math.min(s.kd/1.5,1),s.adr!=null?Math.min(s.adr/100,1):0,Math.min(s.a/6,1),...s.c.map(v=>v==null?0:v/10)]:null}
 function drawPlayer(ms,all){
   const s=all[ROSTER.indexOf(pSel)],valid=all.filter(Boolean);
-  const team=valid.length?norm({kd:avg(valid.map(x=>x.kd)),adr:avg(valid.filter(x=>x.adr!=null).map(x=>x.adr))??0,a:avg(valid.map(x=>x.a)),c:CRIT.map((_,i)=>avg(valid.map(x=>x.c[i])))}):null;
+  const team=valid.length?norm({kd:avg(valid.map(x=>x.kd)),adr:avg(valid.filter(x=>x.adr!=null).map(x=>x.adr))??0,a:avg(valid.map(x=>x.a)),c:CRIT.map((_,i)=>avgN(valid.map(x=>x.c[i])))}):null;
   const cx=220,cy=165,R=112,ang=i=>-Math.PI/2+i/AX.length*Math.PI*2,pt=(i,v)=>[cx+Math.cos(ang(i))*R*v,cy+Math.sin(ang(i))*R*v];
   let g='';[.25,.5,.75,1].forEach(k=>{g+=`<polygon points="${AX.map((_,i)=>pt(i,k).join(',')).join(' ')}" fill="none" stroke="#2a323d"/>`});
   AX.forEach((a,i)=>{const [x2,y2]=pt(i,1),[lx,ly]=pt(i,1.18);g+=`<line x1="${cx}" y1="${cy}" x2="${x2}" y2="${y2}" stroke="#2a323d"/><text x="${lx}" y="${ly+4}" fill="#c9d1db" font-size="12" text-anchor="${Math.abs(lx-cx)<10?'middle':lx>cx?'start':'end'}">${a}</text>`});
@@ -615,14 +631,15 @@ function drawPlayer(ms,all){
   drawDrills(s,valid);
   if(!s){$('pstat').innerHTML='';$('pbars').innerHTML='';$('ptip').textContent=pSel+' ainda não tem partidas neste filtro.';return}
   $('pstat').innerHTML=[[Math.round(s.nota),'nota média'],[s.kd.toFixed(2),'K/D'],[s.adr!=null?Math.round(s.adr):'–','ADR']].map(([v,l])=>`<div><span class="num" style="color:${COL[pSel]}">${v}</span><small>${l}</small></div>`).join('');
-  $('pbars').innerHTML=CRIT.map((c,i)=>`<div class="hb" style="--c:${COL[pSel]}"><span>${c}</span><div class="tr"><i style="width:${s.c[i]*10}%"></i></div><b>${s.c[i].toFixed(1)}</b></div>`).join('');
-  const diffs=CRIT.map((c,i)=>[c,s.c[i]-(team?team[3+i]*10:0)]).sort((a,b)=>a[1]-b[1]);
+  $('pbars').innerHTML=CRIT.map((c,i)=>`<div class="hb" style="--c:${COL[pSel]}"><span>${c}</span><div class="tr"><i style="width:${(s.c[i]||0)*10}%"></i></div><b>${fmtC(s.c[i])}</b></div>`).join('');
+  const diffs=CRIT.map((c,i)=>[c,s.c[i]==null?null:s.c[i]-(team?team[3+i]*10:0)]).filter(d=>d[1]!=null).sort((a,b)=>a[1]-b[1]);
+  if(!diffs.length){$('ptip').innerHTML=`Os critérios coletivos aparecem quando ${pSel} receber 2 ou mais avaliações dos colegas numa partida.${s.prov?` Notas provisórias: ${s.prov} de ${s.jogos} partidas.`:''}`;return}
   const best=diffs[diffs.length-1],worst=diffs[0];
   $('ptip').innerHTML=`<b>Ponto forte:</b> ${best[0]} (${best[1]>=0?'+':''}${best[1].toFixed(1)} vs time). <b>A treinar:</b> ${worst[0]} (${worst[1].toFixed(1)} vs time).${s.trend!=null?` Tendência: ${s.trend>=0?'+':''}${s.trend.toFixed(0)} pts nas últimas 5.`:''} Avaliações recebidas dos colegas: ${s.pv}.`;
 }
 function drawTeam(ms,all){
   const valid=all.filter(Boolean);drawFocus(all);
-  const cs=CRIT.map((c,i)=>[c,avg(ms.flatMap(m=>Object.keys(m.p).map(n=>crit(m,n)[i])))]);
+  const cs=CRIT.map((c,i)=>[c,avgN(ms.flatMap(m=>Object.keys(m.p).map(n=>{const k=crit(m,n);return k?k[i]:null})))]);
   $('crit').innerHTML=cs.map(([c,v])=>`<div class="hb" style="--c:${v==null?'#2a323d':v>=7.5?'var(--ok)':v>=6?'var(--t)':'var(--hs)'}"><span>${c}</span><div class="tr"><i style="width:${(v||0)*10}%"></i></div><b>${v!=null?v.toFixed(1):'–'}</b></div>`).join('');
   const sorted=cs.filter(x=>x[1]!=null).sort((a,b)=>a[1]-b[1]);
   $('ctip').innerHTML=sorted.length?`<b>Foco do time na semana:</b> ${sorted[0][0]} — é o critério mais baixo. Combine um treino em cima disso (ex.: retake com utilitária, execuções no servidor).`:'Registre partidas para ver o foco do time.';
@@ -632,7 +649,7 @@ function drawTeam(ms,all){
 function renderHist(ms){
   const list=ms.slice().reverse();
   $('hist').innerHTML=list.length?list.map(m=>{const ent=Object.keys(m.p).map(n=>[n,notaM(m,n)]).sort((a,b)=>b[1]-a[1]);const mvp=ent[0];const pvc=Object.keys(m.p).reduce((a,n)=>a+peerN(m,n),0);
-    return `<div class="hi ${res(m)}"><span class="r">${res(m)==='V'?'W':res(m)==='D'?'L':'T'}</span><span><b>${esc(m.map)} · ${m.us}–${m.them}</b><small>${esc(m.mode)} · ${fdate(m.date)} · ${ent.map(e=>e[0]).join(', ')}${pvc?` · ${pvc} avaliações de colegas`:''}</small></span><span class="mvp">MVP: <span style="color:${COL[mvp[0]]||'#fff'}">${mvp[0]}</span> ${mvp[1]}</span>${sample||!canReg?'<span></span>':`<span class="act"><button data-ed="${esc(m.id)}">Editar</button><button data-del="${esc(m.id)}">Apagar</button></span>`}</div>`}).join(''):'<p class="sub">Nenhuma partida registrada.</p>';
+    return `<div class="hi ${res(m)}"><span class="r">${res(m)==='V'?'W':res(m)==='D'?'L':'T'}</span><span><b>${esc(m.map)} · ${m.us}–${m.them}</b><small>${esc(m.mode)} · ${fdate(m.date)} · ${ent.map(e=>e[0]).join(', ')}${pvc?` · ${pvc} avaliações de colegas`:''}${Object.keys(m.p).some(n=>crit(m,n)===null)?' · <span class="prov">nota provisória</span>':''}</small></span><span class="mvp">MVP: <span style="color:${COL[mvp[0]]||'#fff'}">${mvp[0]}</span> ${mvp[1]}</span>${sample||!canReg?'<span></span>':`<span class="act"><button data-ed="${esc(m.id)}">Editar</button><button data-del="${esc(m.id)}">Apagar</button></span>`}</div>`}).join(''):'<p class="sub">Nenhuma partida registrada.</p>';
 }
 
 /* ---------- formulário ---------- */
@@ -641,17 +658,18 @@ function buildForm(m){
   f.date.value=m?m.date:today();f.mode.value=m?m.mode:'Premier';f.map.value=m?m.map:'';f.us.value=m?m.us:'';f.them.value=m?m.them:'';
   const last=(sample?[]:matches).slice().sort((a,b)=>a.t-b.t).pop();
   const on=n=>m?!!m.p[n]:last?!!last.p[n]:ROSTER.indexOf(n)<5;
-  $('pgrid').innerHTML=ROSTER.map(n=>{const p=m&&m.p[n];return `<div class="pc${on(n)?'':' off'}" style="--pc:${COL[n]}" data-n="${n}">
-    <header><label><input type="checkbox" name="on_${n}"${on(n)?' checked':''}>${n}${n===ME?' <small style="color:var(--t);font-size:12px">você</small>':''}<span class="noacc" data-na="${n}"${freeSet.has(n)?'':' hidden'}>sem conta</span></label><span class="live" id="lv_${n}"></span></header>
-    <div class="body"><div class="st4">${[['k','K'],['a','A'],['d','D'],['adr','ADR']].map(([k,l])=>`<label>${l}<input type="number" name="${k}_${n}" min="0" max="${k==='adr'?300:99}" inputmode="numeric" value="${p&&p[k]!=null?p[k]:''}"${k==='adr'?' placeholder="opc."':''}></label>`).join('')}</div>
-    ${CRIT.map((c,i)=>`<div class="rt"><span>${c}</span><div class="seg">${[1,2,3,4,5].map(v=>`<label><input type="radio" name="c${i}_${n}" value="${v}"${(p?p.c[i]:3)===v?' checked':''}><span>${v}</span></label>`).join('')}</div></div>`).join('')}</div></div>`}).join('');
+  $('pgrid').innerHTML='<div class="ptab"><div class="ph"><span></span><span>Jogador</span><span>K</span><span>A</span><span>D</span><span>ADR</span><span>Nota</span></div>'+ROSTER.map(n=>{const p=m&&m.p[n];return `<div class="pr${on(n)?'':' off'}" style="--pc:${COL[n]}" data-n="${n}">
+    <input type="checkbox" name="on_${n}" aria-label="${n} jogou"${on(n)?' checked':''}>
+    <span class="pn2"><b>${n}</b>${n===ME?'<small class="me2">você</small>':''}<span class="noacc" data-na="${n}"${freeSet.has(n)?'':' hidden'}>sem conta</span></span>
+    ${[['k',99],['a',99],['d',99],['adr',300]].map(([k,mx])=>`<input type="number" name="${k}_${n}" min="0" max="${mx}" inputmode="numeric" aria-label="${k.toUpperCase()} de ${n}" value="${p&&p[k]!=null?p[k]:''}"${k==='adr'?' placeholder="–"':''}>`).join('')}
+    <span class="live" id="lv_${n}"></span></div>`}).join('')+'</div>';
   editId=m?m.id:null;$('fTitle').textContent=m?'Editar partida':'Registrar partida';$('fCancel').hidden=!m;$('fSave').textContent=m?'Salvar alterações':'Salvar partida';$('fMsg').textContent='';
   live();
 }
 function readP(n){const f=$('mf').elements,v=k=>f[k+'_'+n].value;if(!f['on_'+n].checked)return null;
-  return {k:+v('k')||0,a:+v('a')||0,d:+v('d')||0,adr:v('adr')===''?null:+v('adr'),c:CRIT.map((_,i)=>+(($('mf').querySelector(`input[name="c${i}_${n}"]:checked`)||{}).value||3))}}
+  return {k:+v('k')||0,a:+v('a')||0,d:+v('d')||0,adr:v('adr')===''?null:+v('adr')}}
 function live(){const f=$('mf').elements;
-  ROSTER.forEach(n=>{const p=readP(n),el=$('lv_'+n);el.textContent=p&&(p.k||p.d)?notaRaw(p,p.c.map(v=>v*2)):'';$('pgrid').querySelector(`[data-n="${n}"]`).classList.toggle('off',!p)});
+  ROSTER.forEach(n=>{const p=readP(n),el=$('lv_'+n);el.textContent=p&&(p.k||p.d)?notaRaw(p,null):'';const row=$('pgrid').querySelector(`[data-n="${n}"]`);row.classList.toggle('off',!p);row.querySelectorAll('input[type=number]').forEach(i=>{i.tabIndex=p?0:-1})});
   const u=f.us.value,t=f.them.value;$('resv').value=u===''||t===''?'–':+u>+t?'Vitória':+u<+t?'Derrota':'Empate';
 }
 $('mf').addEventListener('input',live);$('mf').addEventListener('change',live);
@@ -787,7 +805,7 @@ const DR={
   ['1 objetivo por partida','ex.: “hoje só foco em trade” — tira a pressão de resultado.'],
   ['Fim de jogo: 1 coisa boa e 1 a corrigir','sem culpar ninguém; leve isso para as anotações.']]}
 };
-function teamRaw(valid){const ad=valid.filter(x=>x.adr!=null);return {kd:avg(valid.map(x=>x.kd)),adr:ad.length?avg(ad.map(x=>x.adr)):null,a:avg(valid.map(x=>x.a)),c:CRIT.map((_,i)=>avg(valid.map(x=>x.c[i])))}}
+function teamRaw(valid){const ad=valid.filter(x=>x.adr!=null);return {kd:avg(valid.map(x=>x.kd)),adr:ad.length?avg(ad.map(x=>x.adr)):null,a:avg(valid.map(x=>x.a)),c:CRIT.map((_,i)=>avgN(valid.map(x=>x.c[i])))}}
 function weak(s,t){
   const ax=[['K/D',s.kd,t.kd,s.kd/1.5,v=>v.toFixed(2)],['ADR',s.adr,t.adr,s.adr!=null?s.adr/100:null,v=>Math.round(v)],['Assist.',s.a,t.a,s.a/6,v=>v.toFixed(1)],...CRIT.map((c,i)=>[c,s.c[i],t.c[i],s.c[i]/10,v=>v.toFixed(1)])];
   return ax.filter(a=>a[1]!=null&&a[2]!=null).map(([k,v,tv,n,f])=>{const rel=tv?(tv-v)/tv:0;return {k,v,tv,f,score:rel+Math.max(0,.65-Math.min(n,1))*.6}}).sort((a,b)=>b.score-a.score);
@@ -861,7 +879,7 @@ function renderProfile(){
   const w=weak(s,teamRaw(valid))[0],d=DR[w.k];
   body.innerHTML=pendH+`<div class="pf-tiles">${[[Math.round(s.nota),'nota média'],[pos+'º de '+valid.length,'no ranking'],[s.trend==null?'–':(s.trend>=0?'+':'')+s.trend.toFixed(0),'tendência'],[s.kd.toFixed(2),'K/D'],[s.adr!=null?Math.round(s.adr):'–','ADR'],[mine.length?Math.round(W/mine.length*100)+'%':'–','vitórias ('+mine.length+' jg)']].map(([a,b])=>`<div><span class="num" style="color:${COL[myName]}">${a}</span><small>${b}</small></div>`).join('')}</div>
    <h3>Suas últimas notas</h3>${v.length<2?'<p class="sub">O gráfico aparece a partir da sua 2ª partida.</p>':''}<svg ${v.length<2?'hidden ':''}class="pf-spark" viewBox="0 0 ${W2} ${H}" preserveAspectRatio="none"><line x1="0" x2="${W2}" y1="${H-6-75/100*(H-12)}" y2="${H-6-75/100*(H-12)}" stroke="#2a323d" stroke-dasharray="4 4"/><polyline points="${pts}" fill="none" stroke="${COL[myName]}" stroke-width="3" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>
-   <h3>Critérios coletivos</h3>${CRIT.map((c,i)=>`<div class="hb" style="--c:${COL[myName]}"><span>${c}</span><div class="tr"><i style="width:${s.c[i]*10}%"></i></div><b>${s.c[i].toFixed(1)}</b></div>`).join('')}
+   <h3>Critérios coletivos</h3>${CRIT.map((c,i)=>`<div class="hb" style="--c:${COL[myName]}"><span>${c}</span><div class="tr"><i style="width:${(s.c[i]||0)*10}%"></i></div><b>${fmtC(s.c[i])}</b></div>`).join('')}
    <h3>Seu foco de treino: ${w.k} <span class="sub" style="font-size:13px">${w.f(w.v)} · time ${w.f(w.tv)}</span></h3><ol>${d.d.map(([a,b])=>`<li><b>${a}</b> — ${b}</li>`).join('')}</ol>`;
 }
 function openProfile(){$('pfNotif').hidden=!('Notification' in window)||Notification.permission!=='default';$('pf').hidden=false;$('pfMsg').textContent='';renderProfile();$('pfClose').focus()}
