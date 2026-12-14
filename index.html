@@ -716,10 +716,10 @@ button:disabled{opacity:.4;cursor:default}
 <div class="toast" id="toast"><span id="toastTxt"></span><button id="undo">Desfazer</button></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="js/supabase-config.js?v=25"></script>
-<script src="js/login-fx.js?v=25"></script>
-<script src="js/mapas.js?v=25"></script>
-<script src="js/supabase-adapter.js?v=25"></script>
+<script src="js/supabase-config.js?v=26"></script>
+<script src="js/login-fx.js?v=26"></script>
+<script src="js/mapas.js?v=26"></script>
+<script src="js/supabase-adapter.js?v=26"></script>
 <script>
 {
 let ROSTER=['Mattz','Luizinho','Tony','V1nox','Dub','Faros','Jambo'];
@@ -928,7 +928,7 @@ const ro=new ResizeObserver(()=>drawEvo(view()));ro.observe($('evo'));
 
 
 /* ---------- avaliação anônima (Supabase) ---------- */
-let canReg=true,myName=null,myRated=new Set(),rateSel=null,sb=null,isAdm=false,isSuper=false,adminTeam=null;
+let canReg=true,myName=null,myRated=new Set(),rateSel=null,sb=null,isAdm=false,isSuper=false,adminTeam=null,stratAll=false,stTeam=null;
 const rpcErr=e=>String(e&&e.message||e||'erro').replace(/^.*?:\s*/,'');
 async function loadMine(){
   if(!sb)return;
@@ -978,7 +978,7 @@ async function loadAdmins(){
     const {data,error}=await sb.rpc('admin_list');
     if(error){$('admList').innerHTML='<p class="sub">Rode o SQL de admins por time no Supabase para gerenciar aqui.</p>'}
     else{const l=data||[];const tname=t=>t?((TEAMS.find(x=>x.id===t)||{}).name||t):'Geral';
-      $('admList').innerHTML=l.map(r=>`<div class="hi" style="grid-template-columns:minmax(0,1fr) auto"><span><b>${esc(tag(r.email))}</b><small>${esc(tname(r.team))}${r.email===me?' · você':''}</small></span><span class="act"><button type="button" data-adel="${esc(tag(r.email))}"${r.email===me?' disabled':''}>Remover</button></span></div>`).join('')||'<p class="sub">Nenhum admin.</p>';}
+      $('admList').innerHTML=l.map(r=>`<div class="hi" style="grid-template-columns:minmax(0,1fr) auto"><span><b>${esc(tag(r.email))}</b><small>${esc(tname(r.team))}${r.email===me?' · você':''}</small></span><span class="act">${r.team?`<label class="sub" style="display:flex;gap:6px;align-items:center;cursor:pointer"><input type="checkbox" data-sall="${esc(tag(r.email))}"${r.strat_all?' checked':''}> Estratégias dos dois times</label>`:''}<button type="button" data-adel="${esc(tag(r.email))}"${r.email===me?' disabled':''}>Remover</button></span></div>`).join('')||'<p class="sub">Nenhum admin.</p>';}
     $('admForm').tag.innerHTML='<option value="">Escolha o jogador</option>'+players.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(p=>`<option value="${esc(p.name)}">${esc(p.name)} (${esc((TEAMS.find(t=>t.id===p.team)||{}).name||p.team)})</option>`).join('');
     $('admForm').scope.innerHTML='<option value="">Geral (os dois times)</option>'+TEAMS.map(t=>`<option value="${esc(t.id)}">Só ${esc(t.name)}</option>`).join('');
   }
@@ -1036,6 +1036,10 @@ $('admForm').addEventListener('submit',async e=>{e.preventDefault();const f=e.ta
   const {error}=await sb.rpc('admin_set',{p_tag:t,p_team:f.scope.value||null});
   if(error){$('admMsg').textContent='Não consegui: '+rpcErr(error);return}
   $('admMsg').textContent=`${t} agora é admin ${f.scope.value?'do '+((TEAMS.find(x=>x.id===f.scope.value)||{}).name||f.scope.value):'geral'}.`;loadAdmins()});
+$('admList').addEventListener('change',async e=>{const t=e.target.dataset.sall;if(!t)return;e.target.disabled=true;
+  const {error}=await sb.rpc('admin_set_strat_all',{p_tag:t,p_on:e.target.checked});e.target.disabled=false;
+  if(error){e.target.checked=!e.target.checked;showToast('Não consegui: '+(/admin_set_strat_all/.test(error.message||'')?'rode o SQL estrategias-todos-times.sql no Supabase':rpcErr(error)),null);return}
+  showToast(e.target.checked?t+' agora edita as estratégias dos dois times':t+' volta a editar só as do próprio time',null)});
 $('admList').addEventListener('click',async e=>{const t=e.target.dataset.adel;if(!t)return;
   const {error}=await sb.rpc('admin_remove',{p_tag:t});if(error){showToast('Não consegui remover: '+rpcErr(error),null);return}loadAdmins()});
 $('logout').addEventListener('click',()=>{window.redondoSignOut&&window.redondoSignOut()});
@@ -1268,8 +1272,9 @@ async function loadTrainWeek(){if(!sb)return;const {data,error}=await sb.rpc('te
 
 /* ---------- mapas e funções ---------- */
 let mapSel='mirage',strats=[],stLoaded=false,stErr=false,stEdit=null;
-const canStrat=()=>isSuper||(!!adminTeam&&adminTeam===curTeam);
-async function loadStrats(){if(!sb)return;const {data,error}=await sb.from('team_strats').select('id,map,side,title,steps,link').eq('team',curTeam).order('created_at');
+const stTm=()=>(stratAll&&!isSuper&&stTeam)||curTeam;
+const canStrat=()=>isSuper||stratAll||(!!adminTeam&&adminTeam===stTm());
+async function loadStrats(){if(!sb)return;const {data,error}=await sb.from('team_strats').select('id,map,side,title,steps,link').eq('team',stTm()).order('created_at');
   stLoaded=true;stErr=!!error;strats=!error&&Array.isArray(data)?data:[];if(curView==='mapas')renderMapas()}
 function stCard(x,own){const steps=Array.isArray(x.steps)?x.steps:[];
   return `<section class="sec strat" style="--c:${x.side==='CT'?'var(--ct)':'var(--t)'}"><h3>${x.side==='CT'?'CT':'TR'} · ${esc(x.title)}</h3><ol>${steps.map(i=>`<li>${esc(i)}</li>`).join('')}</ol>
@@ -1299,7 +1304,7 @@ function renderMapas(){
     <div class="glist">${(m.lugares||[]).map(([n,d])=>`<div><b>${esc(n)}</b><span>${esc(d)}</span></div>`).join('')}</div></details>
   <details class="sec gloss" style="--c:var(--ct);margin-bottom:14px"><summary><h2 style="display:inline-flex">Termos de estratégia</h2> <span class="sub">default, split, trade, retake… em uma linha cada</span></summary>
     <div class="glist">${(window.QG_TERMOS||[]).map(([n,d])=>`<div><b>${esc(n)}</b><span>${esc(d)}</span></div>`).join('')}</div></details>
-  <h3 style="font-size:18px;margin-bottom:8px">Estratégias do time</h3>
+  <div class="sghead" style="margin:0 0 8px"><h3 style="font-size:18px">Estratégias do time${stratAll&&!isSuper?' '+esc((TEAMS.find(t=>t.id===stTm())||{}).name||''):''}</h3>${stratAll&&!isSuper?`<div class="sgfil">${TEAMS.map(t=>`<button type="button" data-sttm="${esc(t.id)}" aria-pressed="${t.id===stTm()}">${esc(t.name)}</button>`).join('')}</div>`:''}</div>
   ${stErr?'<p class="sub">Rode o SQL das estratégias no Supabase para ativar esta parte.</p>':''}
   <div class="mgrid">${mine.map(x=>stCard(x,true)).join('')||'<p class="sub">Nenhuma estratégia do time neste mapa ainda.'+(canStrat()?' Crie uma abaixo ou importe uma sugestão.':' O admin do time cadastra aqui.')+'</p>'}</div>
   ${canStrat()&&!stErr?`<form class="sec" id="stForm" style="margin-top:14px;--c:var(--ok)"><h2>${ed?'Editar estratégia':'Nova estratégia'}</h2>
@@ -1317,17 +1322,18 @@ $('mTabs').addEventListener('click',e=>{const b=e.target.closest('[data-map]');i
 $('mBody').addEventListener('click',async e=>{
   const ed=e.target.dataset.sted,dl=e.target.dataset.stdel,im=e.target.dataset.stimp,sd=e.target.dataset.sgside;
   if(sd){sgSide=sd;renderMapas();return}
+  const tm=e.target.dataset.sttm;if(tm){stTeam=tm;stEdit=null;strats=[];renderMapas();loadStrats();return}
   if(e.target.id==='stCancel'){stEdit=null;renderMapas();return}
   if(ed){stEdit=ed;renderMapas();$('stForm').scrollIntoView({block:'center'});return}
   if(dl){const {error}=await sb.from('team_strats').delete().eq('id',dl);if(error){showToast('Não consegui apagar: '+rpcErr(error),null);return}loadStrats();return}
   if(im){const [mid,i]=im.split('|'),m=(window.QG_MAPAS||[]).find(x=>x.id===mid),x=m&&m.sug[+i];if(!x)return;e.target.disabled=true;
-    const {error}=await sb.from('team_strats').insert({team:curTeam,map:mid,side:x.lado,title:(x.tipo?x.tipo+': ':'')+x.titulo.replace(/^(Default|Setup CT): /,''),steps:sgSteps(x),link:(x.fontes&&x.fontes[0]&&x.fontes[0][1])||null});
+    const {error}=await sb.from('team_strats').insert({team:stTm(),map:mid,side:x.lado,title:(x.tipo?x.tipo+': ':'')+x.titulo.replace(/^(Default|Setup CT): /,''),steps:sgSteps(x),link:(x.fontes&&x.fontes[0]&&x.fontes[0][1])||null});
     if(error){showToast('Não consegui adicionar: '+rpcErr(error),null);e.target.disabled=false;return}showToast('Estratégia adicionada ao time',null);loadStrats()}
 });
 $('mBody').addEventListener('submit',async e=>{if(e.target.id!=='stForm')return;e.preventDefault();const f=e.target;
   const steps=f.steps.value.split('\n').map(x=>x.trim()).filter(Boolean).slice(0,15);const link=f.link.value.trim();
   if(link&&!/^https:\/\//.test(link)){$('stMsg').textContent='O link precisa começar com https://';return}
-  const row={team:curTeam,map:mapSel,side:f.side.value,title:f.title.value.trim().slice(0,80),steps,link:link||null};
+  const row={team:stTm(),map:mapSel,side:f.side.value,title:f.title.value.trim().slice(0,80),steps,link:link||null};
   $('stMsg').textContent='Salvando…';
   const {error}=stEdit?await sb.from('team_strats').update({side:row.side,title:row.title,steps:row.steps,link:row.link,updated_at:new Date().toISOString()}).eq('id',stEdit):await sb.from('team_strats').insert(row);
   if(error){$('stMsg').textContent='Não consegui salvar: '+rpcErr(error);return}stEdit=null;loadStrats()});
@@ -1479,7 +1485,7 @@ setData(local.get());
   sb=window.redondoSb||null;
   if(!db||!u){mode='local';$('status').textContent='Não consegui conectar ao banco do site.';return}
   mode='db';$('status').textContent='Carregando partidas do time…';
-  try{const ai=await sb.rpc('admin_info');if(!ai.error&&ai.data){isSuper=!!ai.data.super;adminTeam=ai.data.team||null;isAdm=isSuper||!!adminTeam}else{isAdm=!!(await u.isOwner());isSuper=isAdm}}catch(e){isAdm=false}
+  try{const ai=await sb.rpc('admin_info');if(!ai.error&&ai.data){isSuper=!!ai.data.super;adminTeam=ai.data.team||null;stratAll=!!ai.data.strat_all;isAdm=isSuper||!!adminTeam}else{isAdm=!!(await u.isOwner());isSuper=isAdm}}catch(e){isAdm=false}
   try{myUid=await u.id()}catch(e){}myEmail=window.redondoEmail?window.redondoEmail():'';renderMe();
   canReg=isAdm;applyTeam();applyReg();loadAdmins();loadFreeNames();loadRoster();loadPersonal();loadTraining();loadTrainWeek();loadAgenda();loadStrats();
   const timer=setTimeout(()=>{$('status').textContent='O banco está demorando para responder. Tente recarregar a página.'},10000);
