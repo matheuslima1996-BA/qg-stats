@@ -455,8 +455,9 @@ label.f input,label.f select{min-height:44px;border:1px solid var(--line);border
   <div class="view" data-view="admin" hidden>
   <section class="sec" id="admins" hidden style="--c:var(--ct)">
     <h2>Administração</h2>
-    <h3 style="font-size:18px;margin-top:10px">Logins dos jogadores</h3>
-    <p class="sub">Cada jogador entra com a própria tag e senha. Login novo ou senha zerada começa com <b>123456</b>, e o site obriga a trocar no primeiro acesso.</p>
+    <h3 style="font-size:18px;margin-top:10px">Elenco e logins</h3>
+    <p class="sub">Cada jogador entra com a própria tag e senha. Jogador novo ou senha zerada começa com <b>123456</b>, e o site obriga a trocar no primeiro acesso. Quem sai do elenco some do ranking e das avaliações novas, mas as partidas antigas continuam no histórico.</p>
+    <form id="addForm" class="save" style="margin-top:12px"><label class="f" style="flex:1 1 220px">Tag do jogador novo<input name="tag" required maxlength="20" placeholder="ex.: Star" autocomplete="off" pattern="[A-Za-z0-9_.\-]{2,20}" title="2 a 20 letras, números, ponto, traço ou _"></label><label class="f" style="flex:0 0 90px">Cor<input type="color" name="color" style="padding:4px;height:44px"></label><button class="go" type="submit" style="align-self:end">Adicionar e criar login</button><span class="msg" id="addMsg"></span></form>
     <div id="accList" style="margin-top:12px;display:flex;flex-direction:column;gap:6px"></div>
     <p class="msg" id="accMsg" style="margin-top:8px"></p>
     <h3 style="font-size:18px;margin-top:22px">Administradores</h3>
@@ -506,14 +507,16 @@ label.f input,label.f select{min-height:44px;border:1px solid var(--line);border
 <div class="toast" id="toast"><span id="toastTxt"></span><button id="undo">Desfazer</button></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="js/supabase-config.js?v=14"></script>
-<script src="js/login-fx.js?v=14"></script>
-<script src="js/supabase-adapter.js?v=14"></script>
+<script src="js/supabase-config.js?v=15"></script>
+<script src="js/login-fx.js?v=15"></script>
+<script src="js/supabase-adapter.js?v=15"></script>
 <script>
 {
-const ROSTER=['Mattz','Luizinho','Tony','V1nox','Dub','Faros','Jambo'];
+let ROSTER=['Mattz','Luizinho','Tony','V1nox','Dub','Faros','Jambo'];
+let players=ROSTER.map(n=>({name:n,active:true}));
+const PALETTE=['#e5a83b','#5d9cec','#7bd88f','#ff6b9a','#b38cff','#4fd1c5','#ff8a4c','#f2e05c','#9ad0ff','#ff9de2','#a3e635','#c4a484'];
 const ME='Mattz';
-const COL={Mattz:'#e5a83b',Luizinho:'#5d9cec',Tony:'#7bd88f',V1nox:'#ff6b9a',Dub:'#b38cff',Faros:'#4fd1c5',Jambo:'#ff8a4c'};
+const COL=new Proxy({Mattz:'#e5a83b',Luizinho:'#5d9cec',Tony:'#7bd88f',V1nox:'#ff6b9a',Dub:'#b38cff',Faros:'#4fd1c5',Jambo:'#ff8a4c'},{get:(o,k)=>o[k]||'#8b96a5'});
 const CRIT=['Comunicação','Utilitária','Posicionamento','Trade','Mental'];
 const AX=['K/D','ADR','Assist.',...CRIT];
 const $=id=>document.getElementById(id);
@@ -545,7 +548,7 @@ function genSample(){
   for(let i=0;i<14;i++){const d=new Date();d.setDate(d.getDate()-(14-i)*2);
     const us=8+Math.floor(r()*6),them=8+Math.floor(r()*6),win=r()>.42;const fin=win?[13,Math.min(them,11)]:[Math.min(us,11),13];
     const lineup=ROSTER.slice().sort(()=>r()-.5).slice(0,5),p={};
-    lineup.forEach(n=>{const g=skill[n]+i*.008+(r()-.5)*.25;const k=Math.round(10+g*16+r()*4),dd=Math.round(22-g*10+r()*4);
+    lineup.forEach(n=>{const g=(skill[n]??.5)+i*.008+(r()-.5)*.25;const k=Math.round(10+g*16+r()*4),dd=Math.round(22-g*10+r()*4);
       p[n]={k,a:Math.round(2+r()*5),d:dd,adr:Math.round(55+g*55+r()*10),c:CRIT.map(()=>Math.max(1,Math.min(5,Math.round(2+g*3+(r()-.5)*2))))}});
     out.push({id:'s'+i,t:i,date:d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()),mode:r()>.4?'Premier':'FACEIT',map:maps[Math.floor(r()*maps.length)],us:fin[0],them:fin[1],p})}
   return out;
@@ -595,7 +598,7 @@ function render(){
   const rk=all.filter(Boolean).sort((a,b)=>b.nota-a.nota);
   const rest=ROSTER.filter(n=>!rk.find(x=>x.n===n));
   $('rank').innerHTML=rk.map((s,i)=>{const tr=s.trend==null?'<span class="eq">—</span>':s.trend>=1?`<span class="up">▲ ${s.trend.toFixed(0)}</span>`:s.trend<=-1?`<span class="dn">▼ ${Math.abs(s.trend).toFixed(0)}</span>`:'<span class="eq">= 0</span>';
-    return `<tr class="${s.n===ME?'me':''}"><td class="pos">${i+1}</td><td><span class="pn"><i style="background:${COL[s.n]}"></i>${s.n}${s.n===ME?' <small>você</small>':''}</span></td><td class="nota">${Math.round(s.nota)}</td><td>${tr}</td><td class="hide-s">${s.kd.toFixed(2)}</td><td class="hide-s">${s.adr!=null?Math.round(s.adr):'–'}</td><td>${s.jogos}</td><td class="hide-s">${spark(s.notas.slice(-10),COL[s.n])}</td></tr>`}).join('')
+    return `<tr class="${s.n===myName?'me':''}"><td class="pos">${i+1}</td><td><span class="pn"><i style="background:${COL[s.n]}"></i>${s.n}${s.n===myName?' <small>você</small>':''}</span></td><td class="nota">${Math.round(s.nota)}</td><td>${tr}</td><td class="hide-s">${s.kd.toFixed(2)}</td><td class="hide-s">${s.adr!=null?Math.round(s.adr):'–'}</td><td>${s.jogos}</td><td class="hide-s">${spark(s.notas.slice(-10),COL[s.n])}</td></tr>`}).join('')
     +rest.map(n=>`<tr><td class="pos">–</td><td><span class="pn"><i style="background:${COL[n]}"></i>${n}</span></td><td class="nota eq">–</td><td></td><td class="hide-s"></td><td class="hide-s"></td><td>0</td><td class="hide-s"></td></tr>`).join('');
   // chips
   $('evoChips').innerHTML=`<button class="chip all" data-p="__all" aria-pressed="false">${sel.size===ROSTER.length?'Limpar':'Todos'}</button>`+ROSTER.map(n=>`<button class="chip" style="--pc:${COL[n]}" data-p="${n}" aria-pressed="${sel.has(n)}"><i></i>${n}</button>`).join('');
@@ -615,7 +618,7 @@ function drawEvo(ms){
   const tavg=ms.map(m=>avg(Object.keys(m.p).map(n=>notaM(m,n))));
   s+=`<polyline points="${tavg.map((v,i)=>x(i)+','+y(v)).join(' ')}" fill="none" stroke="#8b96a5" stroke-width="2" stroke-dasharray="5 5"/>`;
   ROSTER.filter(n=>sel.has(n)).forEach(n=>{const pts=ms.map((m,i)=>m.p[n]?[x(i),y(notaM(m,n))]:null).filter(Boolean);if(!pts.length)return;
-    const w=n===ME?3.5:2.2;s+=`<polyline points="${pts.map(p=>p.join(',')).join(' ')}" fill="none" stroke="${COL[n]}" stroke-width="${w}" stroke-linejoin="round"/>`+pts.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="3.5" fill="${COL[n]}"/>`).join('')});
+    const w=n===myName?3.5:2.2;s+=`<polyline points="${pts.map(p=>p.join(',')).join(' ')}" fill="none" stroke="${COL[n]}" stroke-width="${w}" stroke-linejoin="round"/>`+pts.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="3.5" fill="${COL[n]}"/>`).join('')});
   svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=s;
 }
 function norm(s){return s?[Math.min(s.kd/1.5,1),s.adr!=null?Math.min(s.adr/100,1):0,Math.min(s.a/6,1),...s.c.map(v=>v==null?0:v/10)]:null}
@@ -660,7 +663,7 @@ function buildForm(m){
   const on=n=>m?!!m.p[n]:last?!!last.p[n]:ROSTER.indexOf(n)<5;
   $('pgrid').innerHTML='<div class="ptab"><div class="ph"><span></span><span>Jogador</span><span>K</span><span>A</span><span>D</span><span>ADR</span><span>Nota</span></div>'+ROSTER.map(n=>{const p=m&&m.p[n];return `<div class="pr${on(n)?'':' off'}" style="--pc:${COL[n]}" data-n="${n}">
     <input type="checkbox" name="on_${n}" aria-label="${n} jogou"${on(n)?' checked':''}>
-    <span class="pn2"><b>${n}</b>${n===ME?'<small class="me2">você</small>':''}<span class="noacc" data-na="${n}"${freeSet.has(n)?'':' hidden'}>sem conta</span></span>
+    <span class="pn2"><b>${n}</b>${n===myName?'<small class="me2">você</small>':''}<span class="noacc" data-na="${n}"${freeSet.has(n)?'':' hidden'}>sem conta</span></span>
     ${[['k',99],['a',99],['d',99],['adr',300]].map(([k,mx])=>`<input type="number" name="${k}_${n}" min="0" max="${mx}" inputmode="numeric" aria-label="${k.toUpperCase()} de ${n}" value="${p&&p[k]!=null?p[k]:''}"${k==='adr'?' placeholder="–"':''}>`).join('')}
     <span class="live" id="lv_${n}"></span></div>`}).join('')+'</div>';
   editId=m?m.id:null;$('fTitle').textContent=m?'Editar partida':'Registrar partida';$('fCancel').hidden=!m;$('fSave').textContent=m?'Salvar alterações':'Salvar partida';$('fMsg').textContent='';
@@ -738,7 +741,7 @@ $('rf').addEventListener('submit',async e=>{
   myRated.add(m.id);rateSel=null;try{db&&db.collection('peer').get()}catch(_){}$('rf').innerHTML='';renderRate();showToast('Avaliação anônima enviada',null);
 });
 function applyReg(){
-  $('registrar').hidden=!canReg;$('admins').hidden=!isAdm;document.querySelector('.bar .cta').hidden=!canReg;$('tabAdm').hidden=!isAdm;if(curView==='admin'&&!isAdm)go('geral');$('regInfo').hidden=canReg;render();
+  $('registrar').hidden=!canReg;$('admins').hidden=!isAdm;document.querySelector('.bar .cta').hidden=!canReg;$('tabAdm').hidden=!isAdm;if(curView==='admin'&&!isAdm)go('geral');if(isAdm&&initView==='admin'&&curView!=='admin')go('admin');$('regInfo').hidden=canReg;render();
 }
 /* ---------- administradores ---------- */
 async function loadAdmins(){
@@ -754,10 +757,39 @@ async function loadAdmins(){
 async function loadAccounts(){
   if(!isAdm||!sb)return;
   const {data,error}=await sb.rpc('team_free_names');
-  if(error){$('accList').innerHTML='<p class="sub">Rode o SQL de logins por tag no Supabase para gerenciar os logins aqui.</p>';return}
+  if(error){$('accList').innerHTML='<p class="sub">Rode o SQL do elenco no Supabase para gerenciar os jogadores aqui.</p>';return}
   freeSet=new Set(data||[]);document.querySelectorAll('[data-na]').forEach(el=>{el.hidden=!freeSet.has(el.dataset.na)});
-  $('accList').innerHTML=ROSTER.map(n=>{const has=!freeSet.has(n);return `<div class="hi" style="grid-template-columns:minmax(0,1fr) auto;border-left-color:${COL[n]}"><span><b>${n}</b><small>${has?'tag: '+n.toLowerCase():'sem login'}</small></span><span class="act">${has?(n===myName?'':`<button type="button" data-reset="${n}">Zerar senha</button>`):`<button type="button" data-create="${n}">Criar login</button>`}</span></div>`}).join('');
+  const used=new Set(players.map(p=>(p.color||'').toLowerCase()));$('addForm').color.value=PALETTE.find(c=>!used.has(c))||'#8b96a5';
+  $('accList').innerHTML=players.map(p=>{const n=p.name,has=p.active&&!freeSet.has(n);
+    const btns=!p.active?`<button type="button" data-act="1" data-n="${esc(n)}">Voltar ao elenco</button>`
+      :(has?(n===myName?'':`<button type="button" data-reset="${esc(n)}">Zerar senha</button>`):`<button type="button" data-create="${esc(n)}">Criar login</button>`)+(n===myName?'':`<button type="button" data-act="0" data-n="${esc(n)}">Tirar do elenco</button>`);
+    return `<div class="hi" style="grid-template-columns:auto minmax(0,1fr) auto;border-left-color:${COL[n]}${p.active?'':';opacity:.55'}"><input type="color" value="${esc(COL[n])}" data-col="${esc(n)}" aria-label="Cor de ${esc(n)}" style="width:40px;height:36px;padding:2px;border:1px solid var(--line);border-radius:4px;background:var(--bg)"><span><b>${esc(n)}</b><small>${!p.active?'fora do elenco':has?'tag: '+esc(n.toLowerCase()):'sem login'}</small></span><span class="act">${btns}</span></div>`}).join('');
 }
+async function loadRoster(){
+  if(!sb)return;
+  const {data,error}=await sb.from('team_players').select('name,color,active,created_at').order('created_at');
+  if(error||!Array.isArray(data)||!data.length)return;
+  players=data.map(r=>({name:String(r.name),color:/^#[0-9a-f]{6}$/i.test(r.color)?r.color:'#8b96a5',active:!!r.active}));
+  players.forEach(p=>{COL[p.name]=p.color});
+  const before=new Set(ROSTER);ROSTER=players.filter(p=>p.active).map(p=>p.name);
+  ROSTER.forEach(n=>{if(!before.has(n))sel.add(n)});
+  if(!ROSTER.includes(pSel))pSel=ROSTER[0]||pSel;
+  if(!editId)buildForm(null);
+  render();loadAdmins();
+}
+$('accList').addEventListener('change',async e=>{const n=e.target.dataset.col;if(!n)return;
+  const {error}=await sb.rpc('team_set_color',{p_name:n,p_color:e.target.value});
+  if(error){$('accMsg').textContent='Não consegui trocar a cor: '+rpcErr(error);return}
+  $('accMsg').textContent='';loadRoster()});
+$('accList').addEventListener('click',async e=>{const n=e.target.dataset.n,a=e.target.dataset.act;if(!n||a==null)return;
+  e.target.disabled=true;const {error}=await sb.rpc('team_set_active',{p_name:n,p_active:a==='1'});
+  if(error){$('accMsg').textContent='Não consegui: '+rpcErr(error);e.target.disabled=false;return}
+  $('accMsg').textContent=a==='1'?`${n} voltou ao elenco.`:`${n} saiu do elenco. As partidas antigas dele continuam no histórico.`;loadRoster()});
+$('addForm').addEventListener('submit',async e=>{e.preventDefault();const f=e.target,t=f.tag.value.trim();
+  if(!/^[A-Za-z0-9_.\-]{2,20}$/.test(t)){$('addMsg').textContent='Use de 2 a 20 letras, números, ponto, traço ou _.';return}
+  $('addMsg').textContent='Adicionando…';const {error}=await sb.rpc('team_add_player',{p_name:t,p_color:f.color.value});
+  if(error){$('addMsg').textContent='Não consegui: '+rpcErr(error);return}
+  f.reset();$('addMsg').textContent=`${t} entrou no elenco. Login: tag ${t.toLowerCase()}, senha 123456.`;loadRoster()});
 $('accList').addEventListener('click',async e=>{
   const c=e.target.dataset.create,r=e.target.dataset.reset;if(!c&&!r)return;
   e.target.disabled=true;$('accMsg').textContent='Salvando…';
@@ -914,7 +946,8 @@ function go(v){
 }
 addEventListener('hashchange',()=>go(location.hash.slice(1)));
 document.querySelector('.bar .cta').addEventListener('click',e=>{e.preventDefault();go('partidas');setTimeout(()=>{const f=document.querySelector('#mf input[name=map]');if(f)f.focus()},50)});
-go(location.hash.slice(1)||'geral');
+const initView=location.hash.slice(1);
+go(initView||'geral');
 /* ---------- início ---------- */
 buildForm(null);
 setData(local.get());
@@ -926,7 +959,7 @@ setData(local.get());
   mode='db';$('status').textContent='Carregando partidas do time…';
   try{isAdm=!!(await u.isOwner())}catch(e){isAdm=false}
   try{myUid=await u.id()}catch(e){}myEmail=window.redondoEmail?window.redondoEmail():'';renderMe();
-  canReg=isAdm;applyReg();loadAdmins();loadFreeNames();
+  canReg=isAdm;applyReg();loadAdmins();loadFreeNames();loadRoster();
   const timer=setTimeout(()=>{$('status').textContent='O banco está demorando para responder. Tente recarregar a página.'},10000);
   db.collection('peer').onSnapshot(snap=>{peers=snap.docs.map(d=>d.data());buildAgg();render()},()=>{});
   db.collection('team_matches').onSnapshot(snap=>{clearTimeout(timer);setData(snap.docs.map(d=>({...d.data(),id:d.id})).filter(m=>m&&m.p&&typeof m.p==='object'))},
