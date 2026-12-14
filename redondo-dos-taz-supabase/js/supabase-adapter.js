@@ -29,7 +29,7 @@
         '<div class="lg-grid">'+
           '<section class="lg-brand">'+
             '<div class="lg-logo"><img src="img/logo.png" alt="Logo do time Tazmaniacs"></div>'+
-            '<span class="lg-kick">Redondo dos Taz</span>'+
+            '<span class="lg-kick">QG Stats</span>'+
             '<h1>Painel do <b>time</b></h1>'+
             '<p class="lg-lead">Nota de cada partida, evolução de cada jogador, dicas de treino e avaliação anônima entre a gente.</p>'+
           '</section>'+

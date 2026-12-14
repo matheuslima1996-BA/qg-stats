@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Redondo dos Taz · Painel do time</title>
+<title>QG Stats · Painel do time</title>
 <meta name="claude:search" content="Painel de avaliação de um time de Counter-Strike com 7 jogadores. A cada partida de Premier ou FACEIT registra kills, assistências, mortes, ADR e notas de 1 a 5 em comunicação, utilitária, posicionamento, trade e mental, e calcula uma nota de 0 a 100 por jogador. Os companheiros também se avaliam de forma anônima, de 0 a 10 em cada critério. Mostra placar de ranking com tendência, gráfico de evolução, radar por jogador, pontos fortes do time, aproveitamento por mapa e dicas de treino específicas para os pontos fracos de cada jogador. Visual escuro de jogo tático, tipo scoreboard ou scouting report.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Teko:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -316,7 +316,7 @@ label.f input,label.f select{min-height:44px;border:1px solid var(--line);border
 @media(max-width:760px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.kpis .kpi2:last-child{grid-column:1/-1}.g-3,.g-jog{grid-template-columns:minmax(0,1fr)}.brand span{display:none}.sec{padding:16px}.kpi2 .num{font-size:38px}}
 </style>
 <header class="bar">
-  <a class="brand" href="#geral"><img src="img/logo.png" alt=""><span><b>Redondo dos Taz</b><small>Painel do time</small></span></a>
+  <a class="brand" href="#geral"><img src="img/logo.png" alt=""><span><b>QG Stats</b><small>Painel do time</small></span></a>
   <nav class="tabs" id="tabs"><a href="#geral">Visão geral</a><a href="#jogadores">Jogadores</a><a href="#avaliar">Avaliar<span class="cnt" id="tabCnt" hidden></span></a><a href="#partidas">Partidas</a><a href="#regras">Regras</a><a href="#admin" id="tabAdm" hidden>Admin</a></nav>
   <a class="cta" href="#partidas"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v12M2 8h12" stroke="currentColor" stroke-width="2.5"/></svg><span>Registrar partida</span></a>
   <button type="button" class="me-btn" id="meBtn" aria-label="Meu perfil"><span class="av" id="navAv"></span><span class="me-n" id="navName">Meu perfil</span></button>
@@ -506,9 +506,9 @@ label.f input,label.f select{min-height:44px;border:1px solid var(--line);border
 <div class="toast" id="toast"><span id="toastTxt"></span><button id="undo">Desfazer</button></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="js/supabase-config.js?v=13"></script>
-<script src="js/login-fx.js?v=13"></script>
-<script src="js/supabase-adapter.js?v=13"></script>
+<script src="js/supabase-config.js?v=14"></script>
+<script src="js/login-fx.js?v=14"></script>
+<script src="js/supabase-adapter.js?v=14"></script>
 <script>
 {
 const ROSTER=['Mattz','Luizinho','Tony','V1nox','Dub','Faros','Jambo'];
@@ -841,7 +841,7 @@ function renderPend(){
   if(l.length){const m=l[0];bar.innerHTML=`<div><span class="sp"><b>${l.length===1?'Nova partida para avaliar':l.length+' partidas para avaliar'}</b> — ${esc(m.map)} ${m.us}–${m.them} · ${fdate(m.date)} — dê sua nota para os colegas que jogaram com você.</span><button type="button" data-rate="${esc(m.id)}">Avaliar agora</button></div>`}
   const ids=new Set(l.map(m=>m.id));
   if(seenPend){const novas=l.filter(m=>!seenPend.has(m.id));if(novas.length){const m=novas[0];showToast(`Nova partida: ${m.map} ${m.us}–${m.them}. Avalie seus colegas!`,null);
-    try{if('Notification' in window&&Notification.permission==='granted'&&document.hidden)new Notification('Redondo dos Taz',{body:`Nova partida para avaliar: ${m.map} ${m.us}–${m.them}`,icon:'img/logo.png'})}catch(e){}}}
+    try{if('Notification' in window&&Notification.permission==='granted'&&document.hidden)new Notification('QG Stats',{body:`Nova partida para avaliar: ${m.map} ${m.us}–${m.them}`,icon:'img/logo.png'})}catch(e){}}}
   if(myName&&mode==='db'&&!sample)seenPend=ids;
 }
 $('pend').addEventListener('click',e=>{const b=e.target.closest('[data-rate]');if(!b)return;go('avaliar');rateSel=b.dataset.rate;renderRate();buildRate()});
