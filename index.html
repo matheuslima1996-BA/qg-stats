@@ -353,6 +353,7 @@ button:disabled{opacity:.4;cursor:default}
 <header class="bar">
   <a class="brand" href="#geral"><img src="img/emblem.svg" alt=""><span><b>QG Stats</b><small id="brandTeam">Painel do time</small></span></a>
   <label class="teamsw" id="teamSw" hidden>Time<select id="teamSel" aria-label="Time exibido"></select></label>
+  <button type="button" class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="tabs"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 4h14M2 9h14M2 14h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span id="menuLbl">Menu</span><span class="cnt" id="menuCnt" hidden></span></button>
   <nav class="tabs" id="tabs"><a href="#geral">Visão geral</a><a href="#jogadores">Jogadores</a><a href="#avaliar">Avaliar<span class="cnt" id="tabCnt" hidden></span></a><a href="#partidas">Partidas</a><a href="#mapas">Mapas</a><a href="#agenda">Agenda</a><a href="#pessoal">Meu espaço</a><a href="#regras">Regras</a><a href="#admin" id="tabAdm" hidden>Admin</a></nav>
   <a class="cta" href="#partidas"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v12M2 8h12" stroke="currentColor" stroke-width="2.5"/></svg><span>Registrar partida</span></a>
   <button type="button" class="me-btn" id="meBtn" aria-label="Meu perfil"><span class="av" id="navAv"></span><span class="me-n" id="navName">Meu perfil</span></button>
@@ -699,6 +700,22 @@ button:disabled{opacity:.4;cursor:default}
 .pf-foot .danger:hover{background:#3a1717;color:#fff}
 .pf ol{margin:6px 0 0;padding-left:20px;font-size:14px;color:#d9dee5}.pf li{margin:4px 0}
 @media(max-width:480px){.pf-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.pf-av .av{width:76px;height:76px}}
+
+.menu-btn{display:none;flex:none;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:999px;background:var(--panel2);border:1px solid var(--line);color:var(--ink);font:700 14px "Chakra Petch",sans-serif;cursor:pointer}
+.menu-btn .cnt{min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:#ff4b3a;color:#fff;font:700 12px/20px "Chakra Petch",sans-serif}.menu-btn .cnt[hidden]{display:none}
+@media(max-width:900px){
+  .bar{flex-wrap:nowrap;gap:8px}.brand span{display:none}
+  .menu-btn{display:flex;margin-right:auto;min-width:0}.menu-btn #menuLbl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .teamsw{padding:2px 4px 2px 10px;font-size:12px}.teamsw select{max-width:118px;font-size:12px}
+  .bar .tabs{display:none;position:absolute;left:0;right:0;top:100%;flex:none;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:12px clamp(14px,2.2vw,36px) 16px;background:#0e1116;border-bottom:1px solid var(--line);box-shadow:0 18px 40px rgba(0,0,0,.5);overflow:visible}
+  body.menu-on .bar .tabs{display:grid}
+  .bar .tabs a{justify-content:center;padding:14px 8px;border-radius:8px;background:var(--panel2);border:1px solid var(--line);font-size:15px}
+  .bar .tabs a.on{border-color:var(--t);background:color-mix(in srgb,var(--t) 16%,transparent)}.bar .tabs a.on::after{display:none}
+}
+@media(max-width:420px){.teamsw{font-size:0;gap:0}.teamsw select{max-width:96px}}
+
+.mapaddb{border-style:dashed!important;color:var(--mute)}
+.mapadd{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.mapadd input{min-height:44px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);padding:0 12px;font-size:15px;width:min(240px,60vw)}
 </style>
 <div class="pf" id="pf" hidden role="dialog" aria-modal="true" aria-labelledby="pfName">
   <div class="pf-box" id="pfBox">
@@ -716,10 +733,10 @@ button:disabled{opacity:.4;cursor:default}
 <div class="toast" id="toast"><span id="toastTxt"></span><button id="undo">Desfazer</button></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="js/supabase-config.js?v=27"></script>
-<script src="js/login-fx.js?v=27"></script>
-<script src="js/mapas.js?v=27"></script>
-<script src="js/supabase-adapter.js?v=27"></script>
+<script src="js/supabase-config.js?v=29"></script>
+<script src="js/login-fx.js?v=29"></script>
+<script src="js/mapas.js?v=29"></script>
+<script src="js/supabase-adapter.js?v=29"></script>
 <script>
 {
 let ROSTER=['Mattz','Luizinho','Tony','V1nox','Dub','Faros','Jambo'];
@@ -1183,6 +1200,7 @@ function go(v){
   curView=v;
   document.querySelectorAll('.view').forEach(el=>{el.hidden=el.dataset.view!==v});
   document.querySelectorAll('#tabs a').forEach(t=>t.classList.toggle('on',t.getAttribute('href')==='#'+v));
+  {const a=document.querySelector('#tabs a.on');$('menuLbl').textContent=a?a.firstChild.textContent:'Menu';menuOpen(false)}
   $('vTitle').textContent=VIEWS[v];
   $('filt').hidden=!(v==='geral'||v==='jogadores');
   document.querySelector('.toolbar .meta2').hidden=['pessoal','mapas','agenda'].includes(v);
@@ -1275,7 +1293,8 @@ let trainWeek={};
 async function loadTrainWeek(){if(!sb)return;const {data,error}=await sb.rpc('team_training_week',{p_team:curTeam});trainWeek={};if(!error&&Array.isArray(data))data.forEach(r=>{trainWeek[r.name]=r.days});render()}
 
 /* ---------- mapas e funções ---------- */
-let mapSel='mirage',strats=[],stLoaded=false,stErr=false,stEdit=null;
+let mapSel='mirage',strats=[],stLoaded=false,stErr=false,stEdit=null,extraMaps=[],mapAdd=false;
+const mapSlug=n=>n.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'').slice(0,20);
 const stBtns=()=>stratAll&&!isSuper&&!viewAll;
 const stTm=()=>(stBtns()&&stTeam)||curTeam;
 const canStrat=()=>isSuper||stratAll||(!!adminTeam&&adminTeam===stTm());
@@ -1298,14 +1317,18 @@ function sgCard(x,k){const c=x.lado==='CT'?'var(--ct)':'var(--t)';
   <p class="sub sgsrc">Fontes: ${(x.fontes||[]).map(([n,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(n)}</a>`).join(' · ')}</p>
   ${canStrat()?`<div class="save" style="margin-top:10px"><button type="button" data-stimp="${esc(k)}">Adicionar ao time</button></div>`:''}</section>`}
 function renderMapas(){
-  const M=window.QG_MAPAS||[];if(!M.length)return;
-  $('mTabs').innerHTML=M.map(m=>`<button type="button" data-map="${m.id}" aria-pressed="${m.id===mapSel}">${m.nome}</button>`).join('');
+  const B=window.QG_MAPAS||[];if(!B.length)return;
+  const known=new Set(B.map(x=>x.id)),cus=[...new Set([...strats.map(x=>x.map),...extraMaps])].filter(id=>id&&!known.has(id));
+  const M=[...B,...cus.map(id=>({id,nome:(extraMaps.nome||{})[id]||id.charAt(0).toUpperCase()+id.slice(1),custom:true,lugares:[],sug:[]}))];
+  $('mTabs').innerHTML=M.map(m=>`<button type="button" data-map="${esc(m.id)}" aria-pressed="${m.id===mapSel}">${esc(m.nome)}</button>`).join('')
+    +(canStrat()&&!stErr?(mapAdd?`<form id="mapAddF" class="mapadd"><input name="n" required maxlength="20" placeholder="Nome do mapa (ex.: Cache)" aria-label="Nome do mapa"><button class="go" type="submit">Adicionar</button><button type="button" id="mapAddX">Cancelar</button></form>`:`<button type="button" id="mapAddB" class="mapaddb">+ Mapa</button>`):'');
   const m=M.find(x=>x.id===mapSel)||M[0];
   const mine=strats.filter(x=>x.map===m.id);
   const sug=(m.sug||[]).map((x,i)=>[x,m.id+'|'+i]).filter(([x])=>sgSide==='todas'||x.lado===sgSide);
   const ed=stEdit?strats.find(x=>x.id===stEdit):null;
-  $('mBody').innerHTML=`<div class="mhead2"><div><h2 style="font-size:26px">${m.nome}</h2><p>Estratégias do time em cima; embaixo, sugestões tiradas de guias públicos (cada uma com a fonte).</p></div><a class="ext" href="https://csnades.gg/${m.id}" target="_blank" rel="noopener">Ver lineups no csnades.gg ↗</a></div>
-  <details class="sec gloss" style="--c:var(--ok);margin-bottom:14px" open><summary><h2 style="display:inline-flex">Lugares do mapa</h2> <span class="sub">o nome entre parênteses é o que aparece no radar do jogo</span></summary>
+  $('mBody').innerHTML=`<div class="mhead2"><div><h2 style="font-size:26px">${m.nome}</h2><p>Estratégias do time em cima; embaixo, sugestões tiradas de guias públicos (cada uma com a fonte).</p></div>${m.custom?'':`<a class="ext" href="https://csnades.gg/${m.id}" target="_blank" rel="noopener">Ver lineups no csnades.gg ↗</a>`}</div>
+  ${m.custom?`<p class="sub" style="margin-bottom:14px">Mapa adicionado pelo time: ainda sem glossário e sem sugestões pesquisadas. ${(m.id&&!strats.some(x=>x.map===m.id))?'Ele fica salvo quando a primeira estratégia for cadastrada.':''}</p>`:''}
+  <details class="sec gloss" style="--c:var(--ok);margin-bottom:14px" open${m.custom?' hidden':''}><summary><h2 style="display:inline-flex">Lugares do mapa</h2> <span class="sub">o nome entre parênteses é o que aparece no radar do jogo</span></summary>
     <div class="glist">${(m.lugares||[]).map(([n,d])=>`<div><b>${esc(n)}</b><span>${esc(d)}</span></div>`).join('')}</div></details>
   <details class="sec gloss" style="--c:var(--ct);margin-bottom:14px"><summary><h2 style="display:inline-flex">Termos de estratégia</h2> <span class="sub">default, split, trade, retake… em uma linha cada</span></summary>
     <div class="glist">${(window.QG_TERMOS||[]).map(([n,d])=>`<div><b>${esc(n)}</b><span>${esc(d)}</span></div>`).join('')}</div></details>
@@ -1323,7 +1346,14 @@ function renderMapas(){
   <div class="mgrid">${sug.map(([x,k])=>sgCard(x,k)).join('')}</div>`;
   $('roles').innerHTML=(window.QG_FUNCOES||[]).map(f=>`<div><b>${f.nome}</b>${f.d}</div>`).join('');
 }
-$('mTabs').addEventListener('click',e=>{const b=e.target.closest('[data-map]');if(!b)return;mapSel=b.dataset.map;stEdit=null;renderMapas()});
+$('mTabs').addEventListener('click',e=>{
+  if(e.target.id==='mapAddB'){mapAdd=true;renderMapas();$('mapAddF').n.focus();return}
+  if(e.target.id==='mapAddX'){mapAdd=false;renderMapas();return}
+  const b=e.target.closest('[data-map]');if(!b)return;mapSel=b.dataset.map;stEdit=null;renderMapas()});
+$('mTabs').addEventListener('submit',e=>{e.preventDefault();const n=e.target.n.value.trim(),id=mapSlug(n);if(!id)return;
+  const B=(window.QG_MAPAS||[]).find(x=>x.id===id);
+  if(!B&&!extraMaps.includes(id)){extraMaps.push(id);(extraMaps.nome=extraMaps.nome||{})[id]=n}
+  mapSel=id;mapAdd=false;stEdit=null;renderMapas();const f=$('stForm');f&&f.scrollIntoView({block:'center'})});
 $('mBody').addEventListener('click',async e=>{
   const ed=e.target.dataset.sted,dl=e.target.dataset.stdel,im=e.target.dataset.stimp,sd=e.target.dataset.sgside;
   if(sd){sgSide=sd;renderMapas();return}
@@ -1481,6 +1511,11 @@ function applyTeam(force){
 }
 $('teamSel').addEventListener('change',e=>{try{localStorage.setItem('qg.team',e.target.value)}catch(_){}
   curTeam=e.target.value;applyTeam(true);loadAccounts();loadTrainWeek();loadAgenda();loadStrats()});
+function menuOpen(o){document.body.classList.toggle('menu-on',o);$('menuBtn').setAttribute('aria-expanded',o)}
+$('menuBtn').addEventListener('click',e=>{e.stopPropagation();menuOpen(!document.body.classList.contains('menu-on'))});
+document.addEventListener('click',e=>{if(document.body.classList.contains('menu-on')&&!e.target.closest('#tabs,#menuBtn'))menuOpen(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')menuOpen(false)});
+new MutationObserver(()=>{const c=$('tabCnt');$('menuCnt').hidden=c.hidden;$('menuCnt').textContent=c.textContent}).observe($('tabCnt'),{attributes:true,childList:true,characterData:true,subtree:true});
 /* ---------- início ---------- */
 buildForm(null);
 setData(local.get());
