@@ -104,6 +104,7 @@
   window.redondoRemoveLogo = async slug => { const {error} = await sb.storage.from('logos').remove([slug + '.png']); if(error) throw error; };
   window.redondoAvatarUrl = (uid, ver) => url + '/storage/v1/object/public/avatars/' + encodeURIComponent(uid) + '.png?v=' + encodeURIComponent(ver);
   window.redondoUploadAvatar = async blob => { if(!user) throw new Error('não logado'); const {error} = await sb.storage.from('avatars').upload(user.id + '.png', blob, {upsert:true, contentType:'image/png', cacheControl:'60'}); if(error) throw error; };
+  window.redondoSb = sb;
   window.redondoSignOut = () => sb.auth.signOut();
   window.redondoEmail = () => user ? user.email : '';
   window.redondoAdmins = {

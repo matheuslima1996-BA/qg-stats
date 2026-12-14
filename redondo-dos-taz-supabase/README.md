@@ -1,4 +1,29 @@
-# Redondo dos Taz — Bolão do Major de Singapura 2026
+# Redondo dos Taz — Painel do time
+
+Painel de avaliação do time de CS (Mattz, Luizinho, Tony, V1nox, Dub, Faros, Jambo):
+ranking com nota de 0 a 100 por partida, evolução, raio-X com dicas de treino,
+avaliação anônima entre colegas e registro de partidas só pelos administradores.
+
+## Instalar (uma vez)
+1. Supabase > **SQL Editor** > New query > cole `painel-time.sql` > **Run**.
+2. Envie para o GitHub os arquivos `index.html`, `js/supabase-adapter.js`, `painel-time.sql` e este README.
+3. O site continua no mesmo endereço do GitHub Pages; o login é o mesmo do bolão.
+
+## Como usar
+- **Admins** (aba Administradores no próprio site) registram, editam e apagam partidas.
+- Cada jogador entra com a conta dele, escolhe quem é no time (uma vez só) e avalia os
+  colegas de 0 a 10 depois de cada partida. As notas são gravadas sem a conta de quem avaliou.
+- Com 2 ou mais avaliações numa partida, a média dos colegas vale a parte coletiva da nota.
+
+## Dados
+- `docs` col `team_matches` — partidas do time
+- `docs` col `peer` — avaliações anônimas `{ m, to, s:[5 notas 0–10] }`
+- `team_who` — conta → jogador (sem leitura pelo site)
+- `peer_done` — conta já avaliou a partida (sem leitura pelo site)
+
+---
+
+## Histórico: bolão do Major (versão antiga)
 
 ## Estrutura
 - `index.html` — página (telas de login, palpites, ranking, resultados, regras e admin)
