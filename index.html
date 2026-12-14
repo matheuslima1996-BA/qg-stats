@@ -258,6 +258,7 @@ label.f input,label.f select{min-height:44px;border:1px solid var(--line);border
 .priv{background:var(--panel2);border-left:3px solid var(--ct);padding:10px 12px;border-radius:4px;font-size:13px;color:#c9d1db;margin-top:16px}
 
 
+button:disabled{opacity:.4;cursor:default}
 /* ===== temas por time ===== */
 :root[data-team=taz]{--bg:#130c0d;--panel:#1d1315;--panel2:#26191c;--line:#3b2629;--t:#ff5a4f}
 :root[data-team=star]{--bg:#0f0c18;--panel:#181326;--panel2:#211a33;--line:#33294d;--t:#a98bff}
@@ -544,10 +545,12 @@ label.f input,label.f select{min-height:44px;border:1px solid var(--line);border
     <form id="addForm" class="save" style="margin-top:12px"><label class="f" style="flex:1 1 220px">Tag do jogador novo<input name="tag" required maxlength="20" placeholder="ex.: Star" autocomplete="off" pattern="[A-Za-z0-9_.\-]{2,20}" title="2 a 20 letras, números, ponto, traço ou _"></label><label class="f" style="flex:0 0 160px">Time<select name="team"></select></label><label class="f" style="flex:0 0 90px">Cor<input type="color" name="color" style="padding:4px;height:44px"></label><button class="go" type="submit" style="align-self:end">Adicionar e criar login</button><span class="msg" id="addMsg"></span></form>
     <div id="accList" style="margin-top:12px;display:flex;flex-direction:column;gap:6px"></div>
     <p class="msg" id="accMsg" style="margin-top:8px"></p>
+    <div id="admBox">
     <h3 style="font-size:18px;margin-top:22px">Administradores</h3>
-    <p class="sub">Quem está aqui registra, edita e apaga partidas e cuida dos logins.</p>
+    <p class="sub"><b>Geral</b>: vê e gerencia os dois times e define os administradores. <b>Admin de um time</b>: registra partidas, cria logins, zera senhas e cuida do elenco só daquele time. Nenhum admin consegue alterar as avaliações anônimas.</p>
     <div id="admList" style="margin-top:12px;display:flex;flex-direction:column;gap:6px"></div>
-    <form id="admForm" class="save"><label class="f" style="flex:1 1 240px">Tag do CS<select name="tag" required></select></label><button class="go" type="submit" style="align-self:end">Tornar admin</button><span class="msg" id="admMsg"></span></form>
+    <form id="admForm" class="save"><label class="f" style="flex:1 1 220px">Jogador<select name="tag" required></select></label><label class="f" style="flex:0 0 200px">Administra<select name="scope"></select></label><button class="go" type="submit" style="align-self:end">Salvar admin</button><span class="msg" id="admMsg"></span></form>
+    </div>
   </section>
   </div>
 </main>
@@ -591,9 +594,9 @@ label.f input,label.f select{min-height:44px;border:1px solid var(--line);border
 <div class="toast" id="toast"><span id="toastTxt"></span><button id="undo">Desfazer</button></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="js/supabase-config.js?v=19"></script>
-<script src="js/login-fx.js?v=19"></script>
-<script src="js/supabase-adapter.js?v=19"></script>
+<script src="js/supabase-config.js?v=20"></script>
+<script src="js/login-fx.js?v=20"></script>
+<script src="js/supabase-adapter.js?v=20"></script>
 <script>
 {
 let ROSTER=['Mattz','Luizinho','Tony','V1nox','Dub','Faros','Jambo'];
@@ -798,7 +801,7 @@ const ro=new ResizeObserver(()=>drawEvo(view()));ro.observe($('evo'));
 
 
 /* ---------- avaliação anônima (Supabase) ---------- */
-let canReg=true,myName=null,myRated=new Set(),rateSel=null,sb=null,isAdm=false;
+let canReg=true,myName=null,myRated=new Set(),rateSel=null,sb=null,isAdm=false,isSuper=false,adminTeam=null;
 const rpcErr=e=>String(e&&e.message||e||'erro').replace(/^.*?:\s*/,'');
 async function loadMine(){
   if(!sb)return;
@@ -835,18 +838,23 @@ $('rf').addEventListener('submit',async e=>{
   if(error){$('rMsg').textContent='Não consegui enviar: '+rpcErr(error);btn.disabled=false;return}
   myRated.add(m.id);rateSel=null;try{db&&db.collection('peer').get()}catch(_){}$('rf').innerHTML='';renderRate();showToast('Avaliação anônima enviada',null);
 });
+function applyRegLite(){$('registrar').hidden=!canReg;document.querySelector('.bar .cta').hidden=!canReg;$('regInfo').hidden=canReg}
 function applyReg(){
   $('registrar').hidden=!canReg;$('admins').hidden=!isAdm;document.querySelector('.bar .cta').hidden=!canReg;$('tabAdm').hidden=!isAdm;if(curView==='admin'&&!isAdm)go('geral');if(isAdm&&initView==='admin'&&curView!=='admin')go('admin');$('regInfo').hidden=canReg;render();
 }
 /* ---------- administradores ---------- */
 async function loadAdmins(){
-  if(!isAdm||!window.redondoAdmins)return;
-  const tag=em=>window.redondoTag?window.redondoTag(em):em;
-  try{const l=await window.redondoAdmins.list();const me=(window.redondoEmail&&window.redondoEmail()||'').toLowerCase();
-    $('admList').innerHTML=l.map(em=>`<div class="hi" style="grid-template-columns:minmax(0,1fr) auto"><span><b>${esc(tag(em))}</b>${em===me?'<small> · você</small>':''}</span><span class="act"><button type="button" data-adel="${esc(em)}"${l.length<2||em===me?' disabled':''}>Remover</button></span></div>`).join('');
-    const lower=new Set(l.map(e=>tag(e).toLowerCase()));
-    $('admForm').tag.innerHTML='<option value="">Escolha o jogador</option>'+ROSTER.filter(n=>!lower.has(n.toLowerCase())).map(n=>`<option>${n}</option>`).join('')}
-  catch(e){$('admList').innerHTML='<p class="sub">Não consegui ler a lista de administradores.</p>'}
+  if(!isAdm)return;
+  $('admBox').hidden=!isSuper;
+  if(isSuper&&sb){
+    const tag=em=>window.redondoTag?window.redondoTag(em):em,me=(window.redondoEmail&&window.redondoEmail()||'').toLowerCase();
+    const {data,error}=await sb.rpc('admin_list');
+    if(error){$('admList').innerHTML='<p class="sub">Rode o SQL de admins por time no Supabase para gerenciar aqui.</p>'}
+    else{const l=data||[];const tname=t=>t?((TEAMS.find(x=>x.id===t)||{}).name||t):'Geral';
+      $('admList').innerHTML=l.map(r=>`<div class="hi" style="grid-template-columns:minmax(0,1fr) auto"><span><b>${esc(tag(r.email))}</b><small>${esc(tname(r.team))}${r.email===me?' · você':''}</small></span><span class="act"><button type="button" data-adel="${esc(tag(r.email))}"${r.email===me?' disabled':''}>Remover</button></span></div>`).join('')||'<p class="sub">Nenhum admin.</p>';}
+    $('admForm').tag.innerHTML='<option value="">Escolha o jogador</option>'+players.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(p=>`<option value="${esc(p.name)}">${esc(p.name)} (${esc((TEAMS.find(t=>t.id===p.team)||{}).name||p.team)})</option>`).join('');
+    $('admForm').scope.innerHTML='<option value="">Geral (os dois times)</option>'+TEAMS.map(t=>`<option value="${esc(t.id)}">Só ${esc(t.name)}</option>`).join('');
+  }
   loadAccounts();
 }
 async function loadAccounts(){
@@ -856,11 +864,12 @@ async function loadAccounts(){
   freeSet=new Set(data||[]);document.querySelectorAll('[data-na]').forEach(el=>{el.hidden=!freeSet.has(el.dataset.na)});
   const used=new Set(players.map(p=>(p.color||'').toLowerCase()));$('addForm').color.value=PALETTE.find(c=>!used.has(c))||'#8b96a5';
   $('addForm').team.innerHTML=TEAMS.map(t=>`<option value="${esc(t.id)}"${t.id===curTeam?' selected':''}>${esc(t.name)}</option>`).join('');
-  const order=players.slice().sort((a,b)=>(a.team===curTeam?0:1)-(b.team===curTeam?0:1)||a.team.localeCompare(b.team));
+  const order=players.filter(p=>isSuper||p.team===adminTeam).sort((a,b)=>(a.team===curTeam?0:1)-(b.team===curTeam?0:1)||a.team.localeCompare(b.team));
+  $('addForm').team.disabled=!isSuper;if(!isSuper&&adminTeam)$('addForm').team.value=adminTeam;
   $('accList').innerHTML=order.map(p=>{const n=p.name,has=p.active&&!freeSet.has(n);
     const btns=!p.active?`<button type="button" data-act="1" data-n="${esc(n)}">Voltar ao elenco</button>`
       :(has?(n===myName?'':`<button type="button" data-reset="${esc(n)}">Zerar senha</button>`):`<button type="button" data-create="${esc(n)}">Criar login</button>`)+(n===myName?'':`<button type="button" data-act="0" data-n="${esc(n)}">Tirar do elenco</button>`);
-    return `<div class="hi" style="grid-template-columns:auto minmax(0,1fr) auto;border-left-color:${COL[n]}${p.active?'':';opacity:.55'}"><input type="color" value="${esc(COL[n])}" data-col="${esc(n)}" aria-label="Cor de ${esc(n)}" style="width:40px;height:36px;padding:2px;border:1px solid var(--line);border-radius:4px;background:var(--bg)"><span><b>${esc(n)}</b><small>${!p.active?'fora do elenco':has?'tag: '+esc(n.toLowerCase()):'sem login'}</small></span><span class="act"><select data-team="${esc(n)}" aria-label="Time de ${esc(n)}" style="min-height:36px;border:1px solid var(--line);border-radius:4px;background:var(--bg);color:var(--ink);padding:0 6px">${TEAMS.map(t=>`<option value="${esc(t.id)}"${t.id===p.team?' selected':''}>${esc(t.name)}</option>`).join('')}</select>${btns}</span></div>`}).join('');
+    return `<div class="hi" style="grid-template-columns:auto minmax(0,1fr) auto;border-left-color:${COL[n]}${p.active?'':';opacity:.55'}"><input type="color" value="${esc(COL[n])}" data-col="${esc(n)}" aria-label="Cor de ${esc(n)}" style="width:40px;height:36px;padding:2px;border:1px solid var(--line);border-radius:4px;background:var(--bg)"><span><b>${esc(n)}</b><small>${!p.active?'fora do elenco':has?'tag: '+esc(n.toLowerCase()):'sem login'}</small></span><span class="act">${isSuper?`<select data-team="${esc(n)}" aria-label="Time de ${esc(n)}" style="min-height:36px;border:1px solid var(--line);border-radius:4px;background:var(--bg);color:var(--ink);padding:0 6px">${TEAMS.map(t=>`<option value="${esc(t.id)}"${t.id===p.team?' selected':''}>${esc(t.name)}</option>`).join('')}</select>`:''}${btns}</span></div>`}).join('');
 }
 async function loadRoster(){
   if(!sb)return;
@@ -886,7 +895,7 @@ $('accList').addEventListener('click',async e=>{const n=e.target.dataset.n,a=e.t
   $('accMsg').textContent=a==='1'?`${n} voltou ao elenco.`:`${n} saiu do elenco. As partidas antigas dele continuam no histórico.`;loadRoster()});
 $('addForm').addEventListener('submit',async e=>{e.preventDefault();const f=e.target,t=f.tag.value.trim();
   if(!/^[A-Za-z0-9_.\-]{2,20}$/.test(t)){$('addMsg').textContent='Use de 2 a 20 letras, números, ponto, traço ou _.';return}
-  $('addMsg').textContent='Adicionando…';const {error}=await sb.rpc('team_add_player',{p_name:t,p_color:f.color.value,p_team:f.team.value||curTeam});
+  $('addMsg').textContent='Adicionando…';const {error}=await sb.rpc('team_add_player',{p_name:t,p_color:f.color.value,p_team:isSuper?(f.team.value||curTeam):adminTeam});
   if(error){$('addMsg').textContent='Não consegui: '+rpcErr(error);return}
   f.reset();$('addMsg').textContent=`${t} entrou no elenco. Login: tag ${t.toLowerCase()}, senha 123456.`;loadRoster()});
 $('accList').addEventListener('click',async e=>{
@@ -896,9 +905,12 @@ $('accList').addEventListener('click',async e=>{
   if(error){$('accMsg').textContent='Não consegui: '+rpcErr(error);e.target.disabled=false;return}
   const n=c||r;$('accMsg').textContent=c?`Login criado: tag ${n}, senha 123456. Ele troca no primeiro acesso.`:`Senha de ${n} voltou para 123456. Ele troca no próximo acesso.`;loadAccounts();
 });
-$('admForm').addEventListener('submit',async e=>{e.preventDefault();const t=e.target.tag.value;if(!t)return;$('admMsg').textContent='Adicionando…';
-  try{await window.redondoAdmins.add(window.redondoTagEmail(t));$('admMsg').textContent='';loadAdmins()}catch(err){$('admMsg').textContent='Não consegui: '+rpcErr(err)}});
-$('admList').addEventListener('click',async e=>{const em=e.target.dataset.adel;if(!em)return;try{await window.redondoAdmins.remove(em);loadAdmins()}catch(err){showToast('Não consegui remover',null)}});
+$('admForm').addEventListener('submit',async e=>{e.preventDefault();const f=e.target,t=f.tag.value;if(!t)return;$('admMsg').textContent='Salvando…';
+  const {error}=await sb.rpc('admin_set',{p_tag:t,p_team:f.scope.value||null});
+  if(error){$('admMsg').textContent='Não consegui: '+rpcErr(error);return}
+  $('admMsg').textContent=`${t} agora é admin ${f.scope.value?'do '+((TEAMS.find(x=>x.id===f.scope.value)||{}).name||f.scope.value):'geral'}.`;loadAdmins()});
+$('admList').addEventListener('click',async e=>{const t=e.target.dataset.adel;if(!t)return;
+  const {error}=await sb.rpc('admin_remove',{p_tag:t});if(error){showToast('Não consegui remover: '+rpcErr(error),null);return}loadAdmins()});
 $('logout').addEventListener('click',()=>{window.redondoSignOut&&window.redondoSignOut()});
 
 /* ---------- dicas de treino ---------- */
@@ -1093,13 +1105,15 @@ let rosterLoaded=false;
 function applyTeam(force){
   const me=players.find(p=>p.name===myName);myTeam=me?me.team:null;
   let want=curTeam;
-  if(isAdm){let saved=null;try{saved=localStorage.getItem('qg.team')}catch(e){}want=TEAMS.some(t=>t.id===saved)?saved:(myTeam||curTeam)}
+  if(isSuper){let saved=null;try{saved=localStorage.getItem('qg.team')}catch(e){}want=TEAMS.some(t=>t.id===saved)?saved:(myTeam||curTeam)}
+  else if(adminTeam)want=adminTeam;
   else if(myTeam)want=myTeam;
   const changed=want!==curTeam;curTeam=want;
   document.documentElement.dataset.team=curTeam;
   const tn=(TEAMS.find(t=>t.id===curTeam)||{name:curTeam}).name;
   $('brandTeam').textContent=tn;
-  $('teamSw').hidden=!isAdm||TEAMS.length<2;
+  $('teamSw').hidden=!isSuper||TEAMS.length<2;
+  canReg=isSuper||(!!adminTeam&&adminTeam===curTeam);try{applyRegLite()}catch(e){}
   $('teamSel').innerHTML=TEAMS.map(t=>`<option value="${esc(t.id)}"${t.id===curTeam?' selected':''}>${esc(t.name)}</option>`).join('');
   if(!rosterLoaded&&!force&&!changed)return;
   const before=new Set(ROSTER);
@@ -1121,9 +1135,9 @@ setData(local.get());
   sb=window.redondoSb||null;
   if(!db||!u){mode='local';$('status').textContent='Não consegui conectar ao banco do site.';return}
   mode='db';$('status').textContent='Carregando partidas do time…';
-  try{isAdm=!!(await u.isOwner())}catch(e){isAdm=false}
+  try{const ai=await sb.rpc('admin_info');if(!ai.error&&ai.data){isSuper=!!ai.data.super;adminTeam=ai.data.team||null;isAdm=isSuper||!!adminTeam}else{isAdm=!!(await u.isOwner());isSuper=isAdm}}catch(e){isAdm=false}
   try{myUid=await u.id()}catch(e){}myEmail=window.redondoEmail?window.redondoEmail():'';renderMe();
-  canReg=isAdm;applyReg();loadAdmins();loadFreeNames();loadRoster();loadPersonal();
+  canReg=isAdm;applyTeam();applyReg();loadAdmins();loadFreeNames();loadRoster();loadPersonal();
   const timer=setTimeout(()=>{$('status').textContent='O banco está demorando para responder. Tente recarregar a página.'},10000);
   db.collection('peer').onSnapshot(snap=>{peers=snap.docs.map(d=>d.data());buildAgg();render()},()=>{});
   db.collection('team_matches').onSnapshot(snap=>{clearTimeout(timer);setData(snap.docs.map(d=>({...d.data(),id:d.id})).filter(m=>m&&m.p&&typeof m.p==='object'))},
