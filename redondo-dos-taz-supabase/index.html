@@ -48,12 +48,13 @@ html{scroll-padding-top:72px}
 .lg-title{font-size:24px;margin-bottom:4px;color:#fff}
 .lg-f{display:flex;flex-direction:column;gap:6px;margin-top:12px;font:600 13px "Chakra Petch",sans-serif;color:#9a9aa1}
 .lg-f[hidden]{display:none}
+.lg-f select{width:100%;min-height:48px;border:1px solid #2c2c32;border-radius:4px;background:#0a0a0b;padding:0 12px;font:16px Inter,sans-serif;color:#fff}
 .lg-f input{width:100%;min-height:48px;border:1px solid #2c2c32;border-radius:4px;background:#0a0a0b;padding:0 12px;font:16px Inter,sans-serif;color:#fff}
 .lg-f input:focus{border-color:var(--red);outline:none;box-shadow:0 0 0 2px rgba(227,36,43,.35)}
 .lg-pw{position:relative;display:block}.lg-pw input{padding-right:52px}
 .lg-eye{position:absolute;right:2px;top:2px;bottom:2px;min-height:0;width:46px;padding:0;border:0;background:transparent;color:#8d8d93;display:grid;place-items:center}
 .lg-eye:hover{color:#fff}
-.lg-msg{min-height:22px;margin:12px 0 0;font-size:14px;color:#ff7b72}.lg-msg.ok{color:#7bd88f}
+.lg-msg{min-height:22px;margin:12px 0 0;font-size:14px;color:#ff7b72}.lg-msg.ok{color:#7bd88f}.lg-msg.info{color:#c9c2c2}.lg-foot[hidden]{display:none}
 .lg-go{width:100%;margin-top:8px;min-height:52px;background:var(--red);border-color:var(--red);color:#fff;font-size:17px;letter-spacing:.02em}
 .lg-go:hover{color:#fff;filter:brightness(1.12)}.lg-go:disabled{opacity:.6}
 .lg-links{display:flex;justify-content:center;margin-top:8px}
@@ -365,7 +366,7 @@ label.f input,label.f select{min-height:44px;border:1px solid var(--line);border
     <div class="who" id="who"></div>
     <div class="rlist" id="rlist"></div>
     <form id="rf"></form>
-    <div class="priv"><b>Como o anonimato funciona:</b> cada nota é gravada só com a partida e o jogador avaliado, sem a sua conta e sem horário. O site guarda apenas que a sua conta já avaliou aquela partida (para ninguém votar duas vezes), numa tabela que nenhuma tela do site lê, nem a dos administradores. Cada conta escolhe o jogador uma única vez; para trocar, peça ao Mattz. A avaliação enviada não pode ser alterada.</div>
+    <div class="priv"><b>Como o anonimato funciona:</b> cada nota é gravada só com a partida e o jogador avaliado, sem a sua conta e sem horário. O site guarda apenas que a sua conta já avaliou aquela partida (para ninguém votar duas vezes), numa tabela que nenhuma tela do site lê, nem a dos administradores. Cada login fica ligado a um jogador, escolhido na criação da conta; para trocar, peça ao Mattz. A avaliação enviada não pode ser alterada.</div>
   </section>
 
   <section class="sec" id="historico" style="--c:var(--mute)">
@@ -441,9 +442,9 @@ label.f input,label.f select{min-height:44px;border:1px solid var(--line);border
 <div class="toast" id="toast"><span id="toastTxt"></span><button id="undo">Desfazer</button></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="js/supabase-config.js?v=6"></script>
-<script src="js/login-fx.js?v=6"></script>
-<script src="js/supabase-adapter.js?v=6"></script>
+<script src="js/supabase-config.js?v=8"></script>
+<script src="js/login-fx.js?v=8"></script>
+<script src="js/supabase-adapter.js?v=8"></script>
 <script>
 {
 const ROSTER=['Mattz','Luizinho','Tony','V1nox','Dub','Faros','Jambo'];
@@ -630,7 +631,7 @@ const ro=new ResizeObserver(()=>drawEvo(view()));ro.observe($('evo'));
 
 
 /* ---------- avaliação anônima (Supabase) ---------- */
-let canReg=true,myName=null,myRated=new Set(),rateSel=null,pendMe=null,sb=null,isAdm=false;
+let canReg=true,myName=null,myRated=new Set(),rateSel=null,sb=null,isAdm=false;
 const rpcErr=e=>String(e&&e.message||e||'erro').replace(/^.*?:\s*/,'');
 async function loadMine(){
   if(!sb)return;
@@ -642,9 +643,7 @@ async function loadMine(){
 function renderRate(){
   const who=$('who');
   if(!sb){who.innerHTML='<span class="sub">Entre no site para avaliar seus colegas.</span>';$('rlist').innerHTML='';return}
-  if(myName)who.innerHTML=`<span>Você está no time como <b style="color:${COL[myName]}">${myName}</b></span>`;
-  else if(pendMe)who.innerHTML=`<span>Confirmar que você é <b style="color:${COL[pendMe]}">${pendMe}</b>? Não dá para trocar depois.</span><button type="button" id="meOk" style="min-height:36px;font-size:13px;background:var(--t);color:#0e1116;border-color:var(--t)">Sou eu</button><button type="button" id="meNo" style="min-height:36px;font-size:13px">Voltar</button><span class="msg" id="meMsg"></span>`;
-  else who.innerHTML='<span>Quem é você no time?</span>'+ROSTER.map(n=>`<button type="button" class="chip" aria-pressed="true" style="--pc:${COL[n]}" data-me="${n}"><i></i>${n}</button>`).join('');
+  who.innerHTML=myName?`<span>Avaliando como <b style="color:${COL[myName]}">${myName}</b> — ligado ao seu login.</span>`:'<span class="sub">Sua conta não está ligada a nenhum jogador do time, então não aparece partida para avaliar. Se você joga, peça ao Mattz para ligar sua conta.</span>';
   const rl=$('rlist');
   if(!myName){rl.innerHTML='';$('rf').innerHTML='';return}
   if(sample){rl.innerHTML='<p class="sub">Assim que houver partidas registradas, elas aparecem aqui para avaliar.</p>';$('rf').innerHTML='';return}
@@ -659,14 +658,6 @@ function buildRate(){
     ${CRIT.map((c,i)=>`<label class="sl"><span>${c}</span><input type="range" min="0" max="10" step="1" name="r${i}_${n}" value="5"><output>5</output></label>`).join('')}</div>`}).join('')}</div>
     <div class="save"><button class="go" type="submit">Enviar avaliação anônima</button><span class="msg" id="rMsg">${esc(m.map)} · ${fdate(m.date)} — depois de enviada não dá para mudar.</span></div>`;
 }
-$('who').addEventListener('click',async e=>{
-  const b=e.target.closest('[data-me]');
-  if(b){pendMe=b.dataset.me;renderRate();return}
-  if(e.target.id==='meNo'){pendMe=null;renderRate();return}
-  if(e.target.id==='meOk'&&sb){e.target.disabled=true;const {error}=await sb.rpc('team_claim',{p_name:pendMe});
-    if(error){$('meMsg').textContent=rpcErr(error);e.target.disabled=false;return}
-    pendMe=null;await loadMine()}
-});
 $('rlist').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(!b||b.disabled)return;rateSel=b.dataset.rm;renderRate();buildRate()});
 $('rf').addEventListener('input',e=>{if(e.target.type==='range')e.target.nextElementSibling.value=e.target.value});
 $('rf').addEventListener('submit',async e=>{

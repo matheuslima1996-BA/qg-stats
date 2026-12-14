@@ -103,3 +103,27 @@ grant execute on function public.team_submit_peer(text, jsonb) to authenticated;
 
 -- Para liberar um jogador escolhido errado (ex.: Tony):
 -- delete from public.team_who where name = 'Tony';
+
+-- ============================================================
+--  ATUALIZAÇÃO: jogador escolhido na criação da conta
+-- ============================================================
+create or replace function public.team_free_names() returns text[]
+language sql stable security definer set search_path = public as $$
+  select coalesce(array_agg(n order by ord), '{}')
+  from unnest(array['Mattz','Luizinho','Tony','V1nox','Dub','Faros','Jambo']) with ordinality t(n, ord)
+  where n not in (select name from team_who);
+$$;
+grant execute on function public.team_free_names() to anon, authenticated;
+
+create or replace function public.team_on_signup() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare p text := new.raw_user_meta_data ->> 'player';
+begin
+  if p in ('Mattz','Luizinho','Tony','V1nox','Dub','Faros','Jambo') then
+    insert into public.team_who(uid, name) values (new.id, p) on conflict do nothing;
+  end if;
+  return new;
+end $$;
+drop trigger if exists team_on_signup on auth.users;
+create trigger team_on_signup after insert on auth.users
+  for each row execute function public.team_on_signup();

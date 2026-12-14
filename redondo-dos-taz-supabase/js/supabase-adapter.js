@@ -38,9 +38,10 @@
             '<label class="lg-f" id="fEmail">E-mail<input id="sbEmail" type="email" autocomplete="email" placeholder="voce@email.com"></label>'+
             '<label class="lg-f" id="fPass">Senha<span class="lg-pw"><input id="sbPass" type="password" autocomplete="current-password" placeholder="Mínimo 6 caracteres"><button type="button" class="lg-eye" data-eye="sbPass" aria-label="Mostrar senha">'+EYE+'</button></span></label>'+
             '<label class="lg-f" id="fPass2">Repita a senha<span class="lg-pw"><input id="sbPass2" type="password" autocomplete="new-password" placeholder="Igual à de cima"><button type="button" class="lg-eye" data-eye="sbPass2" aria-label="Mostrar senha">'+EYE+'</button></span></label>'+
+            '<label class="lg-f" id="fPlayer">Quem é você no time?<select id="sbPlayer"><option value="">Carregando…</option></select></label>'+
             '<p class="lg-msg" id="sbMsg" role="status"></p>'+
             '<button class="lg-go" type="submit" id="sbGo"></button>'+
-            '<div class="lg-links"><button type="button" class="lg-link" id="sbForgot">Esqueci minha senha</button><button type="button" class="lg-link" id="sbBack">Voltar para o login</button></div>'+
+            '<div class="lg-links"><button type="button" class="lg-link" id="sbForgot">Esqueci minha senha</button><button type="button" class="lg-link" id="sbBack">Voltar para o login</button><button type="button" class="lg-link" id="sbSkip">Não sou jogador, só acompanho</button></div>'+
             '<p class="lg-foot">Primeira vez? Use <b>Criar conta</b>. Quem jogou o bolão entra com a mesma conta.</p>'+
           '</form>'+
         '</div>'+
@@ -53,19 +54,25 @@
         const eye = e.target.closest('[data-eye]'); if(eye){ const i = $g(eye.dataset.eye); i.type = i.type === 'password' ? 'text' : 'password'; eye.setAttribute('aria-label', i.type === 'password' ? 'Mostrar senha' : 'Esconder senha'); return; }
         if(e.target.id === 'sbForgot'){ gate('', 'forgot'); return; }
         if(e.target.id === 'sbBack'){ gate('', 'in'); return; }
+        if(e.target.id === 'sbSkip'){ try{ localStorage.setItem('taz.skipwho.' + (user && user.id || pendUid), '1'); }catch(_){} whoDone && whoDone(); return; }
       });
       $g('sbForm').addEventListener('submit', async e => {
         e.preventDefault(); if(!sb) return;
         const email = $g('sbEmail').value.trim(), pass = $g('sbPass').value, pass2 = $g('sbPass2').value;
         const say = (t, ok) => { const m = $g('sbMsg'); m.textContent = t; m.classList.toggle('ok', !!ok); };
         const go = $g('sbGo'); const busy = b => { go.disabled = b; };
+        const player = $g('sbPlayer').value;
+        if(gmode === 'who'){ if(!player){ say('Escolha quem você é.'); return; } busy(true); say('Salvando…', true);
+          const {error} = await sb.rpc('team_claim', {p_name: player}); busy(false);
+          if(error){ say(trMsg(error).replace(/^Erro: /, '')); loadFree(); } else whoDone && whoDone(); return; }
+        if((gmode === 'up') && freeCount > 0 && !player){ say('Escolha quem você é no time.'); $g('sbPlayer').focus(); return; }
         if(gmode !== 'reset' && !/^\S+@\S+\.\S+$/.test(email)){ say('Digite um e-mail válido.'); $g('sbEmail').focus(); return; }
         if((gmode === 'in' || gmode === 'up' || gmode === 'reset') && pass.length < 6){ say('A senha precisa ter pelo menos 6 caracteres.'); $g('sbPass').focus(); return; }
         if((gmode === 'up' || gmode === 'reset') && pass !== pass2){ say('As duas senhas não são iguais.'); $g('sbPass2').focus(); return; }
         busy(true);
         try{
           if(gmode === 'in'){ say('Entrando…', true); const {error} = await sb.auth.signInWithPassword({email, password: pass}); if(error) say(trMsg(error)); }
-          else if(gmode === 'up'){ say('Criando conta…', true); const {data, error} = await sb.auth.signUp({email, password: pass});
+          else if(gmode === 'up'){ say('Criando conta…', true); const {data, error} = await sb.auth.signUp({email, password: pass, options: {data: player ? {player} : {}}});
             if(error) say(trMsg(error)); else if(!data.session) say('Conta criada, mas o Supabase pediu confirmação por e-mail. Confira sua caixa de entrada.', true); }
           else if(gmode === 'forgot'){ say('Enviando…', true); const {error} = await sb.auth.resetPasswordForEmail(email, {redirectTo: location.origin + location.pathname});
             if(error) say(trMsg(error)); else say('Se esse e-mail tiver conta, chega um link para criar uma senha nova. Olhe também o spam.', true); }
@@ -74,20 +81,31 @@
         } finally { busy(false); }
       });
     }
-    const T = {in:['Bem-vindo de volta','Entrar'], up:['Criar sua conta','Criar conta'], forgot:['Recuperar senha','Enviar link'], reset:['Escolha uma senha nova','Salvar nova senha']}[gmode];
+    const T = {in:['Bem-vindo de volta','Entrar'], up:['Criar sua conta','Criar conta'], forgot:['Recuperar senha','Enviar link'], reset:['Escolha uma senha nova','Salvar nova senha'], who:['Quem é você no time?','Confirmar']}[gmode];
     const $g = id => document.getElementById(id);
     $g('sbTitle').textContent = T[0]; $g('sbGo').textContent = T[1];
     el.querySelectorAll('[data-gm]').forEach(b => b.setAttribute('aria-selected', b.dataset.gm === gmode));
-    el.querySelector('.lg-tabs').hidden = gmode === 'forgot' || gmode === 'reset';
-    $g('fEmail').hidden = gmode === 'reset';
-    $g('fPass').hidden = gmode === 'forgot';
+    el.querySelector('.lg-tabs').hidden = gmode === 'forgot' || gmode === 'reset' || gmode === 'who';
+    $g('fEmail').hidden = gmode === 'reset' || gmode === 'who';
+    $g('fPass').hidden = gmode === 'forgot' || gmode === 'who';
+    $g('fPlayer').hidden = !(gmode === 'up' || gmode === 'who'); if(gmode === 'up' || gmode === 'who') loadFree();
+    $g('sbSkip').hidden = gmode !== 'who';
     $g('fPass2').hidden = !(gmode === 'up' || gmode === 'reset');
     $g('sbPass').autocomplete = gmode === 'in' ? 'current-password' : 'new-password';
     $g('sbForgot').hidden = gmode !== 'in'; $g('sbBack').hidden = gmode !== 'forgot';
-    const m = $g('sbMsg'); m.textContent = msg || (gmode === 'forgot' ? 'Digite o e-mail da sua conta.' : ''); m.classList.remove('ok');
+    const m = $g('sbMsg'); m.textContent = msg || (gmode === 'forgot' ? 'Digite o e-mail da sua conta.' : gmode === 'who' ? 'Sua conta ainda não está ligada a um jogador. Escolha uma vez só: suas avaliações saem por ela.' : ''); m.classList.toggle('info', !msg && (gmode === 'who' || gmode === 'forgot')); m.classList.remove('ok');
+    const ft = el.querySelector('.lg-foot'); if(ft) ft.hidden = gmode !== 'in' && gmode !== 'up';
     if(!ready){ m.textContent = 'Falta configurar o Supabase em js/supabase-config.js.'; $g('sbGo').disabled = true; }
   }
-  let resetDone = null;
+  let resetDone = null, whoDone = null, pendUid = '', freeCount = 0;
+  async function loadFree(){
+    const sel = document.getElementById('sbPlayer'); if(!sel || !sb) return;
+    const {data, error} = await sb.rpc('team_free_names');
+    const list = !error && Array.isArray(data) ? data : [];
+    freeCount = list.length;
+    sel.innerHTML = list.length ? '<option value="">Escolha seu nome</option>' + list.map(n => '<option>' + n + '</option>').join('')
+      : '<option value="">' + (error ? 'Lista indisponível' : 'Todos os jogadores já têm conta') + '</option>';
+  }
   const ungate = () => { const el = document.getElementById('fbGate'); if(el) el.remove(); };
 
   let user = null;
@@ -95,9 +113,15 @@
     if(!ready){ document.addEventListener('DOMContentLoaded', () => gate('', 'in')); return; }
     let resolved = false;
     const finish = s => { user = s.user; ungate(); resolved = true; resolve(s.user); };
-    const done = s => {
+    let checking = false;
+    const done = async s => {
       if(s && s.user){
-        if(recovering || gmode === 'reset'){ resetDone = () => finish(s); gate('', 'reset'); }
+        if(recovering || gmode === 'reset'){ resetDone = () => finish(s); gate('', 'reset'); return; }
+        if(checking || resolved) return; checking = true;
+        let skip = false; try{ skip = localStorage.getItem('taz.skipwho.' + s.user.id) === '1'; }catch(_){}
+        let mine = 'x'; if(!skip){ const r = await sb.rpc('team_my_name'); mine = r.error ? 'x' : r.data; }
+        checking = false;
+        if(!mine){ pendUid = s.user.id; whoDone = () => finish(s); gate('', 'who'); }
         else finish(s);
       } else gate('', 'in');
     };
