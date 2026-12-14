@@ -9,7 +9,7 @@
   /* ---------- Tela de login ---------- */
   const recovering = /type=recovery/.test(location.hash);
   const trMsg = e => { const m = String(e && e.message || e);
-    if(/Invalid login/i.test(m)) return 'E-mail ou senha incorretos.';
+    if(/Invalid login/i.test(m)) return 'Tag ou senha incorretas.';
     if(/already registered/i.test(m)) return 'Esse e-mail já tem conta. Use a aba Entrar.';
     if(/Email not confirmed/i.test(m)) return 'A confirmação de e-mail está ligada no Supabase. Peça ao Mattz para desligar.';
     if(/at least 6/i.test(m)) return 'A senha precisa ter pelo menos 6 caracteres.';
@@ -20,6 +20,7 @@
   let gmode = 'in';
   function gate(msg, mode){
     if(mode) gmode = mode;
+    if(gmode === 'up' || gmode === 'forgot') gmode = 'in';
     let el = document.getElementById('fbGate');
     if(!el){
       el = document.createElement('div'); el.id = 'fbGate';
@@ -42,7 +43,7 @@
             '<p class="lg-msg" id="sbMsg" role="status"></p>'+
             '<button class="lg-go" type="submit" id="sbGo"></button>'+
             '<div class="lg-links"><button type="button" class="lg-link" id="sbForgot">Esqueci minha senha</button><button type="button" class="lg-link" id="sbBack">Voltar para o login</button><button type="button" class="lg-link" id="sbSkip">Não sou jogador, só acompanho</button></div>'+
-            '<p class="lg-foot">Primeira vez? Use <b>Criar conta</b>. Quem jogou o bolão entra com a mesma conta.</p>'+
+            '<p class="lg-foot">Ainda não tem login ou esqueceu a senha? Fale com o admin do time.</p>'+
           '</form>'+
         '</div>'+
         '<div class="lg-hud"><div class="lg-hudtxt"><b>Aquecimento de mira</b><span id="hudTxt"></span><i id="hudBar"></i></div><button type="button" id="hudGo">Aquecer a mira</button></div>';
@@ -66,7 +67,7 @@
           const {error} = await sb.rpc('team_claim', {p_name: player}); busy(false);
           if(error){ say(trMsg(error).replace(/^Erro: /, '')); loadFree(); } else whoDone && whoDone(); return; }
         if((gmode === 'up') && freeCount > 0 && !player){ say('Escolha quem você é no time.'); $g('sbPlayer').focus(); return; }
-        if(gmode === 'in' && !ident){ say('Digite seu usuário ou e-mail.'); $g('sbEmail').focus(); return; }
+        if(gmode === 'in' && !ident){ say('Digite sua tag do CS.'); $g('sbEmail').focus(); return; }
         if((gmode === 'up' || gmode === 'forgot') && (!ident.includes('@') || !/^\S+@\S+\.\S+$/.test(email))){ say(gmode === 'forgot' && ident && !ident.includes('@') ? 'Contas com nome de usuário não recebem e-mail. Peça ao Mattz para zerar sua senha.' : 'Digite um e-mail válido.'); $g('sbEmail').focus(); return; }
         if(gmode === 'first' && pass === '123456'){ say('Escolha uma senha diferente da padrão.'); $g('sbPass').focus(); return; }
         if((gmode === 'in' || gmode === 'up' || gmode === 'reset' || gmode === 'first') && pass.length < 6){ say('A senha precisa ter pelo menos 6 caracteres.'); $g('sbPass').focus(); return; }
@@ -83,19 +84,19 @@
         } finally { busy(false); }
       });
     }
-    const T = {in:['Bem-vindo de volta','Entrar'], up:['Criar sua conta','Criar conta'], forgot:['Recuperar senha','Enviar link'], reset:['Escolha uma senha nova','Salvar nova senha'], who:['Quem é você no time?','Confirmar'], first:['Primeiro acesso: crie sua senha','Salvar e entrar']}[gmode];
+    const T = {in:['Entrar no painel','Entrar'], up:['Criar sua conta','Criar conta'], forgot:['Recuperar senha','Enviar link'], reset:['Escolha uma senha nova','Salvar nova senha'], who:['Quem é você no time?','Confirmar'], first:['Primeiro acesso: crie sua senha','Salvar e entrar']}[gmode];
     const $g = id => document.getElementById(id);
     $g('sbTitle').textContent = T[0]; $g('sbGo').textContent = T[1];
     el.querySelectorAll('[data-gm]').forEach(b => b.setAttribute('aria-selected', b.dataset.gm === gmode));
-    el.querySelector('.lg-tabs').hidden = gmode === 'forgot' || gmode === 'reset' || gmode === 'who' || gmode === 'first';
+    el.querySelector('.lg-tabs').hidden = true;
     $g('fEmail').hidden = gmode === 'reset' || gmode === 'who' || gmode === 'first';
-    $g('sbEmailL').textContent = gmode === 'in' ? 'Usuário ou e-mail' : 'E-mail'; $g('sbEmail').placeholder = gmode === 'in' ? 'ex.: tony' : 'voce@email.com';
+    $g('sbEmailL').textContent = 'Tag do CS'; $g('sbEmail').placeholder = 'ex.: Mattz';
     $g('fPass').hidden = gmode === 'forgot' || gmode === 'who';
     $g('fPlayer').hidden = !(gmode === 'up' || gmode === 'who'); if(gmode === 'up' || gmode === 'who') loadFree();
     $g('sbSkip').hidden = gmode !== 'who';
     $g('fPass2').hidden = !(gmode === 'up' || gmode === 'reset' || gmode === 'first');
     $g('sbPass').autocomplete = gmode === 'in' ? 'current-password' : 'new-password';
-    $g('sbForgot').hidden = gmode !== 'in'; $g('sbBack').hidden = gmode !== 'forgot';
+    $g('sbForgot').hidden = true; $g('sbBack').hidden = gmode !== 'forgot';
     const m = $g('sbMsg'); m.textContent = msg || (gmode === 'forgot' ? 'Digite o e-mail da sua conta.' : gmode === 'first' ? 'Sua conta foi criada com a senha padrão. Escolha uma senha só sua para continuar.' : gmode === 'who' ? 'Sua conta ainda não está ligada a um jogador. Escolha uma vez só: suas avaliações saem por ela.' : ''); m.classList.toggle('info', !msg && (gmode === 'who' || gmode === 'forgot' || gmode === 'first')); m.classList.remove('ok');
     const ft = el.querySelector('.lg-foot'); if(ft) ft.hidden = gmode !== 'in' && gmode !== 'up';
     if(!ready){ m.textContent = 'Falta configurar o Supabase em js/supabase-config.js.'; $g('sbGo').disabled = true; }
@@ -203,6 +204,8 @@
   window.redondoSb = sb;
   window.redondoSignOut = () => sb.auth.signOut();
   window.redondoEmail = () => user ? user.email : '';
+  window.redondoTag = em => String(em || '').replace('@' + 'tazmaniacs.example', '');
+  window.redondoTagEmail = tag => String(tag || '').trim().toLowerCase() + '@tazmaniacs.example';
   window.redondoAdmins = {
     list: async () => { const {data, error} = await sb.from('admins').select('email').order('email'); if(error) throw error; return data.map(r => r.email); },
     add: async email => { const {error} = await sb.from('admins').insert({email: String(email).toLowerCase()}); if(error) throw error; },
