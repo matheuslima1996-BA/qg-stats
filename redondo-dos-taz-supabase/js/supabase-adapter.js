@@ -7,43 +7,101 @@
   const admins = (window.ADMIN_EMAILS || []).map(e => String(e).toLowerCase());
 
   /* ---------- Tela de login ---------- */
-  function gate(msg){
+  const recovering = /type=recovery/.test(location.hash);
+  const trMsg = e => { const m = String(e && e.message || e);
+    if(/Invalid login/i.test(m)) return 'E-mail ou senha incorretos.';
+    if(/already registered/i.test(m)) return 'Esse e-mail já tem conta. Use a aba Entrar.';
+    if(/Email not confirmed/i.test(m)) return 'A confirmação de e-mail está ligada no Supabase. Peça ao Mattz para desligar.';
+    if(/at least 6/i.test(m)) return 'A senha precisa ter pelo menos 6 caracteres.';
+    if(/rate limit|too many/i.test(m)) return 'Muitas tentativas. Espere alguns minutos e tente de novo.';
+    if(/signups not allowed|Signups not allowed/i.test(m)) return 'Novos cadastros estão fechados. Peça ao Mattz para liberar.';
+    return 'Erro: ' + m; };
+  const EYE = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
+  let gmode = 'in';
+  function gate(msg, mode){
+    if(mode) gmode = mode;
     let el = document.getElementById('fbGate');
     if(!el){
       el = document.createElement('div'); el.id = 'fbGate';
-      el.innerHTML = '<form class="fbbox" id="sbForm"><h2 class="brand">Redondo <b>dos Taz</b></h2>'+
-        '<p class="note" id="sbMsg"></p>'+
-        '<div id="sbFields"><input id="sbEmail" type="email" placeholder="E-mail" autocomplete="email" required>'+
-        '<input id="sbPass" type="password" placeholder="Senha (mín. 6 caracteres)" autocomplete="current-password" minlength="6" required>'+
-        '<button class="btn pri" type="submit" id="sbIn">Entrar</button>'+
-        '<button class="btn" type="button" id="sbUp">Criar conta</button></div></form>';
+      el.innerHTML =
+        '<div class="lg-art" aria-hidden="true"><svg viewBox="0 0 400 400"><circle cx="200" cy="200" r="150" fill="none" stroke="currentColor" stroke-width="6"/><circle cx="200" cy="200" r="6" fill="currentColor"/><path d="M200 20v90M200 290v90M20 200h90M290 200h90" stroke="currentColor" stroke-width="10"/></svg></div>'+
+        '<div class="lg-wrap">'+
+          '<div class="lg-head"><img src="img/logo.png" alt="" onerror="this.remove()"><div><span class="lg-kick">Redondo dos Taz</span><h1>Painel do <b>time</b></h1></div></div>'+
+          '<p class="lg-lead">Nota de cada partida, evolução de cada jogador e avaliação anônima entre a gente.</p>'+
+          '<form class="lg-card" id="sbForm" novalidate>'+
+            '<div class="lg-tabs" role="tablist"><button type="button" role="tab" data-gm="in">Entrar</button><button type="button" role="tab" data-gm="up">Criar conta</button></div>'+
+            '<h2 class="lg-title" id="sbTitle"></h2>'+
+            '<label class="lg-f" id="fEmail">E-mail<input id="sbEmail" type="email" autocomplete="email" placeholder="voce@email.com"></label>'+
+            '<label class="lg-f" id="fPass">Senha<span class="lg-pw"><input id="sbPass" type="password" autocomplete="current-password" placeholder="Mínimo 6 caracteres"><button type="button" class="lg-eye" data-eye="sbPass" aria-label="Mostrar senha">'+EYE+'</button></span></label>'+
+            '<label class="lg-f" id="fPass2">Repita a senha<span class="lg-pw"><input id="sbPass2" type="password" autocomplete="new-password" placeholder="Igual à de cima"><button type="button" class="lg-eye" data-eye="sbPass2" aria-label="Mostrar senha">'+EYE+'</button></span></label>'+
+            '<p class="lg-msg" id="sbMsg" role="status"></p>'+
+            '<button class="lg-go" type="submit" id="sbGo"></button>'+
+            '<div class="lg-links"><button type="button" class="lg-link" id="sbForgot">Esqueci minha senha</button><button type="button" class="lg-link" id="sbBack">Voltar para o login</button></div>'+
+          '</form>'+
+          '<p class="lg-foot">Primeira vez? Use a aba <b>Criar conta</b> com seu e-mail. Quem já jogou o bolão entra com a mesma conta.</p>'+
+        '</div>';
       document.body.appendChild(el);
-      const say = t => { document.getElementById('sbMsg').textContent = t; };
-      const tr = e => { const m = String(e && e.message || e);
-        if(/Invalid login/i.test(m)) return 'E-mail ou senha incorretos.';
-        if(/already registered/i.test(m)) return 'Esse e-mail já tem conta. Use Entrar.';
-        if(/Email not confirmed/i.test(m)) return 'Confirmação de e-mail ligada no Supabase. Peça ao organizador para desligar.';
-        if(/at least 6/i.test(m)) return 'A senha precisa ter pelo menos 6 caracteres.';
-        return 'Erro: ' + m; };
-      const creds = () => ({email: document.getElementById('sbEmail').value.trim(), password: document.getElementById('sbPass').value});
-      document.getElementById('sbForm').addEventListener('submit', async e => { e.preventDefault(); say('Entrando…');
-        const {error} = await sb.auth.signInWithPassword(creds()); if(error) say(tr(error)); });
-      document.getElementById('sbUp').addEventListener('click', async () => { const c = creds();
-        if(!c.email || c.password.length < 6){ say('Preencha e-mail e uma senha de pelo menos 6 caracteres.'); return; }
-        say('Criando conta…'); const {data, error} = await sb.auth.signUp(c);
-        if(error) say(tr(error)); else if(!data.session) say('Conta criada, mas o Supabase pediu confirmação por e-mail. Peça ao organizador para desligar "Confirm email".'); });
+      const $g = id => document.getElementById(id);
+      el.addEventListener('click', e => {
+        const t = e.target.closest('[data-gm]'); if(t){ gate('', t.dataset.gm); return; }
+        const eye = e.target.closest('[data-eye]'); if(eye){ const i = $g(eye.dataset.eye); i.type = i.type === 'password' ? 'text' : 'password'; eye.setAttribute('aria-label', i.type === 'password' ? 'Mostrar senha' : 'Esconder senha'); return; }
+        if(e.target.id === 'sbForgot'){ gate('', 'forgot'); return; }
+        if(e.target.id === 'sbBack'){ gate('', 'in'); return; }
+      });
+      $g('sbForm').addEventListener('submit', async e => {
+        e.preventDefault(); if(!sb) return;
+        const email = $g('sbEmail').value.trim(), pass = $g('sbPass').value, pass2 = $g('sbPass2').value;
+        const say = (t, ok) => { const m = $g('sbMsg'); m.textContent = t; m.classList.toggle('ok', !!ok); };
+        const go = $g('sbGo'); const busy = b => { go.disabled = b; };
+        if(gmode !== 'reset' && !/^\S+@\S+\.\S+$/.test(email)){ say('Digite um e-mail válido.'); $g('sbEmail').focus(); return; }
+        if((gmode === 'in' || gmode === 'up' || gmode === 'reset') && pass.length < 6){ say('A senha precisa ter pelo menos 6 caracteres.'); $g('sbPass').focus(); return; }
+        if((gmode === 'up' || gmode === 'reset') && pass !== pass2){ say('As duas senhas não são iguais.'); $g('sbPass2').focus(); return; }
+        busy(true);
+        try{
+          if(gmode === 'in'){ say('Entrando…', true); const {error} = await sb.auth.signInWithPassword({email, password: pass}); if(error) say(trMsg(error)); }
+          else if(gmode === 'up'){ say('Criando conta…', true); const {data, error} = await sb.auth.signUp({email, password: pass});
+            if(error) say(trMsg(error)); else if(!data.session) say('Conta criada, mas o Supabase pediu confirmação por e-mail. Confira sua caixa de entrada.', true); }
+          else if(gmode === 'forgot'){ say('Enviando…', true); const {error} = await sb.auth.resetPasswordForEmail(email, {redirectTo: location.origin + location.pathname});
+            if(error) say(trMsg(error)); else say('Se esse e-mail tiver conta, chega um link para criar uma senha nova. Olhe também o spam.', true); }
+          else if(gmode === 'reset'){ say('Salvando…', true); const {error} = await sb.auth.updateUser({password: pass});
+            if(error) say(trMsg(error)); else { history.replaceState(null, '', location.pathname); say('Senha trocada!', true); setTimeout(() => { resetDone && resetDone(); }, 600); } }
+        } finally { busy(false); }
+      });
     }
-    document.getElementById('sbMsg').textContent = msg;
-    document.getElementById('sbFields').hidden = !ready;
+    const T = {in:['Bem-vindo de volta','Entrar'], up:['Criar sua conta','Criar conta'], forgot:['Recuperar senha','Enviar link'], reset:['Escolha uma senha nova','Salvar nova senha']}[gmode];
+    const $g = id => document.getElementById(id);
+    $g('sbTitle').textContent = T[0]; $g('sbGo').textContent = T[1];
+    el.querySelectorAll('[data-gm]').forEach(b => b.setAttribute('aria-selected', b.dataset.gm === gmode));
+    el.querySelector('.lg-tabs').hidden = gmode === 'forgot' || gmode === 'reset';
+    $g('fEmail').hidden = gmode === 'reset';
+    $g('fPass').hidden = gmode === 'forgot';
+    $g('fPass2').hidden = !(gmode === 'up' || gmode === 'reset');
+    $g('sbPass').autocomplete = gmode === 'in' ? 'current-password' : 'new-password';
+    $g('sbForgot').hidden = gmode !== 'in'; $g('sbBack').hidden = gmode !== 'forgot';
+    const m = $g('sbMsg'); m.textContent = msg || (gmode === 'forgot' ? 'Digite o e-mail da sua conta.' : ''); m.classList.remove('ok');
+    if(!ready){ m.textContent = 'Falta configurar o Supabase em js/supabase-config.js.'; $g('sbGo').disabled = true; }
   }
+  let resetDone = null;
   const ungate = () => { const el = document.getElementById('fbGate'); if(el) el.remove(); };
 
   let user = null;
   const signedIn = new Promise(resolve => {
-    if(!ready){ document.addEventListener('DOMContentLoaded', () => gate('Falta configurar o Supabase em js/supabase-config.js.')); return; }
-    const done = s => { if(s && s.user){ user = s.user; ungate(); addLogout(); resolve(s.user); } else gate('Entre com seu e-mail e senha. Primeira vez? Preencha e toque em Criar conta.'); };
-    sb.auth.getSession().then(({data}) => done(data.session));
-    sb.auth.onAuthStateChange((ev, s) => { if(ev === 'SIGNED_OUT') location.reload(); else if(s && !user) done(s); });
+    if(!ready){ document.addEventListener('DOMContentLoaded', () => gate('', 'in')); return; }
+    let resolved = false;
+    const finish = s => { user = s.user; ungate(); resolved = true; resolve(s.user); };
+    const done = s => {
+      if(s && s.user){
+        if(recovering || gmode === 'reset'){ resetDone = () => finish(s); gate('', 'reset'); }
+        else finish(s);
+      } else gate('', 'in');
+    };
+    const show = f => document.body ? f() : document.addEventListener('DOMContentLoaded', f);
+    sb.auth.getSession().then(({data}) => show(() => done(data.session)));
+    sb.auth.onAuthStateChange((ev, s) => {
+      if(ev === 'SIGNED_OUT') location.reload();
+      else if(ev === 'PASSWORD_RECOVERY' && s){ show(() => { resetDone = () => { if(!resolved) finish(s); else ungate(); }; gate('', 'reset'); }); }
+      else if(s && !user && !resolved && gmode !== 'reset') show(() => done(s));
+    });
   });
   function addLogout(){}
 
