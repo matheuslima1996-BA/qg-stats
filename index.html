@@ -705,10 +705,10 @@ button:disabled{opacity:.4;cursor:default}
 <div class="toast" id="toast"><span id="toastTxt"></span><button id="undo">Desfazer</button></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="js/supabase-config.js?v=22"></script>
-<script src="js/login-fx.js?v=22"></script>
-<script src="js/mapas.js?v=22"></script>
-<script src="js/supabase-adapter.js?v=22"></script>
+<script src="js/supabase-config.js?v=23"></script>
+<script src="js/login-fx.js?v=23"></script>
+<script src="js/mapas.js?v=23"></script>
+<script src="js/supabase-adapter.js?v=23"></script>
 <script>
 {
 let ROSTER=['Mattz','Luizinho','Tony','V1nox','Dub','Faros','Jambo'];
@@ -1170,8 +1170,8 @@ function go(v){
   if(location.hash!=='#'+v&&!/type=recovery/.test(location.hash))history.replaceState(null,'','#'+v);
   window.scrollTo(0,0);
   if(v==='geral')requestAnimationFrame(()=>drawEvo(view()));
-  if(v==='mapas')renderMapas();
-  if(v==='agenda')renderAgenda();
+  if(v==='mapas')setTimeout(()=>{try{renderMapas()}catch(e){}});
+  if(v==='agenda')setTimeout(()=>{try{renderAgenda()}catch(e){}});
   if(v==='pessoal')requestAnimationFrame(()=>{try{renderPersonal();renderTraining()}catch(e){}});
   try{renderPend()}catch(e){}
 }
@@ -1256,18 +1256,53 @@ let trainWeek={};
 async function loadTrainWeek(){if(!sb)return;const {data,error}=await sb.rpc('team_training_week',{p_team:curTeam});trainWeek={};if(!error&&Array.isArray(data))data.forEach(r=>{trainWeek[r.name]=r.days});render()}
 
 /* ---------- mapas e funções ---------- */
-let mapSel='mirage';
+let mapSel='mirage',strats=[],stLoaded=false,stErr=false,stEdit=null;
+const canStrat=()=>isSuper||(!!adminTeam&&adminTeam===curTeam);
+async function loadStrats(){if(!sb)return;const {data,error}=await sb.from('team_strats').select('id,map,side,title,steps,link').eq('team',curTeam).order('created_at');
+  stLoaded=true;stErr=!!error;strats=!error&&Array.isArray(data)?data:[];if(curView==='mapas')renderMapas()}
+function stCard(x,own){const steps=Array.isArray(x.steps)?x.steps:[];
+  return `<section class="sec strat" style="--c:${x.side==='CT'?'var(--ct)':'var(--t)'}"><h3>${x.side==='CT'?'CT':'TR'} · ${esc(x.title)}</h3><ol>${steps.map(i=>`<li>${esc(i)}</li>`).join('')}</ol>
+  ${x.link&&/^https:\/\//.test(x.link)?`<p class="sub" style="margin-top:8px">Fonte: <a href="${esc(x.link)}" target="_blank" rel="noopener" style="color:var(--ct)">${esc(x.fonteNome||x.link.replace(/^https:\/\/(www\.)?/,'').split('/')[0])}</a></p>`:''}
+  ${own&&canStrat()?`<div class="save" style="margin-top:10px"><button type="button" data-sted="${esc(x.id)}">Editar</button><button type="button" data-stdel="${esc(x.id)}">Apagar</button></div>`:''}
+  ${!own&&canStrat()?`<div class="save" style="margin-top:10px"><button type="button" data-stimp="${esc(x.k)}">Adicionar ao time</button></div>`:''}</section>`}
 function renderMapas(){
   const M=window.QG_MAPAS||[];if(!M.length)return;
   $('mTabs').innerHTML=M.map(m=>`<button type="button" data-map="${m.id}" aria-pressed="${m.id===mapSel}">${m.nome}</button>`).join('');
   const m=M.find(x=>x.id===mapSel)||M[0];
-  $('mBody').innerHTML=`<div class="mhead2"><div><h2 style="font-size:26px">${m.nome}</h2><p>${m.ideia}</p></div><a class="ext" href="https://csnades.gg/${m.id}" target="_blank" rel="noopener">Ver lineups no csnades.gg ↗</a></div>
-  <div class="mgrid">${m.tr.map(x=>`<section class="sec strat" style="--c:var(--t)"><h3>TR · ${x.t}</h3><ol>${x.p.map(i=>`<li>${i}</li>`).join('')}</ol></section>`).join('')}
-  <section class="sec strat" style="--c:var(--ct)"><h3>CT · Setup básico</h3><ol>${m.ct.map(i=>`<li>${i}</li>`).join('')}</ol></section>
-  <section class="sec strat" style="--c:var(--ok)"><h3>Utilitária para aprender primeiro</h3><ol>${m.util.map(i=>`<li>${i}</li>`).join('')}</ol><p class="sub" style="margin-top:10px">Os vídeos de como jogar cada uma estão no csnades.gg (link acima).</p></section></div>`;
+  const mine=strats.filter(x=>x.map===m.id);
+  const sug=(m.sug||[]).map((x,i)=>({k:m.id+'|'+i,side:x.lado,title:x.titulo,steps:x.passos,link:x.fonte[1],fonteNome:x.fonte[0]}));
+  const ed=stEdit?strats.find(x=>x.id===stEdit):null;
+  $('mBody').innerHTML=`<div class="mhead2"><div><h2 style="font-size:26px">${m.nome}</h2><p>Estratégias do time em cima; embaixo, sugestões tiradas de guias públicos (cada uma com a fonte).</p></div><a class="ext" href="https://csnades.gg/${m.id}" target="_blank" rel="noopener">Ver lineups no csnades.gg ↗</a></div>
+  <h3 style="font-size:18px;margin-bottom:8px">Estratégias do time</h3>
+  ${stErr?'<p class="sub">Rode o SQL das estratégias no Supabase para ativar esta parte.</p>':''}
+  <div class="mgrid">${mine.map(x=>stCard(x,true)).join('')||'<p class="sub">Nenhuma estratégia do time neste mapa ainda.'+(canStrat()?' Crie uma abaixo ou importe uma sugestão.':' O admin do time cadastra aqui.')+'</p>'}</div>
+  ${canStrat()&&!stErr?`<form class="sec" id="stForm" style="margin-top:14px;--c:var(--ok)"><h2>${ed?'Editar estratégia':'Nova estratégia'}</h2>
+    <div class="pform" style="grid-template-columns:140px minmax(0,1fr)"><label class="f">Lado<select name="side"><option value="TR"${ed&&ed.side==='TR'?' selected':''}>TR</option><option value="CT"${ed&&ed.side==='CT'?' selected':''}>CT</option></select></label>
+    <label class="f">Título<input name="title" required maxlength="80" value="${ed?esc(ed.title):''}" placeholder="Ex.: Execução A com 3 smokes"></label>
+    <label class="f full">Passos (um por linha)<textarea name="steps" required rows="5" placeholder="Smoke CT, Jungle e Stairs&#10;3 pela Rampa e 2 pelo Palácio&#10;...">${ed?esc((ed.steps||[]).join('\n')):''}</textarea></label>
+    <label class="f full">Link de referência (opcional)<input name="link" type="url" placeholder="https://..." value="${ed&&ed.link?esc(ed.link):''}"></label></div>
+    <div class="save"><button class="go" type="submit">${ed?'Salvar alterações':'Adicionar estratégia'}</button>${ed?'<button type="button" id="stCancel">Cancelar</button>':''}<span class="msg" id="stMsg"></span></div></form>`:''}
+  <h3 style="font-size:18px;margin:22px 0 8px">Sugestões pesquisadas</h3>
+  <div class="mgrid">${sug.map(x=>stCard(x,false)).join('')}</div>`;
   $('roles').innerHTML=(window.QG_FUNCOES||[]).map(f=>`<div><b>${f.nome}</b>${f.d}</div>`).join('');
 }
-$('mTabs').addEventListener('click',e=>{const b=e.target.closest('[data-map]');if(!b)return;mapSel=b.dataset.map;renderMapas()});
+$('mTabs').addEventListener('click',e=>{const b=e.target.closest('[data-map]');if(!b)return;mapSel=b.dataset.map;stEdit=null;renderMapas()});
+$('mBody').addEventListener('click',async e=>{
+  const ed=e.target.dataset.sted,dl=e.target.dataset.stdel,im=e.target.dataset.stimp;
+  if(e.target.id==='stCancel'){stEdit=null;renderMapas();return}
+  if(ed){stEdit=ed;renderMapas();$('stForm').scrollIntoView({block:'center'});return}
+  if(dl){const {error}=await sb.from('team_strats').delete().eq('id',dl);if(error){showToast('Não consegui apagar: '+rpcErr(error),null);return}loadStrats();return}
+  if(im){const [mid,i]=im.split('|'),m=(window.QG_MAPAS||[]).find(x=>x.id===mid),x=m&&m.sug[+i];if(!x)return;e.target.disabled=true;
+    const {error}=await sb.from('team_strats').insert({team:curTeam,map:mid,side:x.lado,title:x.titulo,steps:x.passos,link:x.fonte[1]});
+    if(error){showToast('Não consegui adicionar: '+rpcErr(error),null);e.target.disabled=false;return}showToast('Estratégia adicionada ao time',null);loadStrats()}
+});
+$('mBody').addEventListener('submit',async e=>{if(e.target.id!=='stForm')return;e.preventDefault();const f=e.target;
+  const steps=f.steps.value.split('\n').map(x=>x.trim()).filter(Boolean).slice(0,15);const link=f.link.value.trim();
+  if(link&&!/^https:\/\//.test(link)){$('stMsg').textContent='O link precisa começar com https://';return}
+  const row={team:curTeam,map:mapSel,side:f.side.value,title:f.title.value.trim().slice(0,80),steps,link:link||null};
+  $('stMsg').textContent='Salvando…';
+  const {error}=stEdit?await sb.from('team_strats').update({side:row.side,title:row.title,steps:row.steps,link:row.link,updated_at:new Date().toISOString()}).eq('id',stEdit):await sb.from('team_strats').insert(row);
+  if(error){$('stMsg').textContent='Não consegui salvar: '+rpcErr(error);return}stEdit=null;loadStrats()});
 
 /* ---------- agenda ---------- */
 const AG_DAYS=['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'],AG_SLOTS=['Manhã','Tarde','18–21h','21–00h','Madrugada'];
@@ -1406,7 +1441,7 @@ function applyTeam(force){
   render();
 }
 $('teamSel').addEventListener('change',e=>{try{localStorage.setItem('qg.team',e.target.value)}catch(_){}
-  curTeam=e.target.value;applyTeam(true);loadAccounts();loadTrainWeek();loadAgenda()});
+  curTeam=e.target.value;applyTeam(true);loadAccounts();loadTrainWeek();loadAgenda();loadStrats()});
 /* ---------- início ---------- */
 buildForm(null);
 setData(local.get());
@@ -1418,7 +1453,7 @@ setData(local.get());
   mode='db';$('status').textContent='Carregando partidas do time…';
   try{const ai=await sb.rpc('admin_info');if(!ai.error&&ai.data){isSuper=!!ai.data.super;adminTeam=ai.data.team||null;isAdm=isSuper||!!adminTeam}else{isAdm=!!(await u.isOwner());isSuper=isAdm}}catch(e){isAdm=false}
   try{myUid=await u.id()}catch(e){}myEmail=window.redondoEmail?window.redondoEmail():'';renderMe();
-  canReg=isAdm;applyTeam();applyReg();loadAdmins();loadFreeNames();loadRoster();loadPersonal();loadTraining();loadTrainWeek();loadAgenda();
+  canReg=isAdm;applyTeam();applyReg();loadAdmins();loadFreeNames();loadRoster();loadPersonal();loadTraining();loadTrainWeek();loadAgenda();loadStrats();
   const timer=setTimeout(()=>{$('status').textContent='O banco está demorando para responder. Tente recarregar a página.'},10000);
   db.collection('peer').onSnapshot(snap=>{peers=snap.docs.map(d=>d.data());buildAgg();render()},()=>{});
   db.collection('team_matches').onSnapshot(snap=>{clearTimeout(timer);setData(snap.docs.map(d=>({...d.data(),id:d.id})).filter(m=>m&&m.p&&typeof m.p==='object'))},
