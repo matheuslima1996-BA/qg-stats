@@ -391,7 +391,7 @@ button:disabled{opacity:.4;cursor:default}
       </section>
     </div>
     <div class="g-2w">
-      <section class="sec" style="--c:var(--t)"><h2>Medalhas da semana</h2><p class="sub">Últimos 7 dias. Individuais por diversão, coletivas para todo mundo conquistar junto.</p><div class="medals" id="medals"></div></section>
+      <section class="sec" style="--c:var(--t)"><h2>Medalhas da semana</h2><p class="sub">Últimos 7 dias. Individuais por diversão (médias por partida, com 2+ jogos na semana), coletivas para todo mundo conquistar junto.</p><div class="medals" id="medals"></div></section>
       <section class="sec" style="--c:var(--ct)"><h2>Resumo da semana</h2><pre class="sum" id="sum"></pre><div class="save" style="margin-top:10px"><a class="wa" id="sumWa" href="#" target="_blank" rel="noopener">Mandar no WhatsApp</a><button type="button" id="sumCopy">Copiar</button></div></section>
     </div>
     <div class="g-3" id="time">
@@ -735,10 +735,10 @@ button:disabled{opacity:.4;cursor:default}
 <div class="toast" id="toast"><span id="toastTxt"></span><button id="undo">Desfazer</button></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="js/supabase-config.js?v=31"></script>
-<script src="js/login-fx.js?v=31"></script>
-<script src="js/mapas.js?v=31"></script>
-<script src="js/supabase-adapter.js?v=31"></script>
+<script src="js/supabase-config.js?v=32"></script>
+<script src="js/login-fx.js?v=32"></script>
+<script src="js/mapas.js?v=32"></script>
+<script src="js/supabase-adapter.js?v=32"></script>
 <script>
 {
 let ROSTER=['Mattz','Luizinho','Tony','V1nox','Dub','Faros','Jambo'];
@@ -1413,7 +1413,7 @@ const MEDAL=(c,ic)=>`<svg width="38" height="38" viewBox="0 0 40 40" aria-hidden
 function weekRange(){const d=new Date();d.setDate(d.getDate()-7);const cut=d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());const d2=new Date();d2.setDate(d2.getDate()-14);const cut2=d2.getFullYear()+'-'+pad(d2.getMonth()+1)+'-'+pad(d2.getDate());return [cut,cut2]}
 function renderWeek(allMs){
   const [cut,cut2]=weekRange(),wk=allMs.filter(m=>m.date>cut),prev=allMs.filter(m=>m.date>cut2&&m.date<=cut);
-  const tot=n=>{let k=0,a=0,j=0,ad=[];wk.forEach(m=>{const p=m.p[n];if(p){k+=p.k;a+=p.a;j++;if(p.adr!=null)ad.push(p.adr)}});return {k,a,j,adr:ad.length>=2?avg(ad):null}};
+  const tot=n=>{let k=0,a=0,j=0,ad=[];wk.forEach(m=>{const p=m.p[n];if(p){k+=p.k;a+=p.a;j++;if(p.adr!=null)ad.push(p.adr)}});return {k,a,j,adr:ad.length>=2?avg(ad):null,mk:j>=2?k/j:null,ma:j>=2?a/j:null}};
   const T=ROSTER.map(n=>[n,tot(n)]);
   const top=(f,min)=>{const c=T.filter(([n,t])=>f(t)!=null&&f(t)>(min||0)).sort((a,b)=>f(b[1])-f(a[1]));return c.length?c[0]:null};
   const evo=ROSTER.map(n=>[n,weekEvo(allMs,n)]).filter(x=>x[1]!=null&&x[1]>=1).sort((a,b)=>b[1]-a[1])[0];
@@ -1423,8 +1423,8 @@ function renderWeek(allMs){
   const allTrain=ROSTER.length>0&&ROSTER.every(n=>(trainWeek[n]||0)>=3);
   const pres=wk.some(m=>Object.keys(m.p).length>=5);
   const ind=[
-    ['Mais kills','K',top(t=>t.k),x=>`${x[1].k} kills`],
-    ['Rei das assistências','A',top(t=>t.a),x=>`${x[1].a} assistências`],
+    ['Média de kills','K',top(t=>t.mk),x=>`${x[1].mk.toFixed(1)} kills por partida (${x[1].j} jogos)`],
+    ['Média de assistências','A',top(t=>t.ma),x=>`${x[1].ma.toFixed(1)} assist. por partida (${x[1].j} jogos)`],
     ['Mais dano por round','D',top(t=>t.adr),x=>`ADR ${Math.round(x[1].adr)}`],
     ['Maior evolução','↑',evo,x=>`+${x[1].toFixed(0)} pts vs ele mesmo`],
     ['Mais dedicado no treino','T',trn&&trn[1]>0?trn:null,x=>`${x[1]}/7 dias`],
