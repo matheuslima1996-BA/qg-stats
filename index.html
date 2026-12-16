@@ -600,7 +600,8 @@ button:disabled{opacity:.4;cursor:default}
           <h3 style="font-size:16px;margin-top:16px">Nota individual das últimas partidas</h3>
           <svg class="chart" id="pEvo" height="160" role="img" aria-label="Evolução pessoal"></svg>
           <h3 style="font-size:16px;margin-top:12px">Como você se vê × como o time te vê</h3>
-          <p class="sub" style="margin-top:2px">Sua autoavaliação média (dourado) ao lado da média que os colegas te deram nas partidas do time (azul).</p>
+          <p class="sub" style="margin-top:2px">Sua autoavaliação média ao lado da média que os colegas te deram nas partidas do time.</p>
+          <div class="cmplg"><span><i style="background:var(--t)"></i>Você (autoavaliação)</span><span><i style="background:var(--ct)"></i>Time (média dos colegas)</span></div>
           <div id="pCmp" style="margin-top:6px"></div>
         </section>
         <section class="sec" style="--c:var(--mute);margin-top:14px">
@@ -723,6 +724,10 @@ button:disabled{opacity:.4;cursor:default}
 .ctip[hidden]{display:none}.ctip>b{color:var(--ink);font-family:"Chakra Petch",sans-serif}.ctip .tr-V{color:#7bd88f}.ctip .tr-D{color:#ff6b5a}.ctip .tr-E{color:#c9d1db}
 .ctip .tl{display:grid;grid-template-columns:10px 1fr auto;gap:2px 8px;align-items:center;margin-top:5px}.ctip .tl i{width:10px;height:10px;border-radius:50%}.ctip .tl b{color:var(--ink);font-family:"Chakra Petch",sans-serif}.ctip .tl small{grid-column:2/4;color:var(--mute);font-size:11.5px;margin-top:-3px}
 #evo{touch-action:pan-y;cursor:crosshair}
+
+.cmplg{display:flex;gap:16px;flex-wrap:wrap;margin:8px 0 2px;font-size:13px;color:#c9d1db}.cmplg span{display:flex;align-items:center;gap:6px}.cmplg i{width:14px;height:8px;border-radius:2px}
+.cmp{grid-template-columns:120px minmax(0,1fr) 150px}.cmp .cv{display:flex;flex-direction:column;align-items:flex-end;line-height:1.25}.cmp .cv em{font-style:normal;font:600 13px "Chakra Petch",sans-serif}.cmp .cv small{font-size:11px;color:var(--mute);font-weight:400;font-family:inherit}
+@media(max-width:560px){.cmp{grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;padding:7px 0}.cmp>span:first-child{grid-row:1;grid-column:1}.cmp .cv{grid-row:1;grid-column:2;flex-direction:row;gap:10px;align-items:baseline}.cmp .cv small{display:none}.cmp .bars{grid-row:2;grid-column:1/3}}
 </style>
 <div class="pf" id="pf" hidden role="dialog" aria-modal="true" aria-labelledby="pfName">
   <div class="pf-box" id="pfBox">
@@ -740,10 +745,10 @@ button:disabled{opacity:.4;cursor:default}
 <div class="toast" id="toast"><span id="toastTxt"></span><button id="undo">Desfazer</button></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="js/supabase-config.js?v=33"></script>
-<script src="js/login-fx.js?v=33"></script>
-<script src="js/mapas.js?v=33"></script>
-<script src="js/supabase-adapter.js?v=33"></script>
+<script src="js/supabase-config.js?v=34"></script>
+<script src="js/login-fx.js?v=34"></script>
+<script src="js/mapas.js?v=34"></script>
+<script src="js/supabase-adapter.js?v=34"></script>
 <script>
 {
 let ROSTER=['Mattz','Luizinho','Tony','V1nox','Dub','Faros','Jambo'];
@@ -1505,7 +1510,7 @@ function renderPersonal(){
   svg.setAttribute('viewBox',`0 0 ${Wd} ${H}`);
   const selfAvg=CRIT.map((_,i)=>avgN(l.map(x=>Array.isArray(x.self)?x.self[i]:null)));
   const tm=myName&&!sample?stats(matches,myName):null;
-  $('pCmp').innerHTML=CRIT.map((c,i)=>{const a=selfAvg[i],b=tm?tm.c[i]:null;return `<div class="cmp"><span>${c}</span><span class="bars"><i style="--bc:var(--t)"><b style="width:${(a||0)*10}%"></b></i><i style="--bc:var(--ct)"><b style="width:${(b||0)*10}%"></b></i></span><span>${fmtC(a)} · ${fmtC(b)}</span></div>`}).join('');
+  $('pCmp').innerHTML=CRIT.map((c,i)=>{const a=selfAvg[i],b=tm?tm.c[i]:null;const df=a!=null&&b!=null?b-a:null;return `<div class="cmp"><span>${c}</span><span class="bars"><i style="--bc:var(--t)" data-tip="${esc(c+' · Você: '+fmtC(a))}"><b style="width:${(a||0)*10}%"></b></i><i style="--bc:var(--ct)" data-tip="${esc(c+' · Time: '+fmtC(b))}"><b style="width:${(b||0)*10}%"></b></i></span><span class="cv"><em style="color:var(--t)">Você ${fmtC(a)}</em><em style="color:var(--ct)">Time ${fmtC(b)}</em>${df!=null&&Math.abs(df)>=.5?`<small>${df>0?'o time te vê melhor':'você se vê melhor'}</small>`:''}</span></div>`}).join('');
   $('pList').innerHTML=l.length?l.slice().reverse().map(x=>{const r=x.us>x.them?'V':x.us<x.them?'D':'E';return `<div class="hi ${r}"><span class="r">${r==='V'?'W':r==='D'?'L':'T'}</span><span><b>${esc(x.map)} · ${x.us}–${x.them}</b><small>${esc(x.mode)} · ${esc(x.with||'')} · ${fdate(x.date)} · ${x.k}/${x.a}/${x.d}${x.adr!=null?' · '+x.adr+' ADR':''}</small>${x.note?`<small style="color:#c9d1db">“${esc(x.note)}”</small>`:''}</span><span class="mvp">${notaRaw(x,null)}</span><span class="act"><button type="button" data-pdel="${esc(x.id)}">Apagar</button></span></div>`}).join(''):'<p class="sub">Nenhuma partida pessoal ainda. Registre ao lado.</p>';
 }
 $('pf2').addEventListener('submit',async e=>{
