@@ -415,7 +415,7 @@ button:disabled{opacity:.4;cursor:default}
     </section>
     <section class="sec" id="cardSec" style="--c:var(--t);margin-top:14px">
       <div class="sghead" style="margin:0"><h2>Card do jogador</h2><div class="sgfil" id="cardPer"></div></div>
-      <p class="sub">Uma figurinha do jogador selecionado acima, com atributos da partida e da avaliação dos colegas.</p>
+      <p class="sub">A figurinha de cada jogador do time, com atributos das partidas e da avaliação dos colegas. Só partidas do time; muda sozinha a cada mês.</p>
       <div id="pCard"></div>
     </section>
   </div>
@@ -802,6 +802,11 @@ button:disabled{opacity:.4;cursor:default}
 @keyframes rpop{from{transform:scale(.85);opacity:0}to{transform:none;opacity:1}}@media(prefers-reduced-motion:reduce){.ric,.rbig{animation:none}}
 .rend{cursor:default}.rend svg{width:min(300px,100%);height:auto;border-radius:14px;box-shadow:0 14px 40px rgba(0,0,0,.5)}
 .rnav{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px 16px;color:#8b96a5;font:600 13px "Chakra Petch",sans-serif}
+
+.cardgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:18px;margin-top:12px}
+.cg{margin:0;display:flex;flex-direction:column;align-items:center;gap:8px}.cg svg{width:100%;max-width:240px;height:auto;filter:drop-shadow(0 12px 24px rgba(0,0,0,.45))}
+.cg figcaption{display:flex;flex-direction:column;align-items:center;gap:4px}.cg small{font-size:11px;color:var(--mute)}
+.cg button{background:var(--panel2);border:1px solid var(--line);color:var(--ink);border-radius:6px;padding:0 14px;min-height:36px;font:600 13px "Chakra Petch",sans-serif;cursor:pointer}
 </style>
 <div class="pf" id="pf" hidden role="dialog" aria-modal="true" aria-labelledby="pfName">
   <div class="pf-box" id="pfBox">
@@ -1783,7 +1788,8 @@ setData(local.get());
     if (per === 'mes') { const m = all.filter(x => x.date.slice(0, 7) === ym); if (m.length >= 2) { E = m; label = MES3[+ym.slice(5) - 1] + '/' + ym.slice(0, 4); } else label = 'Geral'; }
     return { s: summarize(E), label, few: per === 'mes' && E === all, any: all.length };
   }
-  function cardSVG(n, cd, img) {
+  let cardUid = 0;
+  function cardSVG(n, cd, img) { const u = 'q' + (++cardUid);
     const s = cd.s, c = COL[n] || '#e5533d', ovr = s.nota != null ? cap(s.nota) : '–';
     const at = [['MIR', s.kd != null ? cap(s.kd * 55) : null], ['DAN', s.adr != null ? cap(s.adr) : null], ['AST', s.apm != null ? cap(s.apm * 18) : null],
       ...['COM', 'UTI', 'POS', 'TRD', 'MEN'].map((l, i) => [l, s.cr[i] != null ? cap(s.cr[i] * 10) : null])];
@@ -1791,12 +1797,12 @@ setData(local.get());
     const ini = (n.match(/[A-Za-zÀ-ú0-9]/g) || ['?']).slice(0, 2).join('').toUpperCase();
     const cell = (l, v, i) => { const x = i % 2 ? 176 : 44, y = 300 + Math.floor(i / 2) * 24; return `<text x="${x}" y="${y}" font-size="19" font-weight="800" fill="#fff" font-family="Chakra Petch,Arial,sans-serif">${v == null ? '–' : v}</text><text x="${x + 38}" y="${y}" font-size="14" font-weight="700" fill="rgba(255,255,255,.7)" font-family="Chakra Petch,Arial,sans-serif">${l}</text>`; };
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 440" width="300" height="440" role="img" aria-label="Card de ${xesc(n)}">
-<defs><linearGradient id="cg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c}"/><stop offset=".55" stop-color="#1a1d24"/><stop offset="1" stop-color="#0e1116"/></linearGradient>
-<clipPath id="cc"><path d="M20 0H280L300 20V398L150 440L0 398V20Z"/></clipPath><clipPath id="av"><circle cx="196" cy="112" r="62"/></clipPath></defs>
-<g clip-path="url(#cc)"><rect width="300" height="440" fill="url(#cg)"/>
+<defs><linearGradient id="cg${u}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c}"/><stop offset=".55" stop-color="#1a1d24"/><stop offset="1" stop-color="#0e1116"/></linearGradient>
+<clipPath id="cc${u}"><path d="M20 0H280L300 20V398L150 440L0 398V20Z"/></clipPath><clipPath id="av${u}"><circle cx="196" cy="112" r="62"/></clipPath></defs>
+<g clip-path="url(#cc${u})"><rect width="300" height="440" fill="url(#cg${u})"/>
 <path d="M0 250L300 170V440H0Z" fill="rgba(0,0,0,.25)"/>
 <circle cx="196" cy="112" r="66" fill="rgba(255,255,255,.12)"/>
-${img ? `<image href="${img}" x="134" y="50" width="124" height="124" clip-path="url(#av)" preserveAspectRatio="xMidYMid slice"/>` : `<circle cx="196" cy="112" r="62" fill="rgba(0,0,0,.35)"/><text x="196" y="129" text-anchor="middle" font-size="46" font-weight="800" fill="#fff" font-family="Chakra Petch,Arial,sans-serif">${xesc(ini)}</text>`}
+${img ? `<image href="${img}" x="134" y="50" width="124" height="124" clip-path="url(#av${u})" preserveAspectRatio="xMidYMid slice"/>` : `<circle cx="196" cy="112" r="62" fill="rgba(0,0,0,.35)"/><text x="196" y="129" text-anchor="middle" font-size="46" font-weight="800" fill="#fff" font-family="Chakra Petch,Arial,sans-serif">${xesc(ini)}</text>`}
 <text x="30" y="82" font-size="54" font-weight="800" fill="#fff" font-family="Chakra Petch,Arial,sans-serif">${ovr}</text>
 <text x="32" y="106" font-size="14" font-weight="700" fill="#fff" font-family="Chakra Petch,Arial,sans-serif">${xesc((s.role || '—').toUpperCase())}</text>
 <text x="150" y="220" text-anchor="middle" font-size="${fs}" font-weight="800" fill="#fff" font-family="Chakra Petch,Arial,sans-serif">${xesc(n.toUpperCase())}</text>
@@ -1826,11 +1832,13 @@ ${at.map((x, i) => cell(x[0], x[1], i)).join('')}
   }
   function perBtns(cur, attr) { return ['mes', 'geral'].map(p => `<button type="button" ${attr}="${p}" aria-pressed="${cur === p}">${p === 'mes' ? 'Este mês' : 'Geral'}</button>`).join(''); }
   function renderPlayerCard() {
-    const box = $('pCard'); if (!box) return; const n = pSel;
+    const box = $('pCard'); if (!box) return;
     $('cardPer').innerHTML = perBtns(cardPer, 'data-cper');
-    const cd = cardData(n, cardPer, false);
-    if (!cd.any) { box.innerHTML = `<p class="sub">${xesc(n)} ainda não tem partidas do time registradas.</p>`; return; }
-    box.innerHTML = `<div class="qgcard">${cardSVG(n, cd, n === myName ? avData : null)}<div class="qgcard-side">${cd.few ? '<p class="sub">Menos de 2 partidas neste mês: mostrando o geral.</p>' : ''}<p class="sub">Só partidas do time. Muda sozinho a cada mês.</p>${cardLegend}<div class="save"><button type="button" class="go" data-cdl="p">Salvar imagem</button></div></div></div>`;
+    const list = ROSTER.map(n => [n, cardData(n, cardPer, false)]).filter(([, cd]) => cd.any);
+    const none = ROSTER.filter(n => !list.some(([m]) => m === n));
+    if (!list.length) { box.innerHTML = '<p class="sub">Os cards aparecem depois das primeiras partidas do time.</p>'; return; }
+    box.innerHTML = `<div class="cardgrid">${list.map(([n, cd]) => `<figure class="cg">${cardSVG(n, cd, n === myName ? avData : null)}<figcaption>${cd.few && cardPer === 'mes' ? '<small>poucos jogos no mês: geral</small>' : ''}<button type="button" data-cdl="p" data-cdn="${xesc(n)}">Salvar imagem</button></figcaption></figure>`).join('')}</div>
+      ${none.length ? `<p class="sub" style="margin-top:10px">Sem partidas ainda: ${none.map(xesc).join(', ')}.</p>` : ''}${cardLegend}`;
   }
   function renderMyCard() {
     const box = $('myCard'); if (!box) return;
@@ -1846,7 +1854,7 @@ ${at.map((x, i) => cell(x[0], x[1], i)).join('')}
     if (t.dataset && t.dataset.cper) { cardPer = t.dataset.cper; renderPlayerCard(); return; }
     if (t.dataset && t.dataset.mcper) { myCardPer = t.dataset.mcper; renderMyCard(); return; }
     if (t.dataset && t.dataset.cdl) {
-      const me = t.dataset.cdl === 'me', n = me ? myName : pSel, cd = cardData(n, me ? myCardPer : cardPer, me);
+      const me = t.dataset.cdl === 'me', n = me ? myName : (t.dataset.cdn || pSel), cd = cardData(n, me ? myCardPer : cardPer, me);
       svgToPng(cardSVG(n, cd, n === myName ? avData : null), 'card-' + n.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '-' + ymNow() + '.png', 300, 440); return;
     }
     if (t.id === 'retroBtn' || t.id === 'pfRetro') { if (t.id === 'pfRetro' && typeof closeProfile === 'function') closeProfile(); openRetro(); }
