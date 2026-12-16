@@ -413,6 +413,11 @@ button:disabled{opacity:.4;cursor:default}
         <div class="sec" style="background:var(--panel2)"><h2 id="drTitle" style="font-size:18px">Treino recomendado</h2><p class="sub" id="drSub"></p><div class="tip" id="ptip"></div><div class="drills" id="drills"></div></div>
       </div>
     </section>
+    <section class="sec" id="cardSec" style="--c:var(--t);margin-top:14px">
+      <div class="sghead" style="margin:0"><h2>Card do jogador</h2><div class="sgfil" id="cardPer"></div></div>
+      <p class="sub">Uma figurinha do jogador selecionado acima, com atributos da partida e da avaliação dos colegas.</p>
+      <div id="pCard"></div>
+    </section>
   </div>
 
   <div class="view" data-view="avaliar" hidden>
@@ -591,6 +596,18 @@ button:disabled{opacity:.4;cursor:default}
         </div>
       </div>
     </section>
+    <div class="retro-cta"><div><b>🎬 Sua retrospectiva</b><span class="sub">Seu mês ou seu ano em telas, no estilo "Wrapped". Dá para salvar a imagem no final.</span></div><button type="button" class="go" id="retroBtn">Ver retrospectiva</button></div>
+    <div class="g-pes eq" style="margin-bottom:14px">
+      <section class="sec" style="--c:var(--t)">
+        <div class="sghead" style="margin:0"><h2>Meu card</h2><div class="sgfil" id="myCardPer"></div></div>
+        <div id="myCard" style="margin-top:10px"></div>
+      </section>
+      <section class="sec" style="--c:var(--ok)">
+        <div class="sghead" style="margin:0"><h2>Conquistas <span class="lock"><svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2" fill="currentColor"/><path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2.5"/></svg>só você vê</span></h2><span class="achcnt" id="achCnt"></span></div>
+        <p class="sub">Ficam para sempre. Passe o mouse (ou toque) para ver como conquistar cada uma.</p>
+        <div id="achBox"></div>
+      </section>
+    </div>
     <div class="g-pes eq" style="margin-bottom:14px">
       <section class="sec" style="--c:var(--ct)">
         <h2>Meta da semana <span class="lock"><svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2" fill="currentColor"/><path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2.5"/></svg>só você vê</span></h2>
@@ -764,6 +781,27 @@ button:disabled{opacity:.4;cursor:default}
 .stc .stw{color:#e8b4a8;font-size:13.5px}
 .stc .stbody.clip{max-height:480px;overflow:hidden;-webkit-mask-image:linear-gradient(#000 75%,transparent);mask-image:linear-gradient(#000 75%,transparent)}
 .stmore{margin-top:6px;background:none;border:0;color:var(--ct);font:700 13px "Chakra Petch",sans-serif;cursor:pointer;padding:6px 0;min-height:36px}
+
+.retro-cta{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:14px;padding:16px 20px;border-radius:12px;border:1px solid var(--line);background:linear-gradient(110deg,color-mix(in srgb,var(--t) 28%,transparent),var(--panel) 60%)}
+.retro-cta b{display:block;font:700 20px "Chakra Petch",sans-serif}.retro-cta .sub{display:block;margin-top:2px}
+.qgcard{display:flex;gap:22px;align-items:flex-start;flex-wrap:wrap}.qgcard>svg{width:min(300px,100%);height:auto;flex:none;filter:drop-shadow(0 14px 30px rgba(0,0,0,.5))}
+.qgcard-side{flex:1;min-width:200px}.qgleg{font-size:12.5px;margin-top:8px}
+.achcnt{font:700 14px "Chakra Petch",sans-serif;color:var(--ok)}
+.achg{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px;margin-top:10px}
+.ach{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px;padding:12px 6px 10px;border-radius:10px;background:var(--panel2);border:1px solid var(--line);cursor:help}
+.ach .ai{font-size:28px;filter:grayscale(1);opacity:.35}.ach b{font:700 12.5px "Chakra Petch",sans-serif;color:var(--mute);line-height:1.2}.ach small{font-size:11px;color:var(--mute)}
+.ach.on{border-color:color-mix(in srgb,var(--ok) 55%,transparent);background:color-mix(in srgb,var(--ok) 10%,var(--panel2))}.ach.on .ai{filter:none;opacity:1}.ach.on b{color:var(--ink)}.ach.on small{color:var(--ok)}
+.ach .ap{display:block;width:80%;height:4px;border-radius:2px;background:var(--line);margin-top:4px;overflow:hidden}.ach .ap em{display:block;height:100%;background:var(--ok)}
+.retro{position:fixed;inset:0;z-index:150;background:rgba(5,6,9,.92);display:flex;align-items:center;justify-content:center;padding:16px}.retro[hidden]{display:none}
+.rbox{width:min(440px,100%);height:min(720px,100%);display:flex;flex-direction:column;border-radius:18px;overflow:hidden;background:radial-gradient(120% 80% at 0% 0%,color-mix(in srgb,var(--rc) 55%,transparent),transparent 60%),linear-gradient(160deg,#1a1d24,#0e1116);border:1px solid var(--line)}
+.rtop{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:14px 16px 0}.rdots{display:flex;gap:4px;width:100%}.rdots i{flex:1;height:4px;border-radius:2px;background:rgba(255,255,255,.18)}.rdots i.on{background:#fff}
+.rper{display:flex;gap:6px;flex:1;flex-wrap:wrap}.rper button{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);color:#c9d1db;border-radius:999px;padding:6px 12px;font:600 12.5px "Chakra Petch",sans-serif;cursor:pointer;min-height:34px}.rper button[aria-pressed=true]{background:#fff;color:#111}
+.rx{background:none;border:0;color:#fff;font-size:20px;cursor:pointer;min-width:44px;min-height:44px}
+.rslide{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px 26px;cursor:pointer;overflow:auto}
+.ric{font-size:56px;margin-bottom:10px;animation:rpop .4s ease}.rbig{font:800 clamp(40px,11vw,64px)/1.05 "Chakra Petch",sans-serif;color:#fff;animation:rpop .45s ease}.rlab{font:700 18px "Chakra Petch",sans-serif;color:#c9d1db;margin-top:8px;text-transform:uppercase;letter-spacing:.06em}.rsub{color:#c9d1db;font-size:15px;margin-top:14px;max-width:340px;line-height:1.5}
+@keyframes rpop{from{transform:scale(.85);opacity:0}to{transform:none;opacity:1}}@media(prefers-reduced-motion:reduce){.ric,.rbig{animation:none}}
+.rend{cursor:default}.rend svg{width:min(300px,100%);height:auto;border-radius:14px;box-shadow:0 14px 40px rgba(0,0,0,.5)}
+.rnav{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px 16px;color:#8b96a5;font:600 13px "Chakra Petch",sans-serif}
 </style>
 <div class="pf" id="pf" hidden role="dialog" aria-modal="true" aria-labelledby="pfName">
   <div class="pf-box" id="pfBox">
@@ -775,7 +813,7 @@ button:disabled{opacity:.4;cursor:default}
     <input type="file" accept="image/*" id="pfFile" hidden>
     <p class="msg" id="pfMsg" style="margin:10px 0 0"></p>
     <div id="pfBody"></div>
-    <div class="pf-foot"><button type="button" id="pfPhoto">Alterar foto</button><button type="button" id="pfNotif" hidden>Ativar avisos no navegador</button><button type="button" id="logout" class="danger">Sair da conta</button></div>
+    <div class="pf-foot"><button type="button" id="pfRetro">🎬 Retrospectiva</button><button type="button" id="pfPhoto">Alterar foto</button><button type="button" id="pfNotif" hidden>Ativar avisos no navegador</button><button type="button" id="logout" class="danger">Sair da conta</button></div>
   </div>
 </div>
 <div class="toast" id="toast"><span id="toastTxt"></span><button id="undo">Desfazer</button></div>
@@ -867,6 +905,7 @@ function weekEvo(ms,n){
 }
 function render(){
   if($('pf')&&!$('pf').hidden)setTimeout(renderProfile);
+  if(window.qgExtras)setTimeout(window.qgExtras);
   if(typeof curView!=='undefined'&&curView==='pessoal'&&typeof pmLoaded!=='undefined'&&pmLoaded)setTimeout(()=>{try{renderPersonal()}catch(e){}});
   if($('pend'))renderPend();
   const ms=view(),all=ROSTER.map(n=>stats(ms,n));renderRate();
@@ -1314,7 +1353,7 @@ async function loadTraining(){
   const {data,error}=await sb.from('personal_training').select('plan,log,share').maybeSingle();
   if(error){$('tMsg').textContent='Rode o SQL do treino no Supabase para salvar sua rotina.';tpLoaded=true;renderTraining();return}
   if(data){tp={plan:Array.isArray(data.plan)?data.plan.filter(x=>DRILL[x.id]):tp.plan,log:data.log&&typeof data.log==='object'?data.log:{},share:data.share!==false}}
-  tpLoaded=true;renderTraining();try{renderMeWeek()}catch(e){}
+  tpLoaded=true;renderTraining();try{renderMeWeek()}catch(e){}if(window.qgExtras)window.qgExtras()
 }
 function saveTraining(){clearTimeout(tpSave);tpSave=setTimeout(async()=>{if(!sb)return;
   const {error}=await sb.from('personal_training').upsert({uid:myUid,plan:tp.plan,log:tp.log,share:tp.share,updated_at:new Date().toISOString()});
@@ -1624,7 +1663,7 @@ $('goalBox').addEventListener('click',e=>{const sg=e.target.dataset.gsug;if(sg){
   else if(e.target.id==='goalDel'){delete tp.log._goal;goalEdit=false;saveTraining();renderMeWeek()}});
 $('meSumCopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('meSum').dataset.t||'');showToast('Resumo copiado',null)}catch(e){showToast('Não consegui copiar',null)}});
 
-function renderPersonal(){setTimeout(()=>{try{renderMeWeek()}catch(e){console.error(e)}});
+function renderPersonal(){setTimeout(()=>{try{renderMeWeek()}catch(e){console.error(e)}if(window.qgExtras)window.qgExtras()});
   if(!pmLoaded)return;
   const l=pm.slice().sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0);
   const notas=l.map(x=>notaRaw(x,null)),W=l.filter(x=>x.us>x.them).length,K=l.reduce((a,x)=>a+x.k,0),D=l.reduce((a,x)=>a+x.d,0),ad=l.filter(x=>x.adr!=null);
@@ -1701,6 +1740,264 @@ setData(local.get());
     err=>{clearTimeout(timer);$('status').textContent='Não consegui ler as partidas: '+(err&&err.message||'erro')});
   loadMine();
 })();
+
+/* QG Stats — Card do jogador, Retrospectiva e Conquistas.
+   Usa o estado global da página (matches, pm, tp, myName, ROSTER, COL, CRIT…). */
+(function () {
+  const MES = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+  const MES3 = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+  const ymNow = () => today().slice(0, 7);
+  const ymPrev = () => { const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() - 1); return d.getFullYear() + '-' + pad(d.getMonth() + 1); };
+  const ymLabel = ym => MES[+ym.slice(5, 7) - 1] + ' ' + ym.slice(0, 4);
+  const xesc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const teamName = () => ((TEAMS || []).find(t => t.id === curTeam) || {}).name || '';
+  const funcNome = id => ((window.QG_FUNCOES || []).find(f => f.id === id) || {}).nome || '';
+  const cap = v => Math.max(0, Math.min(99, Math.round(v)));
+  const realMs = () => (sample ? [] : matches).slice().sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : (a.t || 0) - (b.t || 0));
+
+  /* ---------- eventos do jogador (partidas do time + pessoais) ---------- */
+  function events(n, withPersonal) {
+    const tm = realMs().filter(m => m.p[n]).map(m => {
+      const q = m.p[n], c = peerN(m, n) >= 2 ? crit(m, n) : null;
+      return { date: m.date, t: m.t || 0, map: m.map, us: m.us, them: m.them, k: q.k, a: q.a, d: q.d, adr: q.adr, role: q.role, nota: notaM(m, n), c, peer: c ? avg(c.filter(v => v != null)) : null, team: true };
+    });
+    const ps = withPersonal ? (pm || []).map(x => ({ date: x.date, t: x.t || 0, map: x.map, us: x.us, them: x.them, k: x.k, a: x.a, d: x.d, adr: x.adr, nota: notaRaw(x, null), c: null, peer: null, team: false })) : [];
+    return [...tm, ...ps].sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : a.t - b.t);
+  }
+  function summarize(E) {
+    const K = E.reduce((s, x) => s + x.k, 0), D = E.reduce((s, x) => s + x.d, 0), A = E.reduce((s, x) => s + x.a, 0), ad = E.filter(x => x.adr != null);
+    const cr = CRIT.map((_, i) => avgN(E.map(x => x.c ? x.c[i] : null)));
+    const mp = {}; E.forEach(x => { const o = mp[x.map] = mp[x.map] || { n: 0, s: 0, w: 0 }; o.n++; o.s += x.nota; if (x.us > x.them) o.w++; });
+    const maps = Object.entries(mp);
+    const fav = (maps.filter(m => m[1].n >= 2).sort((a, b) => b[1].s / b[1].n - a[1].s / a[1].n)[0]) || maps.sort((a, b) => b[1].n - a[1].n)[0];
+    const rc = {}; E.forEach(x => { if (x.role) rc[x.role] = (rc[x.role] || 0) + 1; });
+    const role = Object.entries(rc).sort((a, b) => b[1] - a[1])[0];
+    return { n: E.length, W: E.filter(x => x.us > x.them).length, nota: E.length ? avg(E.map(x => x.nota)) : null, kd: E.length ? K / Math.max(D, 1) : null, apm: E.length ? A / E.length : null, adr: ad.length ? avg(ad.map(x => x.adr)) : null, cr, fav: fav ? fav[0] : null, role: role ? funcNome(role[0]) : null, maps: mp };
+  }
+
+  /* ---------- CARD DO JOGADOR ---------- */
+  let cardPer = 'mes', myCardPer = 'mes', avData = null, avTried = false;
+  function cardData(n, per, withPersonal) {
+    const all = events(n, withPersonal), ym = ymNow();
+    let E = all, label = 'Geral';
+    if (per === 'mes') { const m = all.filter(x => x.date.slice(0, 7) === ym); if (m.length >= 2) { E = m; label = MES3[+ym.slice(5) - 1] + '/' + ym.slice(0, 4); } else label = 'Geral'; }
+    return { s: summarize(E), label, few: per === 'mes' && E === all, any: all.length };
+  }
+  function cardSVG(n, cd, img) {
+    const s = cd.s, c = COL[n] || '#e5533d', ovr = s.nota != null ? cap(s.nota) : '–';
+    const at = [['MIR', s.kd != null ? cap(s.kd * 55) : null], ['DAN', s.adr != null ? cap(s.adr) : null], ['AST', s.apm != null ? cap(s.apm * 18) : null],
+      ...['COM', 'UTI', 'POS', 'TRD', 'MEN'].map((l, i) => [l, s.cr[i] != null ? cap(s.cr[i] * 10) : null])];
+    const fs = n.length > 10 ? 22 : n.length > 7 ? 27 : 32;
+    const ini = (n.match(/[A-Za-zÀ-ú0-9]/g) || ['?']).slice(0, 2).join('').toUpperCase();
+    const cell = (l, v, i) => { const x = i % 2 ? 176 : 44, y = 300 + Math.floor(i / 2) * 24; return `<text x="${x}" y="${y}" font-size="19" font-weight="800" fill="#fff" font-family="Chakra Petch,Arial,sans-serif">${v == null ? '–' : v}</text><text x="${x + 38}" y="${y}" font-size="14" font-weight="700" fill="rgba(255,255,255,.7)" font-family="Chakra Petch,Arial,sans-serif">${l}</text>`; };
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 440" width="300" height="440" role="img" aria-label="Card de ${xesc(n)}">
+<defs><linearGradient id="cg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c}"/><stop offset=".55" stop-color="#1a1d24"/><stop offset="1" stop-color="#0e1116"/></linearGradient>
+<clipPath id="cc"><path d="M20 0H280L300 20V398L150 440L0 398V20Z"/></clipPath><clipPath id="av"><circle cx="196" cy="112" r="62"/></clipPath></defs>
+<g clip-path="url(#cc)"><rect width="300" height="440" fill="url(#cg)"/>
+<path d="M0 250L300 170V440H0Z" fill="rgba(0,0,0,.25)"/>
+<circle cx="196" cy="112" r="66" fill="rgba(255,255,255,.12)"/>
+${img ? `<image href="${img}" x="134" y="50" width="124" height="124" clip-path="url(#av)" preserveAspectRatio="xMidYMid slice"/>` : `<circle cx="196" cy="112" r="62" fill="rgba(0,0,0,.35)"/><text x="196" y="129" text-anchor="middle" font-size="46" font-weight="800" fill="#fff" font-family="Chakra Petch,Arial,sans-serif">${xesc(ini)}</text>`}
+<text x="30" y="82" font-size="54" font-weight="800" fill="#fff" font-family="Chakra Petch,Arial,sans-serif">${ovr}</text>
+<text x="32" y="106" font-size="14" font-weight="700" fill="#fff" font-family="Chakra Petch,Arial,sans-serif">${xesc((s.role || '—').toUpperCase())}</text>
+<text x="150" y="220" text-anchor="middle" font-size="${fs}" font-weight="800" fill="#fff" font-family="Chakra Petch,Arial,sans-serif">${xesc(n.toUpperCase())}</text>
+<text x="150" y="241" text-anchor="middle" font-size="12" font-weight="600" fill="rgba(255,255,255,.7)" font-family="Chakra Petch,Arial,sans-serif" letter-spacing="2">${xesc(teamName().toUpperCase())}</text>
+<line x1="40" y1="258" x2="260" y2="258" stroke="rgba(255,255,255,.25)"/><line x1="150" y1="276" x2="150" y2="378" stroke="rgba(255,255,255,.18)"/>
+${at.map((x, i) => cell(x[0], x[1], i)).join('')}
+<text x="150" y="398" text-anchor="middle" font-size="10" font-weight="700" fill="rgba(255,255,255,.75)" font-family="Chakra Petch,Arial,sans-serif" letter-spacing="1.2">${xesc(s.fav ? '★ ' + s.fav.toUpperCase() + ' · ' : '')}${xesc(cd.label.toUpperCase())} · ${s.n} PARTIDA${s.n === 1 ? '' : 'S'}</text>
+<text x="150" y="416" text-anchor="middle" font-size="9" font-weight="700" fill="rgba(255,255,255,.45)" font-family="Chakra Petch,Arial,sans-serif" letter-spacing="2">QG STATS</text></g>
+<path d="M20 1H280L299 20V398L150 439L1 398V20Z" fill="none" stroke="${c}" stroke-width="2"/></svg>`;
+  }
+  const cardLegend = `<p class="sub qgleg">MIR = mira (K/D) · DAN = dano (ADR) · AST = assistências por partida · COM, UTI, POS, TRD, MEN = critérios da avaliação dos colegas (×10). O número grande é a nota média e ★ é o mapa favorito.</p>`;
+  function svgToPng(svg, name, w, h) {
+    const img = new Image(), scale = 3;
+    img.onload = () => {
+      const cv = document.createElement('canvas'); cv.width = w * scale; cv.height = h * scale;
+      const ctx = cv.getContext('2d'); ctx.drawImage(img, 0, 0, cv.width, cv.height);
+      try { cv.toBlob(b => { if (!b) return showToast('Não consegui gerar a imagem', null); const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); }, 'image/png'); }
+      catch (e) { showToast('Não consegui gerar a imagem', null); }
+    };
+    img.onerror = () => showToast('Não consegui gerar a imagem', null);
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  }
+  async function loadAvatar() {
+    if (avTried || !myUid || !window.redondoAvatarUrl) return; avTried = true;
+    try { const r = await fetch(window.redondoAvatarUrl(myUid, typeof avVer !== 'undefined' ? avVer : 0)); if (!r.ok) return; const b = await r.blob();
+      avData = await new Promise(res => { const f = new FileReader(); f.onload = () => res(f.result); f.readAsDataURL(b); }); renderAll(); } catch (e) {}
+  }
+  function perBtns(cur, attr) { return ['mes', 'geral'].map(p => `<button type="button" ${attr}="${p}" aria-pressed="${cur === p}">${p === 'mes' ? 'Este mês' : 'Geral'}</button>`).join(''); }
+  function renderPlayerCard() {
+    const box = $('pCard'); if (!box) return; const n = pSel;
+    $('cardPer').innerHTML = perBtns(cardPer, 'data-cper');
+    const cd = cardData(n, cardPer, false);
+    if (!cd.any) { box.innerHTML = `<p class="sub">${xesc(n)} ainda não tem partidas do time registradas.</p>`; return; }
+    box.innerHTML = `<div class="qgcard">${cardSVG(n, cd, n === myName ? avData : null)}<div class="qgcard-side">${cd.few ? '<p class="sub">Menos de 2 partidas neste mês: mostrando o geral.</p>' : ''}<p class="sub">Só partidas do time. Muda sozinho a cada mês.</p>${cardLegend}<div class="save"><button type="button" class="go" data-cdl="p">Salvar imagem</button></div></div></div>`;
+  }
+  function renderMyCard() {
+    const box = $('myCard'); if (!box) return;
+    $('myCardPer').innerHTML = perBtns(myCardPer, 'data-mcper');
+    if (!myName) { box.innerHTML = '<p class="sub">Escolha quem você é no time para ver seu card.</p>'; return; }
+    const cd = cardData(myName, myCardPer, true);
+    if (!cd.any) { box.innerHTML = '<p class="sub">Seu card aparece depois da sua primeira partida.</p>'; return; }
+    loadAvatar();
+    box.innerHTML = `<div class="qgcard">${cardSVG(myName, cd, avData)}<div class="qgcard-side">${cd.few ? '<p class="sub">Menos de 2 partidas neste mês: mostrando o geral.</p>' : ''}<p class="sub">Inclui partidas do time e pessoais. Os critérios vêm só da avaliação dos colegas.</p>${cardLegend}<div class="save"><button type="button" class="go" data-cdl="me">Salvar imagem</button></div></div></div>`;
+  }
+  document.addEventListener('click', e => {
+    const t = e.target;
+    if (t.dataset && t.dataset.cper) { cardPer = t.dataset.cper; renderPlayerCard(); return; }
+    if (t.dataset && t.dataset.mcper) { myCardPer = t.dataset.mcper; renderMyCard(); return; }
+    if (t.dataset && t.dataset.cdl) {
+      const me = t.dataset.cdl === 'me', n = me ? myName : pSel, cd = cardData(n, me ? myCardPer : cardPer, me);
+      svgToPng(cardSVG(n, cd, n === myName ? avData : null), 'card-' + n.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '-' + ymNow() + '.png', 300, 440); return;
+    }
+    if (t.id === 'retroBtn' || t.id === 'pfRetro') { if (t.id === 'pfRetro' && typeof closeProfile === 'function') closeProfile(); openRetro(); }
+  });
+
+  /* ---------- CONQUISTAS ---------- */
+  const ACH = [
+    { id: 'p1', ic: '🎮', nome: 'Estreia', d: 'Jogar a primeira partida', goal: 1, k: 'jogos' },
+    { id: 'p10', ic: '🔟', nome: 'Pegando ritmo', d: 'Jogar 10 partidas', goal: 10, k: 'jogos' },
+    { id: 'p50', ic: '🎖️', nome: 'Veterano', d: 'Jogar 50 partidas', goal: 50, k: 'jogos' },
+    { id: 'p100', ic: '💯', nome: 'Centenário', d: 'Jogar 100 partidas', goal: 100, k: 'jogos' },
+    { id: 't7', ic: '🏋️', nome: 'Disciplina', d: 'Treinar em 7 dias diferentes', goal: 7, k: 'treino' },
+    { id: 't30', ic: '🔥', nome: 'Rotina de aço', d: 'Treinar em 30 dias diferentes', goal: 30, k: 'treino' },
+    { id: 't100', ic: '🧠', nome: 'Lenda do treino', d: 'Treinar em 100 dias diferentes', goal: 100, k: 'treino' },
+    { id: 'k30', ic: '💥', nome: 'Noite de 30', d: '30 kills ou mais numa partida', goal: 1, k: 'ev', f: x => x.k >= 30 },
+    { id: 'adr', ic: '🎯', nome: 'Dano puro', d: 'ADR 100 ou mais numa partida', goal: 1, k: 'ev', f: x => x.adr != null && x.adr >= 100 },
+    { id: 'a10', ic: '🤝', nome: 'Garçom', d: '10 assistências ou mais numa partida', goal: 1, k: 'ev', f: x => x.a >= 10 },
+    { id: 'kd2', ic: '🛡️', nome: 'Intocável', d: 'K/D 2.0 ou mais com 10+ kills', goal: 1, k: 'ev', f: x => x.k >= 10 && x.k / Math.max(x.d, 1) >= 2 },
+    { id: 'close', ic: '😮‍💨', nome: 'No detalhe', d: 'Vencer por 2 rounds ou menos', goal: 1, k: 'ev', f: x => x.us > x.them && x.us - x.them <= 2 },
+    { id: 'stomp', ic: '🚜', nome: 'Atropelo', d: 'Vencer por 10 rounds ou mais', goal: 1, k: 'ev', f: x => x.us - x.them >= 10 },
+    { id: 's3', ic: '📈', nome: 'Embalado', d: '3 vitórias seguidas', goal: 3, k: 'streak' },
+    { id: 's5', ic: '🚀', nome: 'Imparável', d: '5 vitórias seguidas', goal: 5, k: 'streak' },
+    { id: 'maps', ic: '🗺️', nome: 'Viajante', d: 'Vencer em 5 mapas diferentes', goal: 5, k: 'maps' },
+    { id: 'peer', ic: '🌟', nome: 'Reconhecido', d: 'Média 8+ dos colegas numa partida', goal: 1, k: 'ev', f: x => x.peer != null && x.peer >= 8 },
+    { id: 'rate', ic: '🧐', nome: 'Olho clínico', d: 'Avaliar os colegas em 10 partidas', goal: 10, k: 'rated' },
+    { id: 'g1', ic: '✅', nome: 'Meta batida', d: 'Bater uma meta da semana', goal: 1, k: 'goals' },
+    { id: 'g5', ic: '🏆', nome: 'Foco total', d: 'Bater 5 metas da semana', goal: 5, k: 'goals' },
+    { id: 'm1', ic: '📅', nome: 'Um mês de time', d: '30 dias desde a primeira partida com o time', goal: 30, k: 'days' },
+    { id: 'y1', ic: '🎂', nome: 'Um ano de time', d: '365 dias desde a primeira partida com o time', goal: 365, k: 'days' }
+  ];
+  function achState() {
+    if (!myName) return null;
+    const E = events(myName, true), out = {};
+    const trainDays = Object.keys(tp.log || {}).filter(k => /^\d{4}-/.test(k) && dayDone(k).length).sort();
+    const hits = Array.isArray(tp.log && tp.log._hits) ? tp.log._hits.slice().sort() : [];
+    let st = 0, best = 0, bestAt = {}; const won = new Set(); let mapsAt = null;
+    E.forEach(x => { if (x.us > x.them) { st++; if (st > best) { best = st; } [3, 5].forEach(g => { if (st >= g && !bestAt[g]) bestAt[g] = x.date; }); won.add(x.map); if (won.size >= 5 && !mapsAt) mapsAt = x.date; } else st = 0; });
+    const firstTeam = E.find(x => x.team), daysSince = firstTeam ? Math.floor((Date.now() - new Date(firstTeam.date + 'T12:00:00')) / 864e5) : 0;
+    ACH.forEach(a => {
+      let prog = 0, at = null;
+      if (a.k === 'jogos') { prog = E.length; at = E[a.goal - 1] ? E[a.goal - 1].date : null; }
+      else if (a.k === 'treino') { prog = trainDays.length; at = trainDays[a.goal - 1] || null; }
+      else if (a.k === 'ev') { const f = E.find(a.f); prog = f ? 1 : 0; at = f ? f.date : null; }
+      else if (a.k === 'streak') { prog = best; at = bestAt[a.goal] || null; }
+      else if (a.k === 'maps') { prog = won.size; at = mapsAt; }
+      else if (a.k === 'rated') { prog = myRated ? myRated.size : 0; at = prog >= a.goal ? '' : null; }
+      else if (a.k === 'goals') { prog = hits.length; at = hits[a.goal - 1] || null; }
+      else if (a.k === 'days') { prog = daysSince; if (firstTeam && daysSince >= a.goal) { const d = new Date(firstTeam.date + 'T12:00:00'); d.setDate(d.getDate() + a.goal); at = d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); } }
+      out[a.id] = { done: prog >= a.goal, prog: Math.min(prog, a.goal), at };
+    });
+    return out;
+  }
+  function trackGoal() { // guarda semanas em que a meta foi batida
+    try {
+      if (!tpLoaded || !tp.log || !tp.log._goal) return;
+      const goal = tp.log._goal, g = GOALS.find(x => x.id === goal.m); if (!g) return;
+      const [cut] = weekRange(), v = goalVal(g, myWeek(cut));
+      if (v != null && v >= goal.t) { const h = tp.log._hits = Array.isArray(tp.log._hits) ? tp.log._hits : []; const key = goal.set || today(); if (!h.includes(key)) { h.push(key); saveTraining(); } }
+    } catch (e) {}
+  }
+  let toastedOnce = false;
+  function checkNew(st) {
+    if (!st || !tpLoaded || typeof pmLoaded === 'undefined' || !pmLoaded || sample) return;
+    const done = ACH.filter(a => st[a.id].done).map(a => a.id);
+    if (!Array.isArray(tp.log._seen)) { tp.log._seen = done; saveTraining(); return; }
+    const nw = done.filter(id => !tp.log._seen.includes(id));
+    if (nw.length) { tp.log._seen.push(...nw); saveTraining(); if (!toastedOnce) { toastedOnce = true; const a = ACH.find(x => x.id === nw[0]); showToast(`${a.ic} Nova conquista: ${a.nome}${nw.length > 1 ? ` (+${nw.length - 1})` : ''}`, null); setTimeout(() => toastedOnce = false, 4000); } }
+  }
+  function renderAch() {
+    const box = $('achBox'); if (!box) return;
+    if (!myName) { box.innerHTML = '<p class="sub">Escolha quem você é no time para ver suas conquistas.</p>'; return; }
+    trackGoal(); const st = achState(); checkNew(st);
+    const n = ACH.filter(a => st[a.id].done).length;
+    $('achCnt').textContent = `${n} de ${ACH.length}`;
+    box.innerHTML = `<div class="achg">${ACH.map(a => { const s = st[a.id]; return `<div class="ach${s.done ? ' on' : ''}" data-tip="${xesc(a.nome + ' — ' + a.d + (s.done ? (s.at ? '\nConquistada em ' + fdate(s.at) : '\nConquistada') : '\nProgresso: ' + s.prog + ' de ' + a.goal))}"><span class="ai">${a.ic}</span><b>${xesc(a.nome)}</b><small>${s.done ? (s.at ? fdate(s.at) : 'conquistada') : (a.goal > 1 ? s.prog + '/' + a.goal : 'a conquistar')}</small>${!s.done && a.goal > 1 ? `<i class="ap"><em style="width:${s.prog / a.goal * 100}%"></em></i>` : ''}</div>`; }).join('')}</div>`;
+  }
+
+  /* ---------- RETROSPECTIVA ---------- */
+  let rPer = 'mes', rIdx = 0, rSlides = [];
+  function retroRange(p) { if (p === 'mes') return [ymNow(), ymLabel(ymNow())]; if (p === 'ant') return [ymPrev(), ymLabel(ymPrev())]; return [today().slice(0, 4), 'Ano de ' + today().slice(0, 4)]; }
+  function buildRetro() {
+    const [pref, label] = retroRange(rPer), n = myName;
+    const E = events(n, true).filter(x => x.date.startsWith(pref)), s = summarize(E), S = [];
+    S.push({ ic: '🎬', big: label, lab: 'Sua retrospectiva', sub: n + ' · ' + teamName() });
+    if (!E.length) { S.push({ ic: '😴', big: '0', lab: 'partidas neste período', sub: 'Registre suas partidas para ter uma retrospectiva completa.' }); return { S, txt: '' }; }
+    const tmN = E.filter(x => x.team).length;
+    S.push({ ic: '🎮', big: String(E.length), lab: E.length === 1 ? 'partida jogada' : 'partidas jogadas', sub: `${tmN} com o time · ${E.length - tmN} pessoais · ${s.W} vitória${s.W === 1 ? '' : 's'} (${Math.round(s.W / E.length * 100)}%)` });
+    const most = Object.entries(s.maps).sort((a, b) => b[1].n - a[1].n)[0];
+    S.push({ ic: '🗺️', big: most[0], lab: 'seu mapa mais jogado', sub: `${most[1].n} partida${most[1].n > 1 ? 's' : ''} · ${most[1].w} vitória${most[1].w === 1 ? '' : 's'} · nota média ${Math.round(most[1].s / most[1].n)}` });
+    const bestG = E.slice().sort((a, b) => b.nota - a.nota)[0];
+    S.push({ ic: '⭐', big: String(Math.round(bestG.nota)), lab: 'sua melhor nota', sub: `${fdate(bestG.date)} · ${bestG.map} · ${bestG.us}–${bestG.them} · ${bestG.k}/${bestG.a}/${bestG.d}${bestG.adr != null ? ' · ' + bestG.adr + ' ADR' : ''}` });
+    const wins = E.filter(x => x.us > x.them);
+    if (wins.length) { const big = wins.slice().sort((a, b) => (b.us - b.them) - (a.us - a.them))[0]; const tight = E.slice().sort((a, b) => Math.abs(a.us - a.them) - Math.abs(b.us - b.them))[0];
+      S.push({ ic: '🚜', big: `${big.us}–${big.them}`, lab: 'sua maior vitória', sub: `${big.map}, ${fdate(big.date)}. O jogo mais apertado foi ${tight.us}–${tight.them} na ${tight.map}.` }); }
+    let st = 0, best = 0; E.forEach(x => { if (x.us > x.them) { st++; best = Math.max(best, st); } else st = 0; });
+    if (best >= 2) S.push({ ic: '🔥', big: String(best), lab: 'vitórias seguidas', sub: 'sua melhor sequência no período' });
+    if (E.length >= 4) { const h = Math.floor(E.length / 2), a1 = avg(E.slice(0, h).map(x => x.nota)), a2 = avg(E.slice(h).map(x => x.nota)), dd = a2 - a1;
+      S.push({ ic: dd >= 0 ? '📈' : '📉', big: (dd >= 0 ? '+' : '') + Math.round(dd), lab: 'evolução da nota', sub: `primeira metade ${Math.round(a1)} → segunda metade ${Math.round(a2)}${dd >= 0 ? '. Bora manter!' : '. Normal oscilar — o importante é a tendência.'}` }); }
+    S.push({ ic: '🎯', big: s.kd.toFixed(2), lab: 'K/D no período', sub: `${E.reduce((a, x) => a + x.k, 0)} kills · ${E.reduce((a, x) => a + x.a, 0)} assistências${s.adr != null ? ' · ADR médio ' + Math.round(s.adr) : ''}` });
+    const td = Object.keys(tp.log || {}).filter(k => /^\d{4}-/.test(k) && k.startsWith(pref) && dayDone(k).length), mins = td.reduce((a, k) => a + ((tp.log[k] && tp.log[k].min) || 0), 0);
+    S.push({ ic: '🏋️', big: String(td.length), lab: td.length === 1 ? 'dia de treino' : 'dias de treino', sub: td.length ? `${mins} minutos de treino no total` : 'Que tal usar o Treino do dia no próximo período?' });
+    const cr = CRIT.map((c, i) => [c, s.cr[i]]).filter(x => x[1] != null).sort((a, b) => b[1] - a[1]);
+    if (cr.length) S.push({ ic: '🤝', big: cr[0][0], lab: 'seu ponto forte na visão do time', sub: `média ${cr[0][1].toFixed(1)} dos colegas${cr.length > 1 ? ` · para evoluir: ${cr[cr.length - 1][0]} (${cr[cr.length - 1][1].toFixed(1)})` : ''}` });
+    const ast = achState(), got = ACH.filter(a => ast[a.id].done && ast[a.id].at && ast[a.id].at.startsWith(pref));
+    if (got.length) S.push({ ic: '🏅', big: String(got.length), lab: got.length === 1 ? 'conquista nova' : 'conquistas novas', sub: got.map(a => a.ic + ' ' + a.nome).join(' · ') });
+    const txt = [`🎬 Retrospectiva ${label} — ${n}`, `🎮 ${E.length} partidas · ${s.W} vitórias`, `🗺️ Mapa mais jogado: ${most[0]}`, `⭐ Melhor nota: ${Math.round(bestG.nota)} (${bestG.map})`, `🎯 K/D ${s.kd.toFixed(2)}${s.adr != null ? ' · ADR ' + Math.round(s.adr) : ''}`, `🏋️ ${td.length} dias de treino`, ...(cr.length ? [`🤝 Ponto forte: ${cr[0][0]}`] : []), ...(got.length ? [`🏅 ${got.length} conquista(s) nova(s)`] : []), 'via QG Stats'].join('\n');
+    S.push({ ic: '🏁', big: 'Fim!', lab: 'Bora para o próximo período', sub: '', end: true });
+    return { S, txt, s, E, label, most, bestG, td: td.length, got };
+  }
+  function retroSVG(R) {
+    const c = COL[myName] || '#e5533d', rows = [['Partidas', `${R.E.length} (${R.s.W}V)`], ['Mapa mais jogado', R.most[0]], ['Melhor nota', `${Math.round(R.bestG.nota)} · ${R.bestG.map}`], ['K/D', R.s.kd.toFixed(2)], ['ADR médio', R.s.adr != null ? Math.round(R.s.adr) : '–'], ['Dias de treino', R.td], ['Conquistas novas', R.got.length]];
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 450" width="360" height="450"><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c}"/><stop offset=".5" stop-color="#151820"/><stop offset="1" stop-color="#0e1116"/></linearGradient></defs>
+<rect width="360" height="450" rx="18" fill="url(#rg)"/><text x="28" y="52" font-size="13" font-weight="700" fill="rgba(255,255,255,.75)" font-family="Chakra Petch,Arial,sans-serif" letter-spacing="2">RETROSPECTIVA</text>
+<text x="28" y="86" font-size="28" font-weight="800" fill="#fff" font-family="Chakra Petch,Arial,sans-serif">${xesc(R.label)}</text><text x="28" y="110" font-size="15" font-weight="600" fill="rgba(255,255,255,.8)" font-family="Chakra Petch,Arial,sans-serif">${xesc(myName + ' · ' + teamName())}</text>
+${rows.map((r, i) => `<text x="28" y="${160 + i * 38}" font-size="14" fill="rgba(255,255,255,.7)" font-family="Arial,sans-serif">${xesc(r[0])}</text><text x="332" y="${160 + i * 38}" text-anchor="end" font-size="18" font-weight="800" fill="#fff" font-family="Chakra Petch,Arial,sans-serif">${xesc(r[1])}</text><line x1="28" x2="332" y1="${172 + i * 38}" y2="${172 + i * 38}" stroke="rgba(255,255,255,.12)"/>`).join('')}
+<text x="180" y="430" text-anchor="middle" font-size="11" font-weight="700" fill="rgba(255,255,255,.55)" font-family="Chakra Petch,Arial,sans-serif" letter-spacing="2">QG STATS</text></svg>`;
+  }
+  let R = null;
+  function openRetro() {
+    if (!myName) { showToast('Escolha quem você é no time primeiro', null); return; }
+    let ov = $('retro'); if (!ov) { ov = document.createElement('div'); ov.id = 'retro'; ov.className = 'retro'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', 'Retrospectiva'); document.body.appendChild(ov); }
+    rIdx = 0; R = buildRetro(); rSlides = R.S; ov.hidden = false; document.body.style.overflow = 'hidden'; drawRetro();
+  }
+  function closeRetro() { const ov = $('retro'); if (ov) ov.hidden = true; document.body.style.overflow = ''; }
+  function drawRetro() {
+    const ov = $('retro'), sl = rSlides[rIdx], c = COL[myName] || 'var(--t)';
+    ov.style.setProperty('--rc', c);
+    ov.innerHTML = `<div class="rbox"><div class="rtop"><div class="rdots">${rSlides.map((_, i) => `<i class="${i <= rIdx ? 'on' : ''}"></i>`).join('')}</div>
+      <div class="rper">${[['mes', 'Este mês'], ['ant', 'Mês passado'], ['ano', 'Este ano']].map(([k, l]) => `<button type="button" data-rper="${k}" aria-pressed="${rPer === k}">${l}</button>`).join('')}</div>
+      <button type="button" class="rx" data-rclose aria-label="Fechar">✕</button></div>
+      <div class="rslide" data-rnext>${sl.end && R.txt ? `<div class="rend">${retroSVG(R)}<div class="save" style="justify-content:center"><button type="button" class="go" data-rimg>Salvar imagem</button><button type="button" data-rcopy>Copiar texto</button></div></div>` : `<div class="ric">${sl.ic}</div><div class="rbig">${xesc(sl.big)}</div><div class="rlab">${xesc(sl.lab)}</div>${sl.sub ? `<p class="rsub">${xesc(sl.sub)}</p>` : ''}`}</div>
+      <div class="rnav"><button type="button" data-rprev ${rIdx ? '' : 'disabled'}>← Anterior</button><span>${rIdx + 1} / ${rSlides.length}</span><button type="button" class="go" data-rnextb>${rIdx < rSlides.length - 1 ? 'Próximo →' : 'Fechar'}</button></div></div>`;
+  }
+  document.addEventListener('click', e => {
+    const ov = $('retro'); if (!ov || ov.hidden || !ov.contains(e.target)) return;
+    const t = e.target.closest('button,[data-rnext]') || e.target;
+    if (t.dataset.rclose !== undefined || e.target === ov) return closeRetro();
+    if (t.dataset.rper) { rPer = t.dataset.rper; rIdx = 0; R = buildRetro(); rSlides = R.S; return drawRetro(); }
+    if (t.dataset.rprev !== undefined) { rIdx = Math.max(0, rIdx - 1); return drawRetro(); }
+    if (t.dataset.rimg !== undefined) return svgToPng(retroSVG(R), 'retrospectiva-' + myName.toLowerCase() + '-' + retroRange(rPer)[0] + '.png', 360, 450);
+    if (t.dataset.rcopy !== undefined) { navigator.clipboard.writeText(R.txt).then(() => showToast('Texto copiado', null), () => showToast('Não consegui copiar', null)); return; }
+    if (t.dataset.rnextb !== undefined || t.dataset.rnext !== undefined) { if (t.closest && t.closest('.rend')) return; if (rIdx < rSlides.length - 1) { rIdx++; drawRetro(); } else closeRetro(); }
+  });
+  document.addEventListener('keydown', e => { const ov = $('retro'); if (!ov || ov.hidden) return; if (e.key === 'Escape') closeRetro(); else if (e.key === 'ArrowRight') { if (rIdx < rSlides.length - 1) { rIdx++; drawRetro(); } } else if (e.key === 'ArrowLeft') { rIdx = Math.max(0, rIdx - 1); drawRetro(); } });
+
+  /* ---------- ganchos ---------- */
+  function renderAll() { try { renderPlayerCard(); } catch (e) { console.error(e); } try { renderMyCard(); } catch (e) { console.error(e); } try { renderAch(); } catch (e) { console.error(e); } }
+  window.qgExtras = renderAll;
+  setTimeout(renderAll, 0);
+})();
+
 }
 </script>
 <div id="chartTip" class="ctip" hidden role="tooltip"></div>
