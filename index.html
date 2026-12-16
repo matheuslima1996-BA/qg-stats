@@ -745,10 +745,10 @@ button:disabled{opacity:.4;cursor:default}
 <div class="toast" id="toast"><span id="toastTxt"></span><button id="undo">Desfazer</button></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="js/supabase-config.js?v=34"></script>
-<script src="js/login-fx.js?v=34"></script>
-<script src="js/mapas.js?v=34"></script>
-<script src="js/supabase-adapter.js?v=34"></script>
+<script src="js/supabase-config.js?v=35"></script>
+<script src="js/login-fx.js?v=35"></script>
+<script src="js/mapas.js?v=35"></script>
+<script src="js/supabase-adapter.js?v=35"></script>
 <script>
 {
 let ROSTER=['Mattz','Luizinho','Tony','V1nox','Dub','Faros','Jambo'];
@@ -831,6 +831,7 @@ function weekEvo(ms,n){
 }
 function render(){
   if($('pf')&&!$('pf').hidden)setTimeout(renderProfile);
+  if(typeof curView!=='undefined'&&curView==='pessoal'&&typeof pmLoaded!=='undefined'&&pmLoaded)setTimeout(()=>{try{renderPersonal()}catch(e){}});
   if($('pend'))renderPend();
   const ms=view(),all=ROSTER.map(n=>stats(ms,n));renderRate();
   $('exNote').hidden=!sample;
