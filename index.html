@@ -754,6 +754,16 @@ button:disabled{opacity:.4;cursor:default}
 .gsug{display:flex;flex-wrap:wrap;gap:6px}.gsug button{min-height:38px;padding:0 14px;border-radius:999px;background:var(--panel2);border:1px solid var(--line);color:var(--ink);font:600 13px "Chakra Petch",sans-serif;cursor:pointer}.gsug button:hover{border-color:var(--ct)}
 .gk{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.gk div{background:var(--panel2);border-radius:8px;padding:10px 12px}.gk b{display:block;font:700 26px "Chakra Petch",sans-serif}.gk small{font:600 12px "Chakra Petch",sans-serif;color:var(--mute)}
 @media(max-width:560px){.gk{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.stc .stbody{margin-top:6px;font-size:14.5px;line-height:1.55;color:#c9d1db}
+.stc .stbody p{margin:6px 0}.stc .stbody strong{color:var(--ink);font-weight:700}
+.stc .stbody h4{font:700 12px "Chakra Petch",sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--c);margin:14px 0 4px}
+.stc .stbody ol,.stc .stbody ul{margin:4px 0 6px 20px}.stc .stbody li{margin:4px 0;padding-left:2px}.stc .stbody ul li{list-style:disc}.stc .stbody ol li{list-style:decimal}
+.stc .stobs{margin:8px 0;padding:8px 12px;border-left:3px solid var(--c);background:var(--panel2);border-radius:0 6px 6px 0}.stc .stobs b{display:block;font:700 11px "Chakra Petch",sans-serif;letter-spacing:.08em;color:var(--c);margin-bottom:2px}
+.stc .stf{display:flex;gap:8px;background:var(--panel2);border-radius:6px;padding:7px 10px;margin:5px 0;font-size:13.5px}.stc .stf b{color:var(--ink);white-space:nowrap}
+.stc .stw{color:#e8b4a8;font-size:13.5px}
+.stc .stbody.clip{max-height:480px;overflow:hidden;-webkit-mask-image:linear-gradient(#000 75%,transparent);mask-image:linear-gradient(#000 75%,transparent)}
+.stmore{margin-top:6px;background:none;border:0;color:var(--ct);font:700 13px "Chakra Petch",sans-serif;cursor:pointer;padding:6px 0;min-height:36px}
 </style>
 <div class="pf" id="pf" hidden role="dialog" aria-modal="true" aria-labelledby="pfName">
   <div class="pf-box" id="pfBox">
@@ -771,10 +781,10 @@ button:disabled{opacity:.4;cursor:default}
 <div class="toast" id="toast"><span id="toastTxt"></span><button id="undo">Desfazer</button></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="js/supabase-config.js?v=37"></script>
-<script src="js/login-fx.js?v=37"></script>
-<script src="js/mapas.js?v=37"></script>
-<script src="js/supabase-adapter.js?v=37"></script>
+<script src="js/supabase-config.js?v=38"></script>
+<script src="js/login-fx.js?v=38"></script>
+<script src="js/mapas.js?v=38"></script>
+<script src="js/supabase-adapter.js?v=38"></script>
 <script>
 {
 let ROSTER=['Mattz','Luizinho','Tony','V1nox','Dub','Faros','Jambo'];
@@ -1363,8 +1373,21 @@ const canStrat=()=>isSuper||stratAll||(!!adminTeam&&adminTeam===stTm());
 let allStrats=[];
 async function loadStrats(){if(!sb)return;const {data,error}=await sb.from('team_strats').select('id,team,map,side,title,steps,link').order('created_at');
   stLoaded=true;stErr=!!error;allStrats=!error&&Array.isArray(data)?data:[];strats=allStrats.filter(x=>(x.team||'taz')===stTm());if(curView==='mapas')renderMapas()}
-function stCard(x,own){const steps=Array.isArray(x.steps)?x.steps:[];
-  return `<section class="sec strat" style="--c:${x.side==='CT'?'var(--ct)':'var(--t)'}"><h3>${x.side==='CT'?'CT':'TR'} · ${esc(x.title)}</h3><ol>${steps.map(i=>`<li>${esc(i)}</li>`).join('')}</ol>
+/* Formata o texto livre das estratégias: títulos (linhas com ":"), listas (1. / - ), OBS em destaque */
+function fmtStrat(lines){let h='',list=null;const close=()=>{if(list){h+=`</${list}>`;list=null}};
+  const em=t=>esc(t).replace(/\b([A-ZÁÉÍÓÚÂÊÔÃÕÇ]{3,}(?:\s+[A-ZÁÉÍÓÚÂÊÔÃÕÇ]{2,})*)\b/g,'<strong>$1</strong>');
+  lines.forEach(raw=>{const t=String(raw).trim();if(!t)return;let m;
+    if(m=t.match(/^Função\s+—\s+([^:]+):\s*(.*)$/)){close();h+=`<div class="stf"><b>${esc(m[1])}</b><span>${esc(m[2])}</span></div>`;return}
+    if(m=t.match(/^Evite:\s*(.*)$/i)){close();h+=`<p class="stw">⚠ ${em(m[1])}</p>`;return}
+    if(m=t.match(/^(obs\.?\s*\d*\s*[:\-–]?)\s*(.*)$/i)){close();h+=`<div class="stobs"><b>${esc(m[1].replace(/[:\-–]\s*$/,'').trim().toUpperCase())}</b>${em(m[2])}</div>`;return}
+    if(t.length<=70&&/:$/.test(t)){close();h+=`<h4>${esc(t.replace(/:$/,''))}</h4>`;return}
+    if(m=t.match(/^(\d+)[\.\)]\s+(.*)$/)){if(list!=='ol'){close();h+='<ol>';list='ol'}h+=`<li value="${m[1]}">${em(m[2])}</li>`;return}
+    if(m=t.match(/^[-•*]\s+(.*)$/)){if(list!=='ul'){close();h+='<ul>';list='ul'}h+=`<li>${em(m[1])}</li>`;return}
+    if(m=t.match(/^([^:]{2,40})\s*=\s*(.*)$/)){close();h+=`<p><b>${esc(m[1].trim())}:</b> ${em(m[2])}</p>`;return}
+    close();h+=`<p>${em(t)}</p>`});close();return h}
+function stCard(x,own){const steps=Array.isArray(x.steps)?x.steps:[],long=steps.join(' ').length>1100;
+  return `<section class="sec strat stc" style="--c:${x.side==='CT'?'var(--ct)':'var(--t)'}"><div class="sgtop"><span class="sgside">${x.side==='CT'?'CT':'TR'}</span></div><h3>${esc(x.title)}</h3>
+  <div class="stbody${long?' clip':''}">${fmtStrat(steps)}</div>${long?`<button type="button" class="stmore" data-stmore>Ver tudo ▾</button>`:''}
   ${x.link&&/^https:\/\//.test(x.link)?`<p class="sub" style="margin-top:8px">Fonte: <a href="${esc(x.link)}" target="_blank" rel="noopener" style="color:var(--ct)">${esc(x.fonteNome||x.link.replace(/^https:\/\/(www\.)?/,'').split('/')[0])}</a></p>`:''}
   ${own&&canStrat()?`<div class="save" style="margin-top:10px"><button type="button" data-sted="${esc(x.id)}">Editar</button><button type="button" data-stdel="${esc(x.id)}">Apagar</button></div>`:''}
   ${!own&&canStrat()?`<div class="save" style="margin-top:10px"><button type="button" data-stimp="${esc(x.k)}">Adicionar ao time</button></div>`:''}</section>`}
@@ -1421,6 +1444,7 @@ $('mTabs').addEventListener('submit',e=>{e.preventDefault();const n=e.target.n.v
   if(!B&&!extraMaps.includes(id)){extraMaps.push(id);(extraMaps.nome=extraMaps.nome||{})[id]=n}
   mapSel=id;mapAdd=false;stEdit=null;renderMapas();const f=$('stForm');f&&f.scrollIntoView({block:'center'})});
 $('mBody').addEventListener('click',async e=>{
+  if(e.target.hasAttribute&&e.target.hasAttribute('data-stmore')){const b=e.target.previousElementSibling,o=b.classList.toggle('clip');e.target.textContent=o?'Ver tudo ▾':'Mostrar menos ▴';return}
   const ed=e.target.dataset.sted,dl=e.target.dataset.stdel,im=e.target.dataset.stimp,sd=e.target.dataset.sgside;
   if(sd){sgSide=sd;renderMapas();return}
   const gt=e.target.dataset.gotm;if(gt){if(stBtns()){stTeam=gt;stEdit=null;strats=allStrats.filter(x=>(x.team||'taz')===gt);renderMapas();return}
