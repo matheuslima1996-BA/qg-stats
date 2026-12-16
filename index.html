@@ -591,6 +591,18 @@ button:disabled{opacity:.4;cursor:default}
         </div>
       </div>
     </section>
+    <div class="g-pes" style="margin-bottom:14px">
+      <section class="sec" style="--c:var(--ct)">
+        <h2>Meta da semana <span class="lock"><svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2" fill="currentColor"/><path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2.5"/></svg>só você vê</span></h2>
+        <p class="sub">Escolha uma coisa para melhorar nos próximos 7 dias. Vale partidas do time e partidas pessoais.</p>
+        <div id="goalBox"></div>
+      </section>
+      <section class="sec" style="--c:var(--ok)">
+        <div class="sghead" style="margin:0"><h2>Meu resumo da semana <span class="lock"><svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2" fill="currentColor"/><path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2.5"/></svg>só você vê</span></h2><div class="sgfil"><button type="button" id="meSumCopy">Copiar</button></div></div>
+        <p class="sub" id="meSumSub">Últimos 7 dias comparados com os 7 anteriores.</p>
+        <div id="meSum"></div>
+      </section>
+    </div>
     <div class="g-pes">
       <div>
         <section class="sec" style="--c:var(--ok)">
@@ -728,6 +740,14 @@ button:disabled{opacity:.4;cursor:default}
 .cmplg{display:flex;gap:16px;flex-wrap:wrap;margin:8px 0 2px;font-size:13px;color:#c9d1db}.cmplg span{display:flex;align-items:center;gap:6px}.cmplg i{width:14px;height:8px;border-radius:2px}
 .cmp{grid-template-columns:120px minmax(0,1fr) 150px}.cmp .cv{display:flex;flex-direction:column;align-items:flex-end;line-height:1.25}.cmp .cv em{font-style:normal;font:600 13px "Chakra Petch",sans-serif}.cmp .cv small{font-size:11px;color:var(--mute);font-weight:400;font-family:inherit}
 @media(max-width:560px){.cmp{grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;padding:7px 0}.cmp>span:first-child{grid-row:1;grid-column:1}.cmp .cv{grid-row:1;grid-column:2;flex-direction:row;gap:10px;align-items:baseline}.cmp .cv small{display:none}.cmp .bars{grid-row:2;grid-column:1/3}}
+
+.goalf{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,.8fr);gap:10px;margin-top:10px}
+.goal{margin-top:10px}.goal .gtop{display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap}.goal .gtop b{font:700 18px "Chakra Petch",sans-serif}.goal .gtop span{font:700 16px "Chakra Petch",sans-serif;color:var(--ct)}
+.gbar{height:14px;border-radius:7px;background:var(--line);overflow:hidden;margin-top:8px}.gbar i{display:block;height:100%;background:var(--ct);border-radius:7px;transition:width .4s}
+.goal.ok .gtop span{color:var(--ok)}.goal.ok .gbar i{background:var(--ok)}
+.mesum{display:grid;gap:2px;margin-top:8px}.mesum div{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}.mesum div:last-child{border-bottom:0}
+.mesum span{color:var(--mute)}.mesum b{text-align:right;font-weight:600;color:var(--ink)}.mesum small{color:var(--mute);font-weight:400}.mesum .up{color:var(--ok)}.mesum .dn{color:#ff6b5a}
+@media(max-width:560px){.goalf{grid-template-columns:minmax(0,1fr)}}
 </style>
 <div class="pf" id="pf" hidden role="dialog" aria-modal="true" aria-labelledby="pfName">
   <div class="pf-box" id="pfBox">
@@ -745,10 +765,10 @@ button:disabled{opacity:.4;cursor:default}
 <div class="toast" id="toast"><span id="toastTxt"></span><button id="undo">Desfazer</button></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="js/supabase-config.js?v=35"></script>
-<script src="js/login-fx.js?v=35"></script>
-<script src="js/mapas.js?v=35"></script>
-<script src="js/supabase-adapter.js?v=35"></script>
+<script src="js/supabase-config.js?v=36"></script>
+<script src="js/login-fx.js?v=36"></script>
+<script src="js/mapas.js?v=36"></script>
+<script src="js/supabase-adapter.js?v=36"></script>
 <script>
 {
 let ROSTER=['Mattz','Luizinho','Tony','V1nox','Dub','Faros','Jambo'];
@@ -1278,7 +1298,7 @@ async function loadTraining(){
   const {data,error}=await sb.from('personal_training').select('plan,log,share').maybeSingle();
   if(error){$('tMsg').textContent='Rode o SQL do treino no Supabase para salvar sua rotina.';tpLoaded=true;renderTraining();return}
   if(data){tp={plan:Array.isArray(data.plan)?data.plan.filter(x=>DRILL[x.id]):tp.plan,log:data.log&&typeof data.log==='object'?data.log:{},share:data.share!==false}}
-  tpLoaded=true;renderTraining();
+  tpLoaded=true;renderTraining();try{renderMeWeek()}catch(e){}
 }
 function saveTraining(){clearTimeout(tpSave);tpSave=setTimeout(async()=>{if(!sb)return;
   const {error}=await sb.from('personal_training').upsert({uid:myUid,plan:tp.plan,log:tp.log,share:tp.share,updated_at:new Date().toISOString()});
@@ -1308,7 +1328,7 @@ function renderTraining(){
   $('tGo').textContent=tm2.run?'Pausar':(cur?(tm2.left!=null||tm2.i>0?'Continuar':'Iniciar'):'Recomeçar');
 }
 function markDone(id,on){const k=tToday(),e=tp.log[k]||{done:[],min:0};const set=new Set(e.done);on?set.add(id):set.delete(id);e.done=[...set];e.min=tp.plan.filter(x=>set.has(x.id)).reduce((a,x)=>a+x.m,0);tp.log[k]=e;
-  const keys=Object.keys(tp.log).sort();while(keys.length>120)delete tp.log[keys.shift()];saveTraining()}
+  const keys=Object.keys(tp.log).filter(k=>/^\d{4}-/.test(k)).sort();while(keys.length>120)delete tp.log[keys.shift()];saveTraining();try{renderMeWeek()}catch(e){}}
 function beep2(n){if(!ac2)return;try{for(let j=0;j<n;j++){const o=ac2.createOscillator(),g=ac2.createGain(),t0=ac2.currentTime+j*.3;o.frequency.value=n>1?1040:880;g.gain.setValueAtTime(.25,t0);g.gain.exponentialRampToValueAtTime(.001,t0+.25);o.connect(g).connect(ac2.destination);o.start(t0);o.stop(t0+.26)}}catch(e){}}
 function tTick2(){if(tLeft2()>0){$('tClock').textContent=fmt2(tLeft2());return}
   const t=tp.plan[tm2.i];if(t)markDone(t.id,true);tm2.i++;tm2.left=null;
@@ -1499,7 +1519,71 @@ async function loadPersonal(){
   if(error){pmLoaded=true;$('pList').innerHTML='<p class="sub">Rode o SQL de "Meu espaço" no Supabase para ativar esta tela.</p>';return}
   pm=(data||[]).map(r=>({id:r.id,...(r.data||{})})).filter(x=>x&&x.date);pmLoaded=true;renderPersonal();
 }
-function renderPersonal(){
+
+/* ---------- meta e resumo pessoal da semana ---------- */
+const GOALS=[
+  {id:'nota',nome:'Nota média',un:'',dec:0,min:0,max:100,step:1,def:70,hint:'todas as suas partidas'},
+  {id:'adr',nome:'ADR médio',un:' ADR',dec:0,min:0,max:200,step:1,def:75,hint:'partidas com ADR'},
+  {id:'kd',nome:'K/D',un:'',dec:2,min:0,max:5,step:.05,def:1,hint:'kills ÷ mortes'},
+  {id:'treino',nome:'Dias de treino',un:' dias',dec:0,min:1,max:7,step:1,def:4,hint:'Treino do dia'},
+  {id:'partidas',nome:'Partidas jogadas',un:' partidas',dec:0,min:1,max:50,step:1,def:5,hint:'time + pessoais'},
+  ...CRIT.map((c,i)=>({id:'c'+i,nome:c+' (visão do time)',un:'',dec:1,min:0,max:10,step:.5,def:7,hint:'média dos colegas, 2+ avaliações'}))];
+let goalEdit=false;
+function myWeek(from,to){
+  const inR=d=>d>from&&(!to||d<=to);
+  const tm=(!sample&&myName?matches:[]).filter(m=>m.p[myName]&&inR(m.date)).map(m=>{const q=m.p[myName];return {date:m.date,map:m.map,us:m.us,them:m.them,k:q.k,a:q.a,d:q.d,adr:q.adr,nota:notaM(m,myName),c:peerN(m,myName)>=2?crit(m,myName):null,team:true}});
+  const ps=pm.filter(x=>inR(x.date)).map(x=>({date:x.date,map:x.map,us:x.us,them:x.them,k:x.k,a:x.a,d:x.d,adr:x.adr,nota:notaRaw(x,null),c:null,team:false}));
+  const all=[...tm,...ps],K=all.reduce((a,x)=>a+x.k,0),D=all.reduce((a,x)=>a+x.d,0),ad=all.filter(x=>x.adr!=null);
+  const tr=Object.keys(tp.log).filter(k=>/^\d{4}-/.test(k)&&inR(k)&&dayDone(k).length).length;
+  return {all,n:all.length,nt:tm.length,W:all.filter(x=>x.us>x.them).length,L:all.filter(x=>x.us<x.them).length,
+    nota:all.length?avg(all.map(x=>x.nota)):null,kd:all.length?K/Math.max(D,1):null,adr:ad.length?avg(ad.map(x=>x.adr)):null,treino:tr,
+    c:CRIT.map((_,i)=>avgN(tm.map(x=>x.c?x.c[i]:null)))}
+}
+function goalVal(g,w){if(g.id==='partidas')return w.n;if(g.id==='treino')return w.treino;if(g.id[0]==='c')return w.c[+g.id.slice(1)];return w[g.id]}
+const fmtG=(g,v)=>v==null?'–':(+v).toFixed(g.dec);
+function renderMeWeek(){
+  if(!$('goalBox'))return;const [cut,cut2]=weekRange(),w=myWeek(cut),p=myWeek(cut2,cut);
+  const goal=tp.log&&tp.log._goal,g=goal&&GOALS.find(x=>x.id===goal.m);
+  if(!tpLoaded){$('goalBox').innerHTML='<p class="sub">Carregando…</p>'}
+  else if(!g||goalEdit){const cur=g||GOALS[0];
+    $('goalBox').innerHTML=`<form id="goalF" class="goalf"><label class="f">O que melhorar<select name="m">${GOALS.map(x=>`<option value="${x.id}"${x.id===cur.id?' selected':''}>${esc(x.nome)}</option>`).join('')}</select></label>
+      <label class="f">Meta<input type="number" name="t" required inputmode="decimal" min="${cur.min}" max="${cur.max}" step="${cur.step}" value="${goal&&g?goal.t:cur.def}"></label>
+      <div class="save" style="margin:0;grid-column:1/-1"><button class="go" type="submit">Salvar meta</button>${g?'<button type="button" id="goalX">Cancelar</button>':''}<span class="msg" id="goalHint">${esc(cur.hint)}${goalVal(cur,p)!=null?' · semana passada: '+fmtG(cur,goalVal(cur,p)):''}</span></div></form>`}
+  else{const v=goalVal(g,w),pct=v==null?0:Math.max(0,Math.min(100,v/goal.t*100)),ok=v!=null&&v>=goal.t;
+    const left=g.id==='treino'?Math.max(0,goal.t-w.treino):g.id==='partidas'?Math.max(0,goal.t-w.n):null;
+    $('goalBox').innerHTML=`<div class="goal${ok?' ok':''}"><div class="gtop"><b>${esc(g.nome)}</b><span>${fmtG(g,v)} de ${fmtG(g,goal.t)}${g.un}</span></div>
+      <div class="gbar"><i style="width:${pct}%"></i></div>
+      <p class="sub" style="margin-top:8px">${ok?'✓ Meta batida nesta semana! Que tal subir um pouco a próxima?':v==null?'Ainda sem dados nesta semana — '+esc(g.hint)+'.':left!=null?`Faltam ${left}${g.un}.`:`Faltam ${fmtG(g,goal.t-v)}${g.un}.`} Semana passada: ${fmtG(g,goalVal(g,p))}${g.un}.</p>
+      <div class="save" style="margin-top:8px"><button type="button" id="goalE">Trocar meta</button><button type="button" id="goalDel">Remover</button></div></div>`}
+  // resumo
+  const d=(a,b,dec)=>a==null||b==null||+(a-b).toFixed(dec)===0?'':` <small class="${a-b>=0?'up':'dn'}">${a-b>=0?'▲ +':'▼ '}${(a-b).toFixed(dec)}</small>`;
+  const cd=CRIT.map((c,i)=>[c,w.c[i],p.c[i]]),up=cd.filter(x=>x[1]!=null&&x[2]!=null).sort((a,b)=>(b[1]-b[2])-(a[1]-a[2]))[0];
+  const tmAll=myName&&!sample?stats(matches,myName):null,low=tmAll?CRIT.map((c,i)=>[c,tmAll.c[i]]).filter(x=>x[1]!=null).sort((a,b)=>a[1]-b[1])[0]:null;
+  const mp={};w.all.forEach(x=>{const o=mp[x.map]=mp[x.map]||{n:0,s:0,w:0};o.n++;o.s+=x.nota;if(x.us>x.them)o.w++});const bm=Object.entries(mp).sort((a,b)=>b[1].s/b[1].n-a[1].s/a[1].n)[0];
+  const gv=g?goalVal(g,w):null,gok=g&&gv!=null&&gv>=goal.t;
+  const rows=[
+    ['Partidas',w.n?`${w.n} <small>(${w.W}V ${w.L}D · ${w.nt} com o time)</small>`:'nenhuma'],
+    ['Nota média',w.nota!=null?Math.round(w.nota)+d(w.nota,p.nota,0):'–'],
+    ['K/D',w.kd!=null?w.kd.toFixed(2)+d(w.kd,p.kd,2):'–'],
+    ['ADR médio',w.adr!=null?Math.round(w.adr)+d(w.adr,p.adr,0):'–'],
+    ['Dias de treino',w.treino+'/7'+d(w.treino,p.treino,0)],
+    ['Melhor mapa',bm?`${esc(bm[0])} <small>(nota ${Math.round(bm[1].s/bm[1].n)} · ${bm[1].w}/${bm[1].n})</small>`:'–'],
+    ['Mais evoluiu (visão do time)',up&&up[1]-up[2]>0?`${up[0]} <small class="up">▲ +${(up[1]-up[2]).toFixed(1)}</small>`:'–'],
+    ['Meta',g?`${esc(g.nome)}: ${gok?'<span class="up">batida ✓</span>':fmtG(g,gv)+' de '+fmtG(g,goal.t)}`:'sem meta definida'],
+    ['Foco da próxima semana',low?`${low[0]} <small>(o time te dá ${low[1].toFixed(1)})</small>`:'registre partidas com o time para ver']];
+  $('meSum').innerHTML=`<div class="mesum">${rows.map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join('')}</div>`;
+  const f=k=>{const [y,m,dd]=k.split('-');return dd+'/'+m};const d0=new Date();d0.setDate(d0.getDate()-6);const k0=d0.getFullYear()+'-'+pad(d0.getMonth()+1)+'-'+pad(d0.getDate());
+  $('meSum').dataset.t=[`Meu resumo · ${f(k0)} a ${f(today())}`,...rows.map(([a,b])=>`${a}: ${b.replace(/<[^>]+>/g,'')}`)].join('\n');
+}
+$('goalBox').addEventListener('change',e=>{if(e.target.name!=='m')return;const g=GOALS.find(x=>x.id===e.target.value),f=e.target.form,[cut,cut2]=weekRange(),p=myWeek(cut2,cut);
+  Object.assign(f.t,{min:g.min,max:g.max,step:g.step,value:g.def});$('goalHint').textContent=g.hint+(goalVal(g,p)!=null?' · semana passada: '+fmtG(g,goalVal(g,p)):'')});
+$('goalBox').addEventListener('submit',e=>{e.preventDefault();const f=e.target,g=GOALS.find(x=>x.id===f.m.value),t=+f.t.value;if(!g||!isFinite(t))return;
+  tp.log._goal={m:g.id,t,set:today()};goalEdit=false;saveTraining();renderMeWeek();showToast('Meta salva — boa semana!',null)});
+$('goalBox').addEventListener('click',e=>{if(e.target.id==='goalE'){goalEdit=true;renderMeWeek()}else if(e.target.id==='goalX'){goalEdit=false;renderMeWeek()}
+  else if(e.target.id==='goalDel'){delete tp.log._goal;goalEdit=false;saveTraining();renderMeWeek()}});
+$('meSumCopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('meSum').dataset.t||'');showToast('Resumo copiado',null)}catch(e){showToast('Não consegui copiar',null)}});
+
+function renderPersonal(){setTimeout(()=>{try{renderMeWeek()}catch(e){console.error(e)}});
   if(!pmLoaded)return;
   const l=pm.slice().sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0);
   const notas=l.map(x=>notaRaw(x,null)),W=l.filter(x=>x.us>x.them).length,K=l.reduce((a,x)=>a+x.k,0),D=l.reduce((a,x)=>a+x.d,0),ad=l.filter(x=>x.adr!=null);
