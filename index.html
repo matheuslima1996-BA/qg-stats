@@ -718,6 +718,11 @@ button:disabled{opacity:.4;cursor:default}
 .mapadd{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.mapadd input{min-height:44px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);padding:0 12px;font-size:15px;width:min(240px,60vw)}
 
 .othn{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 10px;padding:10px 14px;border-radius:8px;border:1px dashed var(--line);background:var(--panel2);font-size:14px;color:#c9d1db}.othn span{flex:1;min-width:200px}
+
+.ctip{position:fixed;z-index:200;pointer-events:none;width:max-content;max-width:min(320px,calc(100vw - 16px));background:#0e1116;border:1px solid var(--line);border-radius:8px;padding:9px 12px;font-size:13px;color:#c9d1db;box-shadow:0 10px 30px rgba(0,0,0,.55);line-height:1.45}
+.ctip[hidden]{display:none}.ctip>b{color:var(--ink);font-family:"Chakra Petch",sans-serif}.ctip .tr-V{color:#7bd88f}.ctip .tr-D{color:#ff6b5a}.ctip .tr-E{color:#c9d1db}
+.ctip .tl{display:grid;grid-template-columns:10px 1fr auto;gap:2px 8px;align-items:center;margin-top:5px}.ctip .tl i{width:10px;height:10px;border-radius:50%}.ctip .tl b{color:var(--ink);font-family:"Chakra Petch",sans-serif}.ctip .tl small{grid-column:2/4;color:var(--mute);font-size:11.5px;margin-top:-3px}
+#evo{touch-action:pan-y;cursor:crosshair}
 </style>
 <div class="pf" id="pf" hidden role="dialog" aria-modal="true" aria-labelledby="pfName">
   <div class="pf-box" id="pfBox">
@@ -735,10 +740,10 @@ button:disabled{opacity:.4;cursor:default}
 <div class="toast" id="toast"><span id="toastTxt"></span><button id="undo">Desfazer</button></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="js/supabase-config.js?v=32"></script>
-<script src="js/login-fx.js?v=32"></script>
-<script src="js/mapas.js?v=32"></script>
-<script src="js/supabase-adapter.js?v=32"></script>
+<script src="js/supabase-config.js?v=33"></script>
+<script src="js/login-fx.js?v=33"></script>
+<script src="js/mapas.js?v=33"></script>
+<script src="js/supabase-adapter.js?v=33"></script>
 <script>
 {
 let ROSTER=['Mattz','Luizinho','Tony','V1nox','Dub','Faros','Jambo'];
@@ -846,7 +851,7 @@ function render(){
   drawEvo(ms);drawPlayer(ms,all);drawTeam(ms,all);renderHist(ms);
   try{renderWeek(allMs)}catch(e){console.error(e)}
 }
-function spark(v,c){if(v.length<2)return '';const pts=v.map((y,i)=>`${(i/(v.length-1)*96+2).toFixed(1)},${(28-y/100*26).toFixed(1)}`).join(' ');return `<svg class="spark" viewBox="0 0 100 30" preserveAspectRatio="none"><polyline points="${pts}" fill="none" stroke="${c}" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>`}
+function spark(v,c){if(v.length<2)return '';const _t='Últimas notas: '+v.map(q=>Math.round(q)).join(' → ');const pts=v.map((y,i)=>`${(i/(v.length-1)*96+2).toFixed(1)},${(28-y/100*26).toFixed(1)}`).join(' ');return `<svg class="spark" data-tip="${esc(_t)}" viewBox="0 0 100 30" preserveAspectRatio="none"><polyline points="${pts}" fill="none" stroke="${c}" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>`}
 function mapStats(ms){const by={};ms.forEach(m=>{const o=by[m.map]=by[m.map]||{map:m.map,n:0,w:0};o.n++;if(res(m)==='V')o.w++});return Object.values(by)}
 
 function drawEvo(ms){
@@ -860,8 +865,28 @@ function drawEvo(ms){
   s+=`<polyline points="${tavg.map((v,i)=>x(i)+','+y(v)).join(' ')}" fill="none" stroke="#8b96a5" stroke-width="2" stroke-dasharray="5 5"/>`;
   ROSTER.filter(n=>sel.has(n)).forEach(n=>{const pts=ms.map((m,i)=>m.p[n]?[x(i),y(notaM(m,n))]:null).filter(Boolean);if(!pts.length)return;
     const w=n===myName?3.5:2.2;s+=`<polyline points="${pts.map(p=>p.join(',')).join(' ')}" fill="none" stroke="${COL[n]}" stroke-width="${w}" stroke-linejoin="round"/>`+pts.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="3.5" fill="${COL[n]}"/>`).join('')});
-  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=s;
+  s+=`<line id="evoG" x1="0" x2="0" y1="${T}" y2="${H-B}" stroke="#c9d1db" stroke-opacity=".5" stroke-dasharray="3 3" visibility="hidden" pointer-events="none"/><g id="evoH" pointer-events="none"></g><rect x="${L}" y="${T}" width="${W-L-R}" height="${H-T-B}" fill="transparent" id="evoHit"/>`;
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=s;svg._st={ms,x,y,W,tavg};
 }
+function evoHover(ev){const svg=$('evo'),st=svg._st;if(!st||!st.ms.length)return;
+  const r=svg.getBoundingClientRect(),px=(ev.clientX-r.left)*st.W/r.width;
+  let i=0,bd=1e9;st.ms.forEach((_,k)=>{const d=Math.abs(st.x(k)-px);if(d<bd){bd=d;i=k}});
+  const m=st.ms[i],X=st.x(i),g=$('evoG');g.setAttribute('x1',X);g.setAttribute('x2',X);g.setAttribute('visibility','visible');
+  const rows=ROSTER.filter(n=>sel.has(n)&&m.p[n]).map(n=>[n,notaM(m,n),m.p[n]]).sort((a,b)=>b[1]-a[1]);
+  $('evoH').innerHTML=rows.map(([n,v])=>`<circle cx="${X}" cy="${st.y(v)}" r="6" fill="${COL[n]}" stroke="#0e1116" stroke-width="2"/>`).join('')+`<circle cx="${X}" cy="${st.y(st.tavg[i])}" r="5" fill="#8b96a5" stroke="#0e1116" stroke-width="2"/>`;
+  const r0=res(m);
+  showTip(`<b>${fdate(m.date)} · ${esc(m.map||'')}</b> <span class="tr-${r0}">${m.us}–${m.them} ${r0==='V'?'vitória':r0==='D'?'derrota':'empate'}</span>`
+    +rows.map(([n,v,q])=>`<div class="tl"><i style="background:${COL[n]}"></i>${esc(n)}<b>${Math.round(v)}</b><small>${q.k}/${q.a}/${q.d}${q.adr!=null?' · '+q.adr+' ADR':''}</small></div>`).join('')
+    +`<div class="tl"><i style="background:#8b96a5"></i>Média do time<b>${Math.round(st.tavg[i])}</b><small></small></div>`,ev.clientX,ev.clientY)}
+function evoOut(){const g=$('evoG');if(g)g.setAttribute('visibility','hidden');const h=$('evoH');if(h)h.innerHTML='';hideTip()}
+$('evo').addEventListener('pointermove',evoHover);$('evo').addEventListener('pointerdown',evoHover);$('evo').addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')evoOut()});
+/* tooltip genérico: qualquer elemento com data-tip */
+function showTip(h,cx,cy){const t=$('chartTip');t.innerHTML=h;t.hidden=false;const w=t.offsetWidth,hh=t.offsetHeight;
+  let x=cx+14,y=cy+14;if(x+w>innerWidth-8)x=cx-w-14;if(x<8)x=8;if(y+hh>innerHeight-8)y=cy-hh-14;if(y<8)y=8;t.style.left=x+'px';t.style.top=y+'px'}
+function hideTip(){$('chartTip').hidden=true}
+document.addEventListener('pointermove',e=>{const el=e.target.closest&&e.target.closest('[data-tip]');if(el)showTip(esc(el.dataset.tip).replace(/\n/g,'<br>'),e.clientX,e.clientY);else if(!e.target.closest('#evo'))hideTip()});
+document.addEventListener('pointerdown',e=>{const el=e.target.closest&&e.target.closest('[data-tip]');if(el)showTip(esc(el.dataset.tip).replace(/\n/g,'<br>'),e.clientX,e.clientY);else if(!(e.target.closest&&e.target.closest('#evo')))evoOut()});
+addEventListener('scroll',()=>{if(!$('chartTip').hidden)evoOut()},{passive:true});
 function norm(s){return s?[Math.min(s.kd/1.5,1),s.adr!=null?Math.min(s.adr/100,1):0,Math.min(s.a/6,1),...s.c.map(v=>v==null?0:v/10)]:null}
 function drawPlayer(ms,all){
   const s=all[ROSTER.indexOf(pSel)],valid=all.filter(Boolean);
@@ -870,7 +895,10 @@ function drawPlayer(ms,all){
   let g='';[.25,.5,.75,1].forEach(k=>{g+=`<polygon points="${AX.map((_,i)=>pt(i,k).join(',')).join(' ')}" fill="none" stroke="#2a323d"/>`});
   AX.forEach((a,i)=>{const [x2,y2]=pt(i,1),[lx,ly]=pt(i,1.18);g+=`<line x1="${cx}" y1="${cy}" x2="${x2}" y2="${y2}" stroke="#2a323d"/><text x="${lx}" y="${ly+4}" fill="#c9d1db" font-size="12" text-anchor="${Math.abs(lx-cx)<10?'middle':lx>cx?'start':'end'}">${a}</text>`});
   if(team)g+=`<polygon points="${team.map((v,i)=>pt(i,v).join(',')).join(' ')}" fill="rgba(139,150,165,.15)" stroke="#8b96a5" stroke-width="2" stroke-dasharray="5 4"/>`;
-  const pv=norm(s);if(pv)g+=`<polygon points="${pv.map((v,i)=>pt(i,v).join(',')).join(' ')}" fill="${COL[pSel]}33" stroke="${COL[pSel]}" stroke-width="2.5"/>`;
+  const pv=norm(s);if(pv){g+=`<polygon points="${pv.map((v,i)=>pt(i,v).join(',')).join(' ')}" fill="${COL[pSel]}33" stroke="${COL[pSel]}" stroke-width="2.5"/>`;
+    const real=[s.kd.toFixed(2),s.adr!=null?Math.round(s.adr):'sem dado',s.a.toFixed(1)+' por partida',...s.c.map(v=>v==null?'sem avaliação':v.toFixed(1)+' de 10')];
+    const tv=team?[null,null,null,...CRIT.map((_,i)=>team[3+i]*10)]:[];
+    g+=pv.map((v,i)=>{const [px,py]=pt(i,v);return `<circle cx="${px}" cy="${py}" r="4" fill="${COL[pSel]}"/><circle cx="${px}" cy="${py}" r="12" fill="transparent" style="cursor:help" data-tip="${esc(pSel+' · '+AX[i]+': '+real[i]+(tv[i]!=null?'\nMédia do time: '+tv[i].toFixed(1):''))}"/>`}).join('')}
   $('radar').innerHTML=g;$('lgP').textContent=pSel;$('lgP').style.setProperty('--lc',COL[pSel]);
   drawDrills(s,valid);
   if(!s){$('pstat').innerHTML='';$('pbars').innerHTML='';$('ptip').textContent=pSel+' ainda não tem partidas neste filtro.';return}
@@ -1473,7 +1501,7 @@ function renderPersonal(){
   const svg=$('pEvo'),Wd=svg.clientWidth||500,H=160,v=notas.slice(-20);
   if(v.length<2){svg.innerHTML=`<text x="${Wd/2}" y="80" fill="#8b96a5" text-anchor="middle" font-size="13">O gráfico aparece a partir da 2ª partida</text>`}
   else{const x=i=>30+i/(v.length-1)*(Wd-40),y=q=>10+(1-q/100)*(H-30);let g='';[0,50,100].forEach(q=>{g+=`<line x1="30" x2="${Wd-10}" y1="${y(q)}" y2="${y(q)}" stroke="#2a323d"/><text x="24" y="${y(q)+4}" fill="#8b96a5" font-size="11" text-anchor="end">${q}</text>`});
-    g+=`<polyline points="${v.map((q,i)=>x(i)+','+y(q)).join(' ')}" fill="none" stroke="#7bd88f" stroke-width="3" stroke-linejoin="round"/>`+v.map((q,i)=>`<circle cx="${x(i)}" cy="${y(q)}" r="3.5" fill="#7bd88f"/>`).join('');svg.innerHTML=g}
+    g+=`<polyline points="${v.map((q,i)=>x(i)+','+y(q)).join(' ')}" fill="none" stroke="#7bd88f" stroke-width="3" stroke-linejoin="round"/>`+v.map((q,i)=>{const mm=l.slice(-20)[i],r0=mm.us>mm.them?'Vitória':mm.us<mm.them?'Derrota':'Empate';return `<circle cx="${x(i)}" cy="${y(q)}" r="3.5" fill="#7bd88f"/><circle cx="${x(i)}" cy="${y(q)}" r="11" fill="transparent" style="cursor:help" data-tip="${esc(fdate(mm.date)+' · '+(mm.map||'')+' · '+r0+' '+mm.us+'–'+mm.them+'\nNota '+Math.round(q)+' · '+mm.k+'/'+mm.a+'/'+mm.d+(mm.adr!=null?' · '+mm.adr+' ADR':''))}"/>`}).join('');svg.innerHTML=g}
   svg.setAttribute('viewBox',`0 0 ${Wd} ${H}`);
   const selfAvg=CRIT.map((_,i)=>avgN(l.map(x=>Array.isArray(x.self)?x.self[i]:null)));
   const tm=myName&&!sample?stats(matches,myName):null;
@@ -1544,5 +1572,6 @@ setData(local.get());
 })();
 }
 </script>
+<div id="chartTip" class="ctip" hidden role="tooltip"></div>
 </body>
 </html>
