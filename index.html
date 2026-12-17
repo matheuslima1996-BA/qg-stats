@@ -354,7 +354,7 @@ button:disabled{opacity:.4;cursor:default}
   <a class="brand" href="#geral"><img src="img/emblem.svg" alt=""><span><b>QG Stats</b><small id="brandTeam">Painel do time</small></span></a>
   <label class="teamsw" id="teamSw" hidden>Time<select id="teamSel" aria-label="Time exibido"></select></label>
   <button type="button" class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="tabs"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 4h14M2 9h14M2 14h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span id="menuLbl">Menu</span><span class="cnt" id="menuCnt" hidden></span></button>
-  <nav class="tabs" id="tabs"><a href="#geral">Visão geral</a><a href="#jogadores">Jogadores</a><a href="#avaliar">Avaliar<span class="cnt" id="tabCnt" hidden></span></a><a href="#partidas">Partidas</a><a href="#leetify">Partidas antigas</a><a href="#mapas">Mapas</a><a href="#agenda">Agenda</a><a href="#pessoal">Meu espaço</a><a href="#regras">Regras</a><a href="#admin" id="tabAdm" hidden>Admin</a></nav>
+  <nav class="tabs" id="tabs"><a href="#geral">Visão geral</a><a href="#jogadores">Jogadores</a><a href="#avaliar">Avaliar<span class="cnt" id="tabCnt" hidden></span></a><a href="#partidas">Partidas</a><a href="#mapas">Mapas</a><a href="#agenda">Agenda</a><a href="#pessoal">Meu espaço</a><a href="#regras">Regras</a><a href="#admin" id="tabAdm" hidden>Admin</a></nav>
   <a class="cta" href="#partidas"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v12M2 8h12" stroke="currentColor" stroke-width="2.5"/></svg><span>Registrar partida</span></a>
   <button type="button" class="me-btn" id="meBtn" aria-label="Meu perfil"><span class="av" id="navAv"></span><span class="me-n" id="navName">Meu perfil</span></button>
 </header>
@@ -466,19 +466,6 @@ button:disabled{opacity:.4;cursor:default}
     </div>
   </div>
 
-  <div class="view" data-view="leetify" hidden>
-    <section class="sec" style="--c:var(--ct)">
-      <div class="sghead" style="margin:0"><h2>Partidas do Leetify</h2><div class="sgfil"><button type="button" id="lfRefresh">Atualizar</button></div></div>
-      <p class="sub">Dados direto do Leetify, separados das partidas registradas no site. Aparecem os jogadores do time que têm <b>Steam64 cadastrado</b> (Admin → Elenco) e <b>conta no Leetify</b>. Só entram partidas de <b>Premier</b> em que <b>pelo menos 4 jogadores do time</b> jogaram juntos (se o time tiver menos de 4 com Steam64 cadastrado, o mínimo é quantos tiverem). Partidas novas podem levar algumas horas para chegar.</p>
-      <p class="msg" id="lfSt" role="status" aria-live="polite" style="margin-top:10px"></p>
-    </section>
-    <section class="sec" id="lfSumSec" style="--c:var(--ok);margin-top:14px" hidden>
-      <h2>Resumo dessas partidas</h2>
-      <p class="sub">Média de cada um nas partidas abaixo, em ordem alfabética. Serve para cada um acompanhar a si mesmo.</p>
-      <div id="lfSum" class="tw"></div>
-    </section>
-    <div id="lfList" style="margin-top:14px"></div>
-  </div>
   <div class="view" data-view="mapas" hidden>
 <style>
 .mtabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
@@ -709,7 +696,7 @@ button:disabled{opacity:.4;cursor:default}
     <p class="msg" id="accMsg" style="margin-top:8px"></p>
     <div id="admBox">
     <h3 style="font-size:18px;margin-top:22px">Leetify</h3>
-    <p class="sub">Chave da API usada pela aba <b>Partidas antigas</b>. Fica guardada no banco e só quem está logado no site consegue usar. Pegue em leetify.com/app/developer → <i>Copy Key</i>. O Steam64 de cada jogador fica no Elenco, acima.</p>
+    <p class="sub">Chave da API usada para importar sozinho as partidas de Premier do Leetify (com 4+ do time) para o histórico. Fica guardada no banco e só quem está logado no site consegue usar. Pegue em leetify.com/app/developer → <i>Copy Key</i>. O Steam64 de cada jogador fica no Elenco, acima.</p>
     <form id="lfKeyF" class="save" style="margin-top:8px"><label class="f" style="flex:1 1 320px">Chave da API do Leetify<input name="k" type="password" autocomplete="off" placeholder="cole a chave aqui"></label><button class="go" type="submit">Salvar chave</button><span class="msg" id="lfKeyMsg"></span></form>
     <h3 style="font-size:18px;margin-top:22px">Administradores</h3>
     <p class="sub"><b>Geral</b>: vê e gerencia os dois times e define os administradores. <b>Admin de um time</b>: registra partidas, cria logins, zera senhas e cuida do elenco só daquele time. Nenhum admin consegue alterar as avaliações anônimas.</p>
@@ -845,10 +832,10 @@ button:disabled{opacity:.4;cursor:default}
 <div class="toast" id="toast"><span id="toastTxt"></span><button id="undo">Desfazer</button></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="js/supabase-config.js?v=45"></script>
-<script src="js/login-fx.js?v=45"></script>
-<script src="js/mapas.js?v=45"></script>
-<script src="js/supabase-adapter.js?v=45"></script>
+<script src="js/supabase-config.js?v=46"></script>
+<script src="js/login-fx.js?v=46"></script>
+<script src="js/mapas.js?v=46"></script>
+<script src="js/supabase-adapter.js?v=46"></script>
 <script>
 {
 let ROSTER=['Mattz','Luizinho','Tony','V1nox','Dub','Faros','Jambo'];
@@ -1340,7 +1327,7 @@ $('pfFile').addEventListener('change',async e=>{const f=e.target.files[0];e.targ
   catch(err){$('pfMsg').textContent='Não consegui enviar a foto: '+rpcErr(err)}});
 /* aba ativa na navegação */
 /* ---------- telas ---------- */
-const VIEWS={geral:'Visão geral',jogadores:'Jogadores',avaliar:'Avaliar colegas',partidas:'Partidas',leetify:'Partidas antigas (Leetify)',mapas:'Mapas e estratégias',agenda:'Agenda do time',pessoal:'Meu espaço',regras:'Como a nota funciona',admin:'Administração'};
+const VIEWS={geral:'Visão geral',jogadores:'Jogadores',avaliar:'Avaliar colegas',partidas:'Partidas',mapas:'Mapas e estratégias',agenda:'Agenda do time',pessoal:'Meu espaço',regras:'Como a nota funciona',admin:'Administração'};
 let curView='geral';
 function go(v){
   if(!VIEWS[v]||(v==='admin'&&!isAdm))v='geral';
@@ -1356,7 +1343,6 @@ function go(v){
   if(v==='geral')requestAnimationFrame(()=>drawEvo(view()));
   if(v==='mapas')setTimeout(()=>{try{renderMapas()}catch(e){}try{loadStrats()}catch(e){}});
   if(v==='agenda')setTimeout(()=>{try{renderAgenda()}catch(e){}});
-  if(v==='leetify')setTimeout(()=>{try{lfOpen()}catch(e){console.error(e)}});
   if(v==='pessoal')requestAnimationFrame(()=>{try{renderPersonal();renderTraining()}catch(e){}});
   try{renderPend()}catch(e){}
 }
@@ -1753,7 +1739,7 @@ function applyTeam(force){
   render();
 }
 $('teamSel').addEventListener('change',e=>{try{localStorage.setItem('qg.team',e.target.value)}catch(_){}
-  curTeam=e.target.value;applyTeam(true);loadAccounts();loadTrainWeek();loadAgenda();loadStrats();lfCache=null;if(curView==='leetify')lfLoad()});
+  curTeam=e.target.value;applyTeam(true);loadAccounts();loadTrainWeek();loadAgenda();loadStrats();lfCache=null});
 function menuOpen(o){document.body.classList.toggle('menu-on',o);$('menuBtn').setAttribute('aria-expanded',o)}
 $('menuBtn').addEventListener('click',e=>{e.stopPropagation();menuOpen(!document.body.classList.contains('menu-on'))});
 document.addEventListener('click',e=>{if(document.body.classList.contains('menu-on')&&!e.target.closest('#tabs,#menuBtn'))menuOpen(false)});
@@ -1775,7 +1761,6 @@ async function lfGet(path){
   if(!r.ok){const e=new Error((j&&(j.message||j.error))||('Leetify respondeu '+r.status));e.status=r.status;throw e}
   return j;
 }
-function lfOpen(){if(!lfCache&&!lfBusy)lfLoad();else lfRender()}
 const lfSids=p=>String(p.steam64||'').split(',').map(x=>x.trim()).filter(x=>/^7656\d{13}$/.test(x));
 async function lfEnsureKey(){
   if(lfKey)return lfKey;const {data,error}=await sb.rpc('leetify_key');
@@ -1813,35 +1798,6 @@ function lfGamesOf(C){
   }).filter(Boolean).filter(g=>g.ours.filter(x=>x.initial_team_number===g.tn).length>=C.min)
     .sort((a,b)=>String(b.at).localeCompare(String(a.at)));
 }
-async function lfLoad(){
-  const st=$('lfSt');if(!sb){st.textContent='O Leetify funciona só com o site conectado ao banco.';return}
-  if(!players.some(p=>p.active&&p.team===curTeam&&lfSids(p).length)){st.innerHTML='Nenhum jogador deste time tem Steam64 cadastrado. '+(isAdm?'Cadastre em <a href="#admin">Admin → Elenco</a>.':'Peça ao admin para cadastrar em Admin → Elenco.');$('lfList').innerHTML='';$('lfSumSec').hidden=true;return}
-  lfBusy=true;$('lfRefresh').disabled=true;st.textContent='Buscando a chave do Leetify…';
-  try{lfCache=await lfCollect(curTeam,t=>st.textContent=t)}
-  catch(e){st.textContent=e.message;lfBusy=false;$('lfRefresh').disabled=false;return}
-  lfBusy=false;$('lfRefresh').disabled=false;lfRender();
-  if(lfCache&&lfCanImport(curTeam))lfImport(lfCache,true);
-}
-const ps_n=C=>new Set(Object.values(C.bySteam)).size+(new Set(Object.values(C.bySteam)).size===1?' jogador':' jogadores');
-function lfRender(){
-  const C=lfCache;if(!C)return;const st=$('lfSt');
-  const games=lfGamesOf(C);
-  st.textContent=`${games.length} partida${games.length===1?'':'s'} com ${C.min>1?C.min+'+ jogadores do time':'jogadores do time'}${C.min<LF_MIN?` (mínimo ${C.min} porque só ${ps_n(C)} tem Steam64; sobe até ${LF_MIN} conforme cadastrarem)`:''} · atualizado às ${C.at.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}${C.skipped?` · ${C.skipped} fora do Premier ignorada${C.skipped>1?'s':''}`:''}${C.fails.length?' · sem dados no Leetify: '+C.fails.join(', '):''}`;
-  const row=(x,me)=>{const n=C.bySteam[String(x.steam64_id)]||x.name,hs=x.total_kills?Math.round((x.total_hs_kills||0)/x.total_kills*100):0,lr=lfRating(x.leetify_rating);
-    return `<tr class="${me?'':'ot'}"><td>${me?`<i style="background:${COL[n]}"></i>`:''}${esc(n)}</td><td>${x.total_kills}</td><td>${x.total_assists}</td><td>${x.total_deaths}</td><td>${x.dpr!=null?Math.round(x.dpr):'–'}</td><td>${x.total_deaths?(x.total_kills/x.total_deaths).toFixed(2):x.total_kills}</td><td>${hs}%</td><td>${lr!=null?(lr>0?'+':'')+lr.toFixed(2):'–'}</td></tr>`};
-  const head='<thead><tr><th>Jogador</th><th>K</th><th>A</th><th>D</th><th>ADR</th><th>K/D</th><th>HS</th><th>Rating</th></tr></thead>';
-  $('lfList').innerHTML=games.length?games.map(g=>{const r=g.us>g.them?'W':g.us<g.them?'L':'T';
-    const mine=g.ours.filter(x=>x.initial_team_number===g.tn).sort((a,b)=>b.total_kills-a.total_kills);
-    const all=[...g.stats].sort((a,b)=>a.initial_team_number-b.initial_team_number||b.total_kills-a.total_kills);
-    return `<article class="lfm ${r}"><div class="lfh"><b>${esc(g.map)}</b><span class="rs">${r==='W'?'Vitória':r==='L'?'Derrota':'Empate'} ${g.us??'?'}–${g.them??'?'}</span><small>${esc((d=>fdate(d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())))(new Date(g.at)))} · ${new Date(g.at).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})} · ${esc(g.src)}</small></div>
-      <div class="tw"><table class="lft">${head}<tbody>${mine.map(x=>row(x,true)).join('')}</tbody></table></div>
-      <details><summary>Ver placar completo (${all.length} com dados no Leetify)</summary><div class="tw"><table class="lft">${head}<tbody>${all.map(x=>row(x,!!C.bySteam[String(x.steam64_id)])).join('')}</tbody></table></div></details></article>`}).join('')
-    :'<p class="sub">Nenhuma partida encontrada com esses filtros.</p>';
-  const agg={};games.forEach(g=>g.ours.filter(x=>x.initial_team_number===g.tn).forEach(x=>{const n=C.bySteam[String(x.steam64_id)],a=agg[n]=agg[n]||{n:0,k:0,d:0,a:0,dmg:[],hs:0,r:[]};a.n++;a.k+=x.total_kills;a.d+=x.total_deaths;a.a+=x.total_assists;a.hs+=x.total_hs_kills||0;if(x.dpr!=null)a.dmg.push(x.dpr);const lr=lfRating(x.leetify_rating);if(lr!=null)a.r.push(lr)}));
-  const names=Object.keys(agg).sort((a,b)=>a.localeCompare(b));$('lfSumSec').hidden=!names.length;
-  $('lfSum').innerHTML=names.length?`<table class="lft"><thead><tr><th>Jogador</th><th>Partidas</th><th>K/D</th><th>ADR</th><th>Assist./partida</th><th>HS</th><th>Rating médio</th></tr></thead><tbody>${names.map(n=>{const a=agg[n],rr=a.r.length?avg(a.r):null;return `<tr><td><i style="background:${COL[n]}"></i>${esc(n)}</td><td>${a.n}</td><td>${(a.k/Math.max(a.d,1)).toFixed(2)}</td><td>${a.dmg.length?Math.round(avg(a.dmg)):'–'}</td><td>${(a.a/a.n).toFixed(1)}</td><td>${a.k?Math.round(a.hs/a.k*100):0}%</td><td>${rr!=null?(rr>0?'+':'')+rr.toFixed(2):'–'}</td></tr>`}).join('')}</tbody></table>`:'';
-}
-$('lfRefresh').addEventListener('click',()=>{lfCache=null;lfLoad()});
 $('lfKeyF').addEventListener('submit',async e=>{e.preventDefault();const k=e.target.k.value.trim();$('lfKeyMsg').textContent='Salvando…';
   const {error}=await sb.rpc('set_leetify_key',{p_key:k});
   if(error){$('lfKeyMsg').textContent=/set_leetify_key/.test(error.message||'')?'Rode o SQL leetify.sql no Supabase.':'Não consegui: '+(error.message||'erro');return}
