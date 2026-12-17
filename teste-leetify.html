@@ -59,6 +59,8 @@ $('f').addEventListener('submit',async e=>{
     const total=list.length,newest=list.map(x=>x.finished_at).sort().pop();
     window.__raw=list;
     list=list.slice().sort((a,b)=>String(b.finished_at).localeCompare(String(a.finished_at))).slice(0,10);
+    try{const pr=await get('/v3/profile?steam64_id='+encodeURIComponent(id),key);const rm=(pr&&pr.recent_matches)||[];
+      $('out').insertAdjacentHTML('afterbegin',`<details class="m"><summary>Diagnóstico do tipo de partida (perfil): ${rm.length} partidas recentes</summary><pre>${esc(JSON.stringify(rm.slice(0,8).map(x=>({id:x.id,finished_at:x.finished_at,data_source:x.data_source,map_name:x.map_name,rank:x.rank,rank_type:x.rank_type,score:x.score})),null,1))}</pre></details>`)}catch(e){}
     $('out').insertAdjacentHTML('afterbegin',`<details class="m"><summary>Diagnóstico: a API devolveu ${total} partidas; a mais nova é de ${esc(fdt(newest))} (horário da API: ${esc(newest)})</summary><pre>${esc(JSON.stringify(window.__raw.slice(0,5),null,1))}</pre></details>`);
     if(!list.length){st.textContent='O Leetify respondeu, mas não veio nenhuma partida. Se você conectou agora, espere ele processar (pode levar algumas horas).';return}
     st.textContent=`${list.length} partidas encontradas. Buscando o placar de cada uma…`;

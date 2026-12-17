@@ -469,7 +469,7 @@ button:disabled{opacity:.4;cursor:default}
   <div class="view" data-view="leetify" hidden>
     <section class="sec" style="--c:var(--ct)">
       <div class="sghead" style="margin:0"><h2>Partidas do Leetify</h2><div class="sgfil"><button type="button" id="lfRefresh">Atualizar</button></div></div>
-      <p class="sub">Dados direto do Leetify, separados das partidas registradas no site. Aparecem os jogadores do time que têm <b>Steam64 cadastrado</b> (Admin → Elenco) e <b>conta no Leetify</b>. Só entram partidas em que <b>pelo menos 4 jogadores do time</b> jogaram juntos (se o time tiver menos de 4 com Steam64 cadastrado, o mínimo é quantos tiverem). Partidas novas podem levar algumas horas para chegar.</p>
+      <p class="sub">Dados direto do Leetify, separados das partidas registradas no site. Aparecem os jogadores do time que têm <b>Steam64 cadastrado</b> (Admin → Elenco) e <b>conta no Leetify</b>. Só entram partidas de <b>Premier</b> em que <b>pelo menos 4 jogadores do time</b> jogaram juntos (se o time tiver menos de 4 com Steam64 cadastrado, o mínimo é quantos tiverem). Partidas novas podem levar algumas horas para chegar.</p>
       <p class="msg" id="lfSt" role="status" aria-live="polite" style="margin-top:10px"></p>
     </section>
     <section class="sec" id="lfSumSec" style="--c:var(--ok);margin-top:14px" hidden>
@@ -845,10 +845,10 @@ button:disabled{opacity:.4;cursor:default}
 <div class="toast" id="toast"><span id="toastTxt"></span><button id="undo">Desfazer</button></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="js/supabase-config.js?v=44"></script>
-<script src="js/login-fx.js?v=44"></script>
-<script src="js/mapas.js?v=44"></script>
-<script src="js/supabase-adapter.js?v=44"></script>
+<script src="js/supabase-config.js?v=45"></script>
+<script src="js/login-fx.js?v=45"></script>
+<script src="js/mapas.js?v=45"></script>
+<script src="js/supabase-adapter.js?v=45"></script>
 <script>
 {
 let ROSTER=['Mattz','Luizinho','Tony','V1nox','Dub','Faros','Jambo'];
@@ -1766,6 +1766,8 @@ const LF_MIN=4; // só mostra partidas com pelo menos 4 jogadores do time no mes
 const LF='https://api-public.cs-prod.leetify.com';
 const lfMap=m=>{const x=String(m||'?').replace(/^de_/,'');return x==='dust2'?'Dust2':x.charAt(0).toUpperCase()+x.slice(1)};
 const lfSrc=(ds,rt)=>{const d=String(ds||'').toLowerCase(),r=String(rt||'').toLowerCase();return d.includes('faceit')?'FACEIT':d.includes('gamers')?'Gamers Club':r.includes('premier')?'Premier':r.includes('wingman')?'Wingman':d.includes('matchmaking')?(r?'Competitivo':'Valve'):(ds||'')};
+/* Só Premier: o Leetify marca o tipo da patente (rank_type); no Premier a patente é o CS Rating (número alto, ex.: 10.505). Patente de Competitivo vai de 1 a 18. */
+const lfIsPremier=m=>{const ds=String(m.data_source||'').toLowerCase();if(ds&&!ds.includes('matchmaking'))return false;const rt=String(m.rank_type??'').toLowerCase();if(rt.includes('premier')||rt==='11')return true;if(rt&&rt!=='0'&&!rt.includes('premier'))return false;return +m.rank>=1000};
 const lfRating=r=>r==null?null:(Math.abs(r)<1.5?r*100:r);
 async function lfGet(path){
   const r=await fetch(LF+path,{headers:{Accept:'application/json',_leetify_key:lfKey},cache:'no-store'});
@@ -1786,15 +1788,18 @@ async function lfCollect(team,say){
   const ps=players.filter(p=>p.active&&p.team===team&&lfSids(p).length);if(!ps.length)return null;
   await lfEnsureKey();
   const bySteam={},accs=[];ps.forEach(p=>lfSids(p).forEach((id,j)=>{bySteam[id]=p.name;accs.push({name:p.name+(j?' (conta '+(j+1)+')':''),id})}));
-  const lists={},fails=[];let i=0;
+  const lists={},fails=[],kinds={};let i=0;
   for(const p of accs){i++;say(`Buscando partidas de ${p.name} (${i}/${accs.length})…`);
-    try{let l=await lfGet('/v3/profile/matches?steam64_id='+p.id);if(!Array.isArray(l))l=(l&&(l.matches||l.recent_matches))||[];l.forEach(m=>{if(m&&m.id&&!lists[m.id])lists[m.id]=m})}
+    try{let l=await lfGet('/v3/profile/matches?steam64_id='+p.id);if(!Array.isArray(l))l=(l&&(l.matches||l.recent_matches))||[];l.forEach(m=>{if(m&&m.id&&!lists[m.id])lists[m.id]=m});
+      try{const pr=await lfGet('/v3/profile?steam64_id='+p.id);((pr&&pr.recent_matches)||[]).forEach(r=>{if(!r||!r.id)return;const k=kinds[r.id]=kinds[r.id]||{};if(r.rank_type!=null)k.rank_type=r.rank_type;if(r.rank!=null)k.rank=r.rank})}catch(e){}}
     catch(e){if(e.status===401||e.status===403){lfKey=null;throw new Error('A chave do Leetify não foi aceita ('+e.status+'). Confira em Admin → Leetify.')}fails.push(p.name)}}
-  const ids=Object.values(lists).sort((a,b)=>String(b.finished_at).localeCompare(String(a.finished_at))).slice(0,40);
+  Object.values(lists).forEach(m=>{const k=kinds[m.id];if(k){if(m.rank_type==null&&k.rank_type!=null)m.rank_type=k.rank_type;if(m.rank==null&&k.rank!=null)m.rank=k.rank}});
+  const all=Object.values(lists),prem=all.filter(lfIsPremier),skipped=all.length-prem.length;
+  const ids=prem.sort((a,b)=>String(b.finished_at).localeCompare(String(a.finished_at))).slice(0,40);
   const out=[];let done=0;
   const work=async m=>{try{const d=await lfGet('/v2/matches/'+encodeURIComponent(m.id));out.push({m,d})}catch(e){}done++;say(`Carregando placares… ${done}/${ids.length}`)};
   for(let k=0;k<ids.length;k+=3)await Promise.all(ids.slice(k,k+3).map(work));
-  return {team,bySteam,items:out,fails,at:new Date(),min:Math.min(LF_MIN,ps.length)};
+  return {team,bySteam,items:out,fails,skipped,at:new Date(),min:Math.min(LF_MIN,ps.length)};
 }
 /* Transforma o que veio do Leetify em partidas do time (com o mínimo de jogadores juntos) */
 function lfGamesOf(C){
@@ -1821,7 +1826,7 @@ const ps_n=C=>new Set(Object.values(C.bySteam)).size+(new Set(Object.values(C.by
 function lfRender(){
   const C=lfCache;if(!C)return;const st=$('lfSt');
   const games=lfGamesOf(C);
-  st.textContent=`${games.length} partida${games.length===1?'':'s'} com ${C.min>1?C.min+'+ jogadores do time':'jogadores do time'}${C.min<LF_MIN?` (mínimo ${C.min} porque só ${ps_n(C)} tem Steam64; sobe até ${LF_MIN} conforme cadastrarem)`:''} · atualizado às ${C.at.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}${C.fails.length?' · sem dados no Leetify: '+C.fails.join(', '):''}`;
+  st.textContent=`${games.length} partida${games.length===1?'':'s'} com ${C.min>1?C.min+'+ jogadores do time':'jogadores do time'}${C.min<LF_MIN?` (mínimo ${C.min} porque só ${ps_n(C)} tem Steam64; sobe até ${LF_MIN} conforme cadastrarem)`:''} · atualizado às ${C.at.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}${C.skipped?` · ${C.skipped} fora do Premier ignorada${C.skipped>1?'s':''}`:''}${C.fails.length?' · sem dados no Leetify: '+C.fails.join(', '):''}`;
   const row=(x,me)=>{const n=C.bySteam[String(x.steam64_id)]||x.name,hs=x.total_kills?Math.round((x.total_hs_kills||0)/x.total_kills*100):0,lr=lfRating(x.leetify_rating);
     return `<tr class="${me?'':'ot'}"><td>${me?`<i style="background:${COL[n]}"></i>`:''}${esc(n)}</td><td>${x.total_kills}</td><td>${x.total_assists}</td><td>${x.total_deaths}</td><td>${x.dpr!=null?Math.round(x.dpr):'–'}</td><td>${x.total_deaths?(x.total_kills/x.total_deaths).toFixed(2):x.total_kills}</td><td>${hs}%</td><td>${lr!=null?(lr>0?'+':'')+lr.toFixed(2):'–'}</td></tr>`};
   const head='<thead><tr><th>Jogador</th><th>K</th><th>A</th><th>D</th><th>ADR</th><th>K/D</th><th>HS</th><th>Rating</th></tr></thead>';
