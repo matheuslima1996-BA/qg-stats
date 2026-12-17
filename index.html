@@ -544,6 +544,50 @@ button:disabled{opacity:.4;cursor:default}
 .pl .hi small{display:block}
 .lock{display:inline-flex;gap:6px;align-items:center;font:600 12px "Chakra Petch",sans-serif;color:var(--ok);background:rgba(123,216,143,.12);padding:3px 8px;border-radius:3px}
 </style>
+    <div class="g-pes" style="margin-bottom:14px">
+      <div>
+        <section class="sec" style="--c:var(--ok)">
+          <div class="sghead" style="margin:0"><h2>Minhas estatísticas <span class="lock"><svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2" fill="currentColor"/><path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2.5"/></svg>só você vê</span></h2><div class="sgfil" id="pPer"></div></div>
+          <p class="sub">Todas as suas partidas com o time (inclusive as que vêm do Leetify) e as pessoais que você já tinha registrado.</p>
+          <div class="pkpis" id="pKpis"></div>
+          <h3 style="font-size:16px;margin-top:16px">Nota por partida</h3>
+          <svg class="chart" id="pEvo" height="160" role="img" aria-label="Evolução pessoal"></svg>
+          <h3 style="font-size:16px;margin-top:12px">Como você se vê × como o time te vê</h3>
+          <p class="sub" style="margin-top:2px">Sua autoavaliação média ao lado da média que os colegas te deram nas partidas do time.</p>
+          <div class="cmplg"><span><i style="background:var(--t)"></i>Você (autoavaliação)</span><span><i style="background:var(--ct)"></i>Time (média dos colegas)</span></div>
+          <div id="pCmp" style="margin-top:6px"></div>
+          <h3 style="font-size:16px;margin-top:16px">Por mapa</h3>
+          <div class="tw" id="pMaps"></div>
+        </section>
+        <section class="sec" style="--c:var(--mute);margin-top:14px">
+          <h2>Minhas partidas</h2><p class="sub">As mais recentes primeiro.</p>
+          <div class="pl" id="pList"></div>
+        </section>
+      </div>
+      <div class="pcol">
+      <section class="sec" style="--c:var(--t)">
+        <h2>Autoavaliação <span class="lock"><svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2" fill="currentColor"/><path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2.5"/></svg>só você vê</span></h2>
+        <p class="sub">Não precisa ter partida: avalie como você está jogando quando quiser (depois de um dia de jogos, por exemplo). Seja sincero, só você vê.</p>
+        <form id="sa" style="margin-top:10px">
+          <div id="pSelf"></div>
+          <label class="f" style="margin-top:10px">O que aprendi / o que corrigir<textarea name="note" maxlength="500" placeholder="Ex.: morri 3x pegando duelo sem flash no B"></textarea></label>
+          <div class="save"><button class="go" type="submit" id="saSave">Salvar autoavaliação</button><span class="msg" id="saMsg"></span></div>
+        </form>
+        <h3 style="font-size:16px;margin-top:16px">Minhas últimas autoavaliações</h3>
+        <div id="saHist"></div>
+      </section>
+      <section class="sec" style="--c:var(--ok)">
+        <div class="sghead" style="margin:0"><h2>Meu resumo da semana <span class="lock"><svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2" fill="currentColor"/><path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2.5"/></svg>só você vê</span></h2><div class="sgfil"><button type="button" id="meSumCopy" style="padding:4px 12px">Copiar</button></div></div>
+        <p class="sub" id="meSumSub">Últimos 7 dias comparados com os 7 anteriores.</p>
+        <div id="meSum"></div>
+      </section>
+      <section class="sec" style="--c:var(--ct)">
+        <h2>Meta da semana <span class="lock"><svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2" fill="currentColor"/><path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2.5"/></svg>só você vê</span></h2>
+        <p class="sub">Escolha uma coisa para melhorar nos próximos 7 dias. Vale partidas do time e partidas pessoais.</p>
+        <div id="goalBox"></div>
+      </section>
+      </div>
+    </div>
     <section class="sec" id="treino" style="--c:var(--ct);margin-bottom:14px">
 <style>
 .tr-grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:18px;margin-top:12px}
@@ -592,7 +636,6 @@ button:disabled{opacity:.4;cursor:default}
         </div>
       </div>
     </section>
-    <div class="retro-cta"><div><b>🎬 Sua retrospectiva</b><span class="sub">Seu mês ou seu ano em telas, no estilo "Wrapped". Dá para salvar a imagem no final.</span></div><button type="button" class="go" id="retroBtn">Ver retrospectiva</button></div>
     <div class="g-pes eq" style="margin-bottom:14px">
       <section class="sec" style="--c:var(--t)">
         <div class="sghead" style="margin:0"><h2>Meu card</h2><div class="sgfil" id="myCardPer"></div></div>
@@ -604,50 +647,7 @@ button:disabled{opacity:.4;cursor:default}
         <div id="achBox"></div>
       </section>
     </div>
-    <div class="g-pes eq" style="margin-bottom:14px">
-      <section class="sec" style="--c:var(--ct)">
-        <h2>Meta da semana <span class="lock"><svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2" fill="currentColor"/><path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2.5"/></svg>só você vê</span></h2>
-        <p class="sub">Escolha uma coisa para melhorar nos próximos 7 dias. Vale partidas do time e partidas pessoais.</p>
-        <div id="goalBox"></div>
-      </section>
-      <section class="sec" style="--c:var(--ok)">
-        <div class="sghead" style="margin:0"><h2>Meu resumo da semana <span class="lock"><svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2" fill="currentColor"/><path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2.5"/></svg>só você vê</span></h2><div class="sgfil"><button type="button" id="meSumCopy" style="padding:4px 12px">Copiar</button></div></div>
-        <p class="sub" id="meSumSub">Últimos 7 dias comparados com os 7 anteriores.</p>
-        <div id="meSum"></div>
-      </section>
-    </div>
-    <div class="g-pes">
-      <div>
-        <section class="sec" style="--c:var(--ok)">
-          <div class="sghead" style="margin:0"><h2>Minhas estatísticas <span class="lock"><svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2" fill="currentColor"/><path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2.5"/></svg>só você vê</span></h2><div class="sgfil" id="pPer"></div></div>
-          <p class="sub">Todas as suas partidas com o time (inclusive as que vêm do Leetify) e as pessoais que você já tinha registrado.</p>
-          <div class="pkpis" id="pKpis"></div>
-          <h3 style="font-size:16px;margin-top:16px">Nota por partida</h3>
-          <svg class="chart" id="pEvo" height="160" role="img" aria-label="Evolução pessoal"></svg>
-          <h3 style="font-size:16px;margin-top:12px">Como você se vê × como o time te vê</h3>
-          <p class="sub" style="margin-top:2px">Sua autoavaliação média ao lado da média que os colegas te deram nas partidas do time.</p>
-          <div class="cmplg"><span><i style="background:var(--t)"></i>Você (autoavaliação)</span><span><i style="background:var(--ct)"></i>Time (média dos colegas)</span></div>
-          <div id="pCmp" style="margin-top:6px"></div>
-          <h3 style="font-size:16px;margin-top:16px">Por mapa</h3>
-          <div class="tw" id="pMaps"></div>
-        </section>
-        <section class="sec" style="--c:var(--mute);margin-top:14px">
-          <h2>Minhas partidas</h2><p class="sub">As mais recentes primeiro.</p>
-          <div class="pl" id="pList"></div>
-        </section>
-      </div>
-      <section class="sec" style="--c:var(--t)">
-        <h2>Autoavaliação <span class="lock"><svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2" fill="currentColor"/><path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2.5"/></svg>só você vê</span></h2>
-        <p class="sub">Não precisa ter partida: avalie como você está jogando quando quiser (depois de um dia de jogos, por exemplo). Seja sincero, só você vê.</p>
-        <form id="sa" style="margin-top:10px">
-          <div id="pSelf"></div>
-          <label class="f" style="margin-top:10px">O que aprendi / o que corrigir<textarea name="note" maxlength="500" placeholder="Ex.: morri 3x pegando duelo sem flash no B"></textarea></label>
-          <div class="save"><button class="go" type="submit" id="saSave">Salvar autoavaliação</button><span class="msg" id="saMsg"></span></div>
-        </form>
-        <h3 style="font-size:16px;margin-top:16px">Minhas últimas autoavaliações</h3>
-        <div id="saHist"></div>
-      </section>
-    </div>
+    <div class="retro-cta"><div><b>🎬 Sua retrospectiva</b><span class="sub">Seu mês ou seu ano em telas, no estilo "Wrapped". Dá para salvar a imagem no final.</span></div><button type="button" class="go" id="retroBtn">Ver retrospectiva</button></div>
   </div>
 
   <div class="view" data-view="regras" hidden>
@@ -822,6 +822,45 @@ button:disabled{opacity:.4;cursor:default}
 .lft{width:100%;border-collapse:collapse;margin-top:8px;font-size:13.5px}.lft th,.lft td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}.lft th:first-child,.lft td:first-child{text-align:left}.lft th{color:var(--mute);font-weight:600;font-size:12.5px}
 .sah{display:flex;flex-wrap:wrap;gap:2px 12px;padding:8px 0;border-bottom:1px solid var(--line);font-size:13.5px}.sah b{font-family:'Chakra Petch',sans-serif}.sah span{color:var(--mute)}.sah em{font-style:normal;color:var(--ink);font-weight:700}.sah small{flex-basis:100%;color:#c9d1db}
 .pkpis{grid-template-columns:repeat(3,minmax(0,1fr))!important}@media(max-width:560px){.pkpis{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+
+/* ================= Design v2: mais limpo e analítico ================= */
+body{font-size:15px;line-height:1.5}
+main{gap:16px}
+.toolbar{margin-bottom:12px}
+.toolbar h1{font:700 26px/1.15 Inter,system-ui,sans-serif;letter-spacing:-.02em}
+.toolbar .status{display:none}
+.sec{padding:20px 22px;border-radius:12px;border:1px solid color-mix(in srgb,var(--line) 80%,transparent)}
+.sec h2{font:600 16.5px/1.3 Inter,system-ui,sans-serif;letter-spacing:-.01em;gap:8px;color:var(--ink)}
+.sec h2::before{width:3px;height:14px;opacity:.85}
+.sec h3{font:600 14px/1.35 Inter,system-ui,sans-serif!important;letter-spacing:0;color:var(--ink)}
+.sub{font-size:13px;line-height:1.5}
+.info{display:inline-grid;place-items:center;width:17px;height:17px;border-radius:50%;border:1px solid var(--line);color:var(--mute);font:600 11px/1 Inter,sans-serif;cursor:help;flex:none;margin-left:2px}
+.info:hover{color:var(--ink);border-color:var(--mute)}
+.lock{font-size:0!important;padding:4px!important;gap:0!important;border-radius:50%!important}.lock svg{width:11px;height:11px}
+.kpis{gap:12px}
+.kpi2{min-height:88px;padding:14px 16px;border-radius:12px}
+.kpi2 small{font:600 11.5px Inter,sans-serif!important;letter-spacing:.04em;text-transform:uppercase;color:var(--mute)}
+.kpi2 .num{font:700 32px/1.1 Inter,system-ui,sans-serif!important;font-variant-numeric:tabular-nums;color:var(--ink)!important;letter-spacing:-.02em}
+.pkpis .num{font:700 26px/1.15 Inter,system-ui,sans-serif!important;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.pkpis small{font:600 11px Inter,sans-serif!important;letter-spacing:.04em;text-transform:uppercase}
+.gk b{font:700 22px Inter,system-ui,sans-serif!important;font-variant-numeric:tabular-nums}
+.pend>div{padding:8px 10px 8px 14px;border-radius:10px;background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--t);font-size:14px}
+.pend button{min-height:34px;padding:0 14px;font-size:13px;border-radius:8px}
+.g-part{grid-template-columns:minmax(0,1.35fr) minmax(360px,1fr)}
+.hi{grid-template-columns:34px minmax(0,1fr) auto auto;gap:10px;padding:10px 12px;border-radius:8px;border-left-width:3px}
+.hi .r{font:700 16px Inter,sans-serif;width:28px;height:28px;display:grid;place-items:center;border-radius:6px;background:color-mix(in srgb,currentColor 14%,transparent)}
+.hi b{font:600 14.5px Inter,sans-serif}
+.hi small{font-size:12.5px;line-height:1.45}
+.hi .mvp{font:500 11.5px Inter,sans-serif;color:var(--mute)}.hi .mvp b{font:700 17px Inter,sans-serif;color:var(--ink)}
+.hi .act button{min-height:32px;padding:0 10px;font-size:12.5px;border-radius:6px}
+.lft th{font:600 11.5px Inter,sans-serif;letter-spacing:.04em;text-transform:uppercase}
+.lft td{font-variant-numeric:tabular-nums}
+.sgfil button,.filt button{border-radius:8px}
+.pcol{display:flex;flex-direction:column;gap:14px}.retro-cta{padding:14px 18px;border-radius:12px}.retro-cta b{font:600 16px Inter,sans-serif}
+.more{margin-top:6px;width:100%;min-height:38px;border-radius:8px;background:transparent;border:1px dashed var(--line);color:var(--mute);font:600 13px Inter,sans-serif;cursor:pointer}.more:hover{color:var(--ink);border-color:var(--mute)}
+@media(max-width:900px){.me-btn .me-n{display:none}.me-btn{padding:0 4px}}
+@media(max-width:420px){.bar{gap:6px;padding-left:10px;padding-right:10px}.brand img{width:34px;height:34px}.brand span{display:none}.menu-btn{flex:1 1 auto;min-width:0;overflow:hidden}.menu-btn #menuLbl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.teamsw{flex:none}}
+@media(max-width:900px){.g-part{grid-template-columns:minmax(0,1fr)!important}.g-part>*{min-width:0}}
 </style>
 <div class="pf" id="pf" hidden role="dialog" aria-modal="true" aria-labelledby="pfName">
   <div class="pf-box" id="pfBox">
@@ -839,10 +878,10 @@ button:disabled{opacity:.4;cursor:default}
 <div class="toast" id="toast"><span id="toastTxt"></span><button id="undo">Desfazer</button></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="js/supabase-config.js?v=54"></script>
-<script src="js/login-fx.js?v=54"></script>
-<script src="js/mapas.js?v=54"></script>
-<script src="js/supabase-adapter.js?v=54"></script>
+<script src="js/supabase-config.js?v=56"></script>
+<script src="js/login-fx.js?v=56"></script>
+<script src="js/mapas.js?v=56"></script>
+<script src="js/supabase-adapter.js?v=56"></script>
 <script>
 {
 let ROSTER=['Mattz','Luizinho','Tony','V1nox','Dub','Faros','Jambo'];
@@ -1025,7 +1064,7 @@ function drawTeam(ms,all){
 function renderHist(ms){
   const list=ms.slice().reverse();
   $('hist').innerHTML=list.length?list.map(m=>{const ent=Object.keys(m.p).map(n=>[n,notaM(m,n)]);const tavg=Math.round(avg(ent.map(e=>e[1])));const pvc=Object.keys(m.p).reduce((a,n)=>a+peerN(m,n),0);
-    return `<div class="hi ${res(m)}"><span class="r">${res(m)==='V'?'W':res(m)==='D'?'L':'T'}</span><span><b>${esc(m.map)} · ${m.us}–${m.them}</b><small>${m.src==='leetify'?'<span class="lfbadge" title="Importada automaticamente do Leetify">Leetify</span> ':''}${esc(m.mode)} · ${fdate(m.date)} · ${ent.map(e=>e[0]).join(', ')}${pvc?` · ${pvc} avaliações de colegas`:''}${Object.keys(m.p).some(n=>crit(m,n)===null)?' · <span class="prov">nota provisória</span>':''}</small></span><span class="mvp">média do time <b style="font-size:16px">${tavg}</b></span>${sample||!canReg?'<span></span>':`<span class="act"><button data-ed="${esc(m.id)}">Editar</button><button data-del="${esc(m.id)}">Apagar</button></span>`}</div>`}).join(''):'<p class="sub">Nenhuma partida registrada.</p>';
+    return `<div class="hi ${res(m)}"><span class="r">${res(m)==='V'?'W':res(m)==='D'?'L':'T'}</span><span><b>${esc(m.map)} · ${m.us}–${m.them}</b><small>${m.src==='leetify'?'<span class="lfbadge" title="Importada automaticamente do Leetify">Leetify</span> ':''}${esc(m.mode)} · ${fdate(m.date)} · <span title="${esc(ent.map(e=>e[0]).join(', '))}">${ent.length} jogador${ent.length>1?'es':''}</span>${pvc?` · ${pvc} aval.`:''}${Object.keys(m.p).some(n=>crit(m,n)===null)?' · <span class="prov">nota provisória</span>':''}</small></span><span class="mvp">média <b>${tavg}</b></span>${sample||!canReg?'<span></span>':`<span class="act"><button data-ed="${esc(m.id)}">Editar</button><button data-del="${esc(m.id)}">Apagar</button></span>`}</div>`}).join(''):'<p class="sub">Nenhuma partida registrada.</p>';
 }
 
 /* ---------- formulário ---------- */
@@ -1486,7 +1525,7 @@ function renderMapas(){
   const ed=stEdit?strats.find(x=>x.id===stEdit):null;
   $('mBody').innerHTML=`<div class="mhead2"><div><h2 style="font-size:26px">${m.nome}</h2><p>Estratégias do time em cima; embaixo, sugestões tiradas de guias públicos (cada uma com a fonte).</p></div>${m.custom?'':`<a class="ext" href="https://csnades.gg/${m.id}" target="_blank" rel="noopener">Ver lineups no csnades.gg ↗</a>`}</div>
   ${m.custom?`<p class="sub" style="margin-bottom:14px">Mapa adicionado pelo time: ainda sem glossário e sem sugestões pesquisadas. ${(m.id&&!strats.some(x=>x.map===m.id))?'Ele fica salvo quando a primeira estratégia for cadastrada.':''}</p>`:''}
-  <details class="sec gloss" style="--c:var(--ok);margin-bottom:14px" open${m.custom?' hidden':''}><summary><h2 style="display:inline-flex">Lugares do mapa</h2> <span class="sub">o nome entre parênteses é o que aparece no radar do jogo</span></summary>
+  <details class="sec gloss" style="--c:var(--ok);margin-bottom:14px"${m.custom?' hidden':''}><summary><h2 style="display:inline-flex">Lugares do mapa</h2> <span class="sub">o nome entre parênteses é o que aparece no radar do jogo</span></summary>
     <div class="glist">${(m.lugares||[]).map(([n,d])=>`<div><b>${esc(n)}</b><span>${esc(d)}</span></div>`).join('')}</div></details>
   <details class="sec gloss" style="--c:var(--ct);margin-bottom:14px"><summary><h2 style="display:inline-flex">Termos de estratégia</h2> <span class="sub">default, split, trade, retake… em uma linha cada</span></summary>
     <div class="glist">${(window.QG_TERMOS||[]).map(([n,d])=>`<div><b>${esc(n)}</b><span>${esc(d)}</span></div>`).join('')}</div></details>
@@ -1693,7 +1732,7 @@ $('goalBox').addEventListener('click',e=>{const sg=e.target.dataset.gsug;if(sg){
   else if(e.target.id==='goalDel'){delete tp.log._goal;goalEdit=false;saveTraining();renderMeWeek()}});
 $('meSumCopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('meSum').dataset.t||'');showToast('Resumo copiado',null)}catch(e){showToast('Não consegui copiar',null)}});
 
-let pPer='30';
+let pPer='30',pAllList=false;
 function myEvents(){
   const tm=(!sample&&myName?matches:[]).filter(m=>m.p[myName]).map(m=>{const q=m.p[myName];return {date:m.date,t:m.t||0,map:m.map,us:m.us,them:m.them,k:q.k,a:q.a,d:q.d,adr:q.adr,nota:notaM(m,myName),mode:m.mode,tag:m.src==='leetify'?'Leetify':'time'}});
   const ps=pm.map(x=>({date:x.date,t:0,map:x.map,us:x.us,them:x.them,k:x.k,a:x.a,d:x.d,adr:x.adr,nota:notaRaw(x,null),mode:x.mode,tag:'pessoal',pid:x.id,note:x.note}));
@@ -1717,10 +1756,11 @@ function renderPersonal(){setTimeout(()=>{try{renderMeWeek()}catch(e){console.er
   const mp={};l.forEach(x=>{const o=mp[x.map]=mp[x.map]||{n:0,w:0,s:0,k:0,d:0,ad:[]};o.n++;if(x.us>x.them)o.w++;o.s+=x.nota;o.k+=x.k;o.d+=x.d;if(x.adr!=null)o.ad.push(x.adr)});
   const ms=Object.entries(mp).sort((a,b)=>b[1].n-a[1].n);
   $('pMaps').innerHTML=ms.length?`<table class="lft"><thead><tr><th>Mapa</th><th>Partidas</th><th>V–D</th><th>Nota</th><th>K/D</th><th>ADR</th></tr></thead><tbody>${ms.map(([m,o])=>`<tr><td>${esc(m)}</td><td>${o.n}</td><td>${o.w}–${o.n-o.w}</td><td>${Math.round(o.s/o.n)}</td><td>${(o.k/Math.max(o.d,1)).toFixed(2)}</td><td>${o.ad.length?Math.round(avg(o.ad)):'–'}</td></tr>`).join('')}</tbody></table>`:'<p class="sub">Sem partidas no período.</p>';
-  $('pList').innerHTML=l.length?l.slice().reverse().slice(0,30).map(x=>{const r=x.us>x.them?'V':x.us<x.them?'D':'E';return `<div class="hi ${r}"><span class="r">${r==='V'?'W':r==='D'?'L':'T'}</span><span><b>${esc(x.map)} · ${x.us}–${x.them}</b><small>${x.tag==='Leetify'?'<span class="lfbadge">Leetify</span> ':''}${esc(x.mode||'')} · ${x.tag==='pessoal'?'pessoal':'com o time'} · ${fdate(x.date)} · ${x.k}/${x.a}/${x.d}${x.adr!=null?' · '+x.adr+' ADR':''}</small></span><span class="mvp">nota <b style="font-size:16px">${Math.round(x.nota)}</b></span>${x.pid?`<span class="act"><button data-pdel="${esc(x.pid)}">Apagar</button></span>`:'<span></span>'}</div>`}).join(''):'<p class="sub">Nenhuma partida no período.</p>';
+  $('pList').innerHTML=l.length?l.slice().reverse().slice(0,pAllList?30:8).map(x=>{const r=x.us>x.them?'V':x.us<x.them?'D':'E';return `<div class="hi ${r}"><span class="r">${r==='V'?'W':r==='D'?'L':'T'}</span><span><b>${esc(x.map)} · ${x.us}–${x.them}</b><small>${x.tag==='Leetify'?'<span class="lfbadge">Leetify</span> ':''}${esc(x.mode||'')} · ${x.tag==='pessoal'?'pessoal':'com o time'} · ${fdate(x.date)} · ${x.k}/${x.a}/${x.d}${x.adr!=null?' · '+x.adr+' ADR':''}</small></span><span class="mvp">nota <b style="font-size:16px">${Math.round(x.nota)}</b></span>${x.pid?`<span class="act"><button data-pdel="${esc(x.pid)}">Apagar</button></span>`:'<span></span>'}</div>`}).join('')+(l.length>8?`<button type="button" id="pMore" class="more">${pAllList?'Mostrar menos':'Ver todas ('+Math.min(l.length,30)+')'}</button>`:''):'<p class="sub">Nenhuma partida no período.</p>';
   const sh=selfList().slice().reverse().slice(0,8);
   $('saHist').innerHTML=sh.length?sh.map(x=>`<div class="sah"><b>${fdate(x.d)}</b><span>${CRIT.map((c,i)=>`${c.slice(0,3)} <em>${Array.isArray(x.s)&&x.s[i]!=null?x.s[i]:'–'}</em>`).join(' · ')}</span>${x.n?`<small>${esc(x.n)}</small>`:''}</div>`).join(''):'<p class="sub">Nenhuma ainda.</p>';
 }
+$('pList').addEventListener('click',e=>{if(e.target.id==='pMore'){pAllList=!pAllList;renderPersonal()}});
 $('pPer').addEventListener('click',e=>{const k=e.target.dataset.pper;if(!k)return;pPer=k;renderPersonal()});
 $('sa').addEventListener('submit',e=>{e.preventDefault();const f=e.target;
   if(!tpLoaded){$('saMsg').textContent='Ainda carregando, tente em alguns segundos.';return}
@@ -1927,6 +1967,21 @@ $('lfDisc').addEventListener('click',async e=>{const id=e.target.dataset.dsave;i
 });
 
 setTimeout(()=>lfAuto(),6000);setTimeout(()=>lfAuto(),20000);setInterval(()=>lfAuto(),LF_EVERY);
+
+
+/* Design v2: textos de apoio dos cards viram um ícone (i) com dica, para limpar a tela */
+(function declutter(){
+  document.querySelectorAll('.view:not([data-view="regras"]) .sec').forEach(sec=>{
+    const head=sec.querySelector(':scope > h2, :scope > .sghead');
+    if(!head)return;const p=head.nextElementSibling;
+    if(!p||p.tagName!=='P'||!p.classList.contains('sub')||p.id||p.dataset.keep!==undefined)return;
+    const h2=head.tagName==='H2'?head:head.querySelector('h2');if(!h2)return;
+    const t=p.textContent.trim();if(!t)return;
+    const i=document.createElement('span');i.className='info';i.textContent='i';i.dataset.tip=t;i.setAttribute('aria-label',t);i.setAttribute('role','img');
+    const lock=h2.querySelector('.lock');h2.insertBefore(i,lock||null);p.remove();
+  });
+  document.querySelectorAll('.lock').forEach(l=>{l.dataset.tip='Só você vê';l.setAttribute('aria-label','Só você vê')});
+})();
 
 /* ---------- início ---------- */
 buildForm(null);
