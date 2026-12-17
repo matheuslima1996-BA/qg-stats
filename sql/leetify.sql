@@ -47,5 +47,6 @@ update public.team_players set steam64 = '76561199000337141' where name = 'V1nox
 update public.team_players set steam64 = '76561199645734161' where name = 'Dub';
 update public.team_players set steam64 = '76561198372358311' where name = 'Faros';
 update public.team_players set steam64 = '76561198789047429' where name = 'Jambo';
+update public.team_players set steam64 = '76561198305076854' where name = 'Morais';
 
 select name, team, steam64 from public.team_players order by team, name;
