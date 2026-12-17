@@ -837,10 +837,10 @@ button:disabled{opacity:.4;cursor:default}
 <div class="toast" id="toast"><span id="toastTxt"></span><button id="undo">Desfazer</button></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="js/supabase-config.js?v=48"></script>
-<script src="js/login-fx.js?v=48"></script>
-<script src="js/mapas.js?v=48"></script>
-<script src="js/supabase-adapter.js?v=48"></script>
+<script src="js/supabase-config.js?v=49"></script>
+<script src="js/login-fx.js?v=49"></script>
+<script src="js/mapas.js?v=49"></script>
+<script src="js/supabase-adapter.js?v=49"></script>
 <script>
 {
 let ROSTER=['Mattz','Luizinho','Tony','V1nox','Dub','Faros','Jambo'];
@@ -1761,7 +1761,7 @@ const lfSrc=(ds,rt)=>{const d=String(ds||'').toLowerCase(),r=String(rt||'').toLo
 const lfIsPremier=m=>{const ds=String(m.data_source||'').toLowerCase();if(ds&&!ds.includes('matchmaking'))return false;const rt=String(m.rank_type??'').toLowerCase();if(rt.includes('premier')||rt==='11')return true;if(rt&&rt!=='0'&&!rt.includes('premier'))return false;return +m.rank>=1000};
 const lfRating=r=>r==null?null:(Math.abs(r)<1.5?r*100:r);
 async function lfGet(path){
-  const r=await fetch(LF+path,{headers:{Accept:'application/json',_leetify_key:lfKey},cache:'no-store'});
+  let r;try{r=await fetch(LF+path,{headers:{Accept:'application/json',_leetify_key:lfKey},cache:'no-store'})}catch(e){const x=new Error('rede');x.net=true;throw x}
   const t=await r.text();let j=null;try{j=JSON.parse(t)}catch(e){}
   if(!r.ok){const e=new Error((j&&(j.message||j.error))||('Leetify respondeu '+r.status));e.status=r.status;throw e}
   return j;
@@ -1778,11 +1778,12 @@ async function lfCollect(team,say){
   const ps=players.filter(p=>p.active&&p.team===team&&lfSids(p).length);if(!ps.length)return null;
   await lfEnsureKey();
   const bySteam={},accs=[];ps.forEach(p=>lfSids(p).forEach((id,j)=>{bySteam[id]=p.name;accs.push({name:p.name+(j?' (conta '+(j+1)+')':''),id})}));
-  const lists={},fails=[],kinds={};let i=0;
+  const lists={},fails=[],kinds={};let i=0,netFails=0;
   for(const p of accs){i++;say(`Buscando partidas de ${p.name} (${i}/${accs.length})…`);
     try{let l=await lfGet('/v3/profile/matches?steam64_id='+p.id);if(!Array.isArray(l))l=(l&&(l.matches||l.recent_matches))||[];l.forEach(m=>{if(m&&m.id&&!lists[m.id])lists[m.id]=m});
       try{const pr=await lfGet('/v3/profile?steam64_id='+p.id);((pr&&pr.recent_matches)||[]).forEach(r=>{if(!r||!r.id)return;const k=kinds[r.id]=kinds[r.id]||{};if(r.rank_type!=null)k.rank_type=r.rank_type;if(r.rank!=null)k.rank=r.rank})}catch(e){}}
-    catch(e){if(e.status===401||e.status===403){lfKey=null;throw new Error('A chave do Leetify não foi aceita ('+e.status+'). Confira em Admin → Leetify.')}fails.push(p.name)}}
+    catch(e){if(e.status===401||e.status===403){lfKey=null;throw new Error('A chave do Leetify não foi aceita ('+e.status+'). Confira em Admin → Leetify.')}if(e.net)netFails++;fails.push(p.name)}}
+  if(netFails&&netFails===accs.length)throw new Error('Não consegui acessar o Leetify desta rede. Ela pode estar bloqueando o site (comum em redes de trabalho). Tente de outra rede, como em casa ou no 4G.');
   Object.values(lists).forEach(m=>{const k=kinds[m.id];if(k){if(m.rank_type==null&&k.rank_type!=null)m.rank_type=k.rank_type;if(m.rank==null&&k.rank!=null)m.rank=k.rank}});
   const all=Object.values(lists),prem=all.filter(lfIsPremier),skipped=all.length-prem.length;
   const ids=prem.sort((a,b)=>String(b.finished_at).localeCompare(String(a.finished_at))).slice(0,40);
