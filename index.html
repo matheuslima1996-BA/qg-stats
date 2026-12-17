@@ -619,39 +619,33 @@ button:disabled{opacity:.4;cursor:default}
     <div class="g-pes">
       <div>
         <section class="sec" style="--c:var(--ok)">
-          <h2>Minha evolução <span class="lock"><svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2" fill="currentColor"/><path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2.5"/></svg>só você vê</span></h2>
-          <p class="sub">Partidas que você mesmo registra (solo, duo, com outros amigos). Nada daqui entra no painel do time, e nem os administradores veem.</p>
+          <div class="sghead" style="margin:0"><h2>Minhas estatísticas <span class="lock"><svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2" fill="currentColor"/><path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2.5"/></svg>só você vê</span></h2><div class="sgfil" id="pPer"></div></div>
+          <p class="sub">Todas as suas partidas com o time (inclusive as que vêm do Leetify) e as pessoais que você já tinha registrado.</p>
           <div class="pkpis" id="pKpis"></div>
-          <h3 style="font-size:16px;margin-top:16px">Nota individual das últimas partidas</h3>
+          <h3 style="font-size:16px;margin-top:16px">Nota por partida</h3>
           <svg class="chart" id="pEvo" height="160" role="img" aria-label="Evolução pessoal"></svg>
           <h3 style="font-size:16px;margin-top:12px">Como você se vê × como o time te vê</h3>
           <p class="sub" style="margin-top:2px">Sua autoavaliação média ao lado da média que os colegas te deram nas partidas do time.</p>
           <div class="cmplg"><span><i style="background:var(--t)"></i>Você (autoavaliação)</span><span><i style="background:var(--ct)"></i>Time (média dos colegas)</span></div>
           <div id="pCmp" style="margin-top:6px"></div>
+          <h3 style="font-size:16px;margin-top:16px">Por mapa</h3>
+          <div class="tw" id="pMaps"></div>
         </section>
         <section class="sec" style="--c:var(--mute);margin-top:14px">
-          <h2>Minhas partidas</h2>
+          <h2>Minhas partidas</h2><p class="sub">As mais recentes primeiro.</p>
           <div class="pl" id="pList"></div>
         </section>
       </div>
       <section class="sec" style="--c:var(--t)">
-        <h2>Registrar partida pessoal</h2>
-        <form id="pf2" class="pform">
-          <label class="f">Data<input type="date" name="date" required></label>
-          <label class="f">Modo<select name="mode"><option>Premier</option><option>FACEIT</option><option>Competitivo</option><option>Outro</option></select></label>
-          <label class="f">Com quem<select name="with"><option>Solo</option><option>Duo</option><option>Trio+</option><option>Com o time</option></select></label>
-          <label class="f">Mapa<input name="map" list="maplist" required placeholder="Mirage" autocomplete="off"></label>
-          <label class="f">Rounds nós<input type="number" name="us" min="0" max="40" inputmode="numeric" required></label>
-          <label class="f">Rounds eles<input type="number" name="them" min="0" max="40" inputmode="numeric" required></label>
-          <label class="f">K<input type="number" name="k" min="0" max="99" inputmode="numeric" required></label>
-          <label class="f">A<input type="number" name="a" min="0" max="99" inputmode="numeric" required></label>
-          <label class="f">D<input type="number" name="d" min="0" max="99" inputmode="numeric" required></label>
-          <label class="f">ADR<input type="number" name="adr" min="0" max="300" inputmode="numeric" placeholder="opcional"></label>
-          <div class="full"><h3 style="font-size:16px;margin:6px 0 2px">Autoavaliação (0 a 10)</h3><p class="sub" style="margin:0 0 4px">Seja sincero: só você vê.</p>
-            <div id="pSelf"></div></div>
-          <label class="f full">O que aprendi / o que corrigir<textarea name="note" maxlength="500" placeholder="Ex.: morri 3x pegando duelo sem flash no B"></textarea></label>
-          <div class="full save" style="margin-top:0"><button class="go" type="submit" id="pSave">Salvar partida pessoal</button><span class="msg" id="pMsg"></span></div>
+        <h2>Autoavaliação <span class="lock"><svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2" fill="currentColor"/><path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2.5"/></svg>só você vê</span></h2>
+        <p class="sub">Não precisa ter partida: avalie como você está jogando quando quiser (depois de um dia de jogos, por exemplo). Seja sincero, só você vê.</p>
+        <form id="sa" style="margin-top:10px">
+          <div id="pSelf"></div>
+          <label class="f" style="margin-top:10px">O que aprendi / o que corrigir<textarea name="note" maxlength="500" placeholder="Ex.: morri 3x pegando duelo sem flash no B"></textarea></label>
+          <div class="save"><button class="go" type="submit" id="saSave">Salvar autoavaliação</button><span class="msg" id="saMsg"></span></div>
         </form>
+        <h3 style="font-size:16px;margin-top:16px">Minhas últimas autoavaliações</h3>
+        <div id="saHist"></div>
       </section>
     </div>
   </div>
@@ -822,6 +816,8 @@ button:disabled{opacity:.4;cursor:default}
 .lfbadge{display:inline-block;vertical-align:1px;margin-right:2px;padding:1px 7px;border-radius:999px;font:700 10.5px 'Chakra Petch',sans-serif;letter-spacing:.05em;text-transform:uppercase;background:color-mix(in srgb,#f84982 22%,transparent);color:#ff8fb3;border:1px solid color-mix(in srgb,#f84982 45%,transparent)}
 .lfrh{font:700 15px 'Chakra Petch',sans-serif;margin:16px 0 4px}
 .lft{width:100%;border-collapse:collapse;margin-top:8px;font-size:13.5px}.lft th,.lft td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}.lft th:first-child,.lft td:first-child{text-align:left}.lft th{color:var(--mute);font-weight:600;font-size:12.5px}
+.sah{display:flex;flex-wrap:wrap;gap:2px 12px;padding:8px 0;border-bottom:1px solid var(--line);font-size:13.5px}.sah b{font-family:'Chakra Petch',sans-serif}.sah span{color:var(--mute)}.sah em{font-style:normal;color:var(--ink);font-weight:700}.sah small{flex-basis:100%;color:#c9d1db}
+.pkpis{grid-template-columns:repeat(3,minmax(0,1fr))!important}@media(max-width:560px){.pkpis{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
 </style>
 <div class="pf" id="pf" hidden role="dialog" aria-modal="true" aria-labelledby="pfName">
   <div class="pf-box" id="pfBox">
@@ -839,10 +835,10 @@ button:disabled{opacity:.4;cursor:default}
 <div class="toast" id="toast"><span id="toastTxt"></span><button id="undo">Desfazer</button></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="js/supabase-config.js?v=49"></script>
-<script src="js/login-fx.js?v=49"></script>
-<script src="js/mapas.js?v=49"></script>
-<script src="js/supabase-adapter.js?v=49"></script>
+<script src="js/supabase-config.js?v=50"></script>
+<script src="js/login-fx.js?v=50"></script>
+<script src="js/mapas.js?v=50"></script>
+<script src="js/supabase-adapter.js?v=50"></script>
 <script>
 {
 let ROSTER=['Mattz','Luizinho','Tony','V1nox','Dub','Faros','Jambo'];
@@ -1383,7 +1379,7 @@ async function loadTraining(){
   const {data,error}=await sb.from('personal_training').select('plan,log,share').maybeSingle();
   if(error){$('tMsg').textContent='Rode o SQL do treino no Supabase para salvar sua rotina.';tpLoaded=true;renderTraining();return}
   if(data){tp={plan:Array.isArray(data.plan)?data.plan.filter(x=>DRILL[x.id]):tp.plan,log:data.log&&typeof data.log==='object'?data.log:{},share:data.share!==false}}
-  tpLoaded=true;renderTraining();try{renderMeWeek()}catch(e){}if(window.qgExtras)window.qgExtras()
+  tpLoaded=true;renderTraining();try{renderMeWeek()}catch(e){}if(window.qgExtras)window.qgExtras();try{if(pmLoaded)renderPersonal()}catch(e){}
 }
 function saveTraining(){clearTimeout(tpSave);tpSave=setTimeout(async()=>{if(!sb)return;
   const {error}=await sb.from('personal_training').upsert({uid:myUid,plan:tp.plan,log:tp.log,share:tp.share,updated_at:new Date().toISOString()});
@@ -1693,33 +1689,42 @@ $('goalBox').addEventListener('click',e=>{const sg=e.target.dataset.gsug;if(sg){
   else if(e.target.id==='goalDel'){delete tp.log._goal;goalEdit=false;saveTraining();renderMeWeek()}});
 $('meSumCopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('meSum').dataset.t||'');showToast('Resumo copiado',null)}catch(e){showToast('Não consegui copiar',null)}});
 
+let pPer='30';
+function myEvents(){
+  const tm=(!sample&&myName?matches:[]).filter(m=>m.p[myName]).map(m=>{const q=m.p[myName];return {date:m.date,t:m.t||0,map:m.map,us:m.us,them:m.them,k:q.k,a:q.a,d:q.d,adr:q.adr,nota:notaM(m,myName),mode:m.mode,tag:m.src==='leetify'?'Leetify':'time'}});
+  const ps=pm.map(x=>({date:x.date,t:0,map:x.map,us:x.us,them:x.them,k:x.k,a:x.a,d:x.d,adr:x.adr,nota:notaRaw(x,null),mode:x.mode,tag:'pessoal',pid:x.id,note:x.note}));
+  return [...tm,...ps].sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:a.t-b.t);
+}
+const selfList=()=>[...(Array.isArray(tp.log&&tp.log._self)?tp.log._self:[]).map(x=>({d:x.d,s:x.s,n:x.n})),...pm.filter(x=>Array.isArray(x.self)).map(x=>({d:x.date,s:x.self,n:x.note,old:true}))].sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);
 function renderPersonal(){setTimeout(()=>{try{renderMeWeek()}catch(e){console.error(e)}if(window.qgExtras)window.qgExtras()});
   if(!pmLoaded)return;
-  const l=pm.slice().sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0);
-  const notas=l.map(x=>notaRaw(x,null)),W=l.filter(x=>x.us>x.them).length,K=l.reduce((a,x)=>a+x.k,0),D=l.reduce((a,x)=>a+x.d,0),ad=l.filter(x=>x.adr!=null);
-  $('pKpis').innerHTML=[[l.length,'partidas'],[l.length?Math.round(W/l.length*100)+'%':'–','vitórias'],[l.length?(K/Math.max(D,1)).toFixed(2):'–','K/D'],[ad.length?Math.round(avg(ad.map(x=>x.adr))):'–','ADR médio']].map(([v,t])=>`<div><span class="num">${v}</span><small>${t}</small></div>`).join('');
-  const svg=$('pEvo'),Wd=svg.clientWidth||500,H=160,v=notas.slice(-20);
+  $('pPer').innerHTML=[['30','30 dias'],['all','Tudo']].map(([k,l])=>`<button type="button" data-pper="${k}" aria-pressed="${pPer===k}">${l}</button>`).join('');
+  const all=myEvents();let l=all;if(pPer==='30'){const c=new Date();c.setDate(c.getDate()-30);const ck=c.getFullYear()+'-'+pad(c.getMonth()+1)+'-'+pad(c.getDate());l=all.filter(x=>x.date>=ck)}
+  const W=l.filter(x=>x.us>x.them).length,K=l.reduce((a,x)=>a+x.k,0),D=l.reduce((a,x)=>a+x.d,0),A=l.reduce((a,x)=>a+x.a,0),ad=l.filter(x=>x.adr!=null);
+  $('pKpis').innerHTML=[[l.length,'partidas'],[l.length?Math.round(W/l.length*100)+'%':'–','vitórias'],[l.length?Math.round(avg(l.map(x=>x.nota))):'–','nota média'],[l.length?(K/Math.max(D,1)).toFixed(2):'–','K/D'],[ad.length?Math.round(avg(ad.map(x=>x.adr))):'–','ADR médio'],[l.length?(A/l.length).toFixed(1):'–','assist./partida']].map(([v,t])=>`<div><span class="num">${v}</span><small>${t}</small></div>`).join('');
+  const svg=$('pEvo'),Wd=svg.clientWidth||500,H=160,lv=l.slice(-20),v=lv.map(x=>x.nota);
   if(v.length<2){svg.innerHTML=`<text x="${Wd/2}" y="80" fill="#8b96a5" text-anchor="middle" font-size="13">O gráfico aparece a partir da 2ª partida</text>`}
   else{const x=i=>30+i/(v.length-1)*(Wd-40),y=q=>10+(1-q/100)*(H-30);let g='';[0,50,100].forEach(q=>{g+=`<line x1="30" x2="${Wd-10}" y1="${y(q)}" y2="${y(q)}" stroke="#2a323d"/><text x="24" y="${y(q)+4}" fill="#8b96a5" font-size="11" text-anchor="end">${q}</text>`});
-    g+=`<polyline points="${v.map((q,i)=>x(i)+','+y(q)).join(' ')}" fill="none" stroke="#7bd88f" stroke-width="3" stroke-linejoin="round"/>`+v.map((q,i)=>{const mm=l.slice(-20)[i],r0=mm.us>mm.them?'Vitória':mm.us<mm.them?'Derrota':'Empate';return `<circle cx="${x(i)}" cy="${y(q)}" r="3.5" fill="#7bd88f"/><circle cx="${x(i)}" cy="${y(q)}" r="11" fill="transparent" style="cursor:help" data-tip="${esc(fdate(mm.date)+' · '+(mm.map||'')+' · '+r0+' '+mm.us+'–'+mm.them+'\nNota '+Math.round(q)+' · '+mm.k+'/'+mm.a+'/'+mm.d+(mm.adr!=null?' · '+mm.adr+' ADR':''))}"/>`}).join('');svg.innerHTML=g}
+    g+=`<polyline points="${v.map((q,i)=>x(i)+','+y(q)).join(' ')}" fill="none" stroke="#7bd88f" stroke-width="3" stroke-linejoin="round"/>`+v.map((q,i)=>{const mm=lv[i],r0=mm.us>mm.them?'Vitória':mm.us<mm.them?'Derrota':'Empate';return `<circle cx="${x(i)}" cy="${y(q)}" r="3.5" fill="#7bd88f"/><circle cx="${x(i)}" cy="${y(q)}" r="11" fill="transparent" style="cursor:help" data-tip="${esc(fdate(mm.date)+' · '+(mm.map||'')+' · '+r0+' '+mm.us+'–'+mm.them+'\nNota '+Math.round(q)+' · '+mm.k+'/'+mm.a+'/'+mm.d+(mm.adr!=null?' · '+mm.adr+' ADR':''))}"/>`}).join('');svg.innerHTML=g}
   svg.setAttribute('viewBox',`0 0 ${Wd} ${H}`);
-  const selfAvg=CRIT.map((_,i)=>avgN(l.map(x=>Array.isArray(x.self)?x.self[i]:null)));
+  const sl=selfList().slice(-10),selfAvg=CRIT.map((_,i)=>avgN(sl.map(x=>Array.isArray(x.s)?x.s[i]:null)));
   const tm=myName&&!sample?stats(matches,myName):null;
-  $('pCmp').innerHTML=CRIT.map((c,i)=>{const a=selfAvg[i],b=tm?tm.c[i]:null;const df=a!=null&&b!=null?b-a:null;return `<div class="cmp"><span>${c}</span><span class="bars"><i style="--bc:var(--t)" data-tip="${esc(c+' · Você: '+fmtC(a))}"><b style="width:${(a||0)*10}%"></b></i><i style="--bc:var(--ct)" data-tip="${esc(c+' · Time: '+fmtC(b))}"><b style="width:${(b||0)*10}%"></b></i></span><span class="cv"><em style="color:var(--t)">Você ${fmtC(a)}</em><em style="color:var(--ct)">Time ${fmtC(b)}</em>${df!=null&&Math.abs(df)>=.5?`<small>${df>0?'o time te vê melhor':'você se vê melhor'}</small>`:''}</span></div>`}).join('');
-  $('pList').innerHTML=l.length?l.slice().reverse().map(x=>{const r=x.us>x.them?'V':x.us<x.them?'D':'E';return `<div class="hi ${r}"><span class="r">${r==='V'?'W':r==='D'?'L':'T'}</span><span><b>${esc(x.map)} · ${x.us}–${x.them}</b><small>${esc(x.mode)} · ${esc(x.with||'')} · ${fdate(x.date)} · ${x.k}/${x.a}/${x.d}${x.adr!=null?' · '+x.adr+' ADR':''}</small>${x.note?`<small style="color:#c9d1db">“${esc(x.note)}”</small>`:''}</span><span class="mvp">${notaRaw(x,null)}</span><span class="act"><button type="button" data-pdel="${esc(x.id)}">Apagar</button></span></div>`}).join(''):'<p class="sub">Nenhuma partida pessoal ainda. Registre ao lado.</p>';
+  $('pCmp').innerHTML=CRIT.map((c,i)=>{const a=selfAvg[i],b=tm?tm.c[i]:null;const df=a!=null&&b!=null?b-a:null;return `<div class="cmp"><span>${c}</span><span class="bars"><i style="--bc:var(--t)" data-tip="${esc(c+' · Você: '+fmtC(a))}"><b style="width:${(a||0)*10}%"></b></i><i style="--bc:var(--ct)" data-tip="${esc(c+' · Time: '+fmtC(b))}"><b style="width:${(b||0)*10}%"></b></i></span><span class="cv"><em style="color:var(--t)">Você ${fmtC(a)}</em><em style="color:var(--ct)">Time ${fmtC(b)}</em>${df!=null&&Math.abs(df)>=.5?`<small>${df>0?'o time te vê melhor':'você se vê melhor'}</small>`:''}</span></div>`}).join('')+(sl.length?`<p class="sub" style="margin-top:6px">Sua parte usa a média das suas últimas ${sl.length} autoavaliações.</p>`:'<p class="sub" style="margin-top:6px">Faça uma autoavaliação ao lado para comparar.</p>');
+  const mp={};l.forEach(x=>{const o=mp[x.map]=mp[x.map]||{n:0,w:0,s:0,k:0,d:0,ad:[]};o.n++;if(x.us>x.them)o.w++;o.s+=x.nota;o.k+=x.k;o.d+=x.d;if(x.adr!=null)o.ad.push(x.adr)});
+  const ms=Object.entries(mp).sort((a,b)=>b[1].n-a[1].n);
+  $('pMaps').innerHTML=ms.length?`<table class="lft"><thead><tr><th>Mapa</th><th>Partidas</th><th>V–D</th><th>Nota</th><th>K/D</th><th>ADR</th></tr></thead><tbody>${ms.map(([m,o])=>`<tr><td>${esc(m)}</td><td>${o.n}</td><td>${o.w}–${o.n-o.w}</td><td>${Math.round(o.s/o.n)}</td><td>${(o.k/Math.max(o.d,1)).toFixed(2)}</td><td>${o.ad.length?Math.round(avg(o.ad)):'–'}</td></tr>`).join('')}</tbody></table>`:'<p class="sub">Sem partidas no período.</p>';
+  $('pList').innerHTML=l.length?l.slice().reverse().slice(0,30).map(x=>{const r=x.us>x.them?'V':x.us<x.them?'D':'E';return `<div class="hi ${r}"><span class="r">${r==='V'?'W':r==='D'?'L':'T'}</span><span><b>${esc(x.map)} · ${x.us}–${x.them}</b><small>${x.tag==='Leetify'?'<span class="lfbadge">Leetify</span> ':''}${esc(x.mode||'')} · ${x.tag==='pessoal'?'pessoal':'com o time'} · ${fdate(x.date)} · ${x.k}/${x.a}/${x.d}${x.adr!=null?' · '+x.adr+' ADR':''}</small></span><span class="mvp">nota <b style="font-size:16px">${Math.round(x.nota)}</b></span>${x.pid?`<span class="act"><button data-pdel="${esc(x.pid)}">Apagar</button></span>`:'<span></span>'}</div>`}).join(''):'<p class="sub">Nenhuma partida no período.</p>';
+  const sh=selfList().slice().reverse().slice(0,8);
+  $('saHist').innerHTML=sh.length?sh.map(x=>`<div class="sah"><b>${fdate(x.d)}</b><span>${CRIT.map((c,i)=>`${c.slice(0,3)} <em>${Array.isArray(x.s)&&x.s[i]!=null?x.s[i]:'–'}</em>`).join(' · ')}</span>${x.n?`<small>${esc(x.n)}</small>`:''}</div>`).join(''):'<p class="sub">Nenhuma ainda.</p>';
 }
-$('pf2').addEventListener('submit',async e=>{
-  e.preventDefault();if(!sb)return;const f=e.target,num=v=>v===''?null:+v;
-  const d={date:f.date.value,mode:f.mode.value,with:f.with.value,map:f.map.value.trim(),us:+f.us.value,them:+f.them.value,k:+f.k.value||0,a:+f.a.value||0,d:+f.d.value||0,adr:num(f.adr.value),self:CRIT.map((_,i)=>+f.elements['s'+i].value),note:f.note.value.trim().slice(0,500)};
-  $('pSave').disabled=true;$('pMsg').textContent='Salvando…';
-  const {error}=await sb.from('personal_matches').insert({data:d});
-  $('pSave').disabled=false;
-  if(error){$('pMsg').textContent='Não consegui salvar: '+rpcErr(error);return}
-  $('pMsg').textContent='Salvo.';['map','us','them','k','a','d','adr','note'].forEach(n=>f[n].value='');pSelfInit();loadPersonal();
-});
+$('pPer').addEventListener('click',e=>{const k=e.target.dataset.pper;if(!k)return;pPer=k;renderPersonal()});
+$('sa').addEventListener('submit',e=>{e.preventDefault();const f=e.target;
+  if(!tpLoaded){$('saMsg').textContent='Ainda carregando, tente em alguns segundos.';return}
+  const arr=Array.isArray(tp.log._self)?tp.log._self:[];arr.push({d:today(),s:CRIT.map((_,i)=>+f.elements['s'+i].value),n:f.note.value.trim().slice(0,500)});
+  tp.log._self=arr.slice(-60);saveTraining();f.note.value='';pSelfInit();$('saMsg').textContent='Salvo.';renderPersonal()});
 $('pList').addEventListener('click',async e=>{const id=e.target.dataset.pdel;if(!id)return;
   const {error}=await sb.from('personal_matches').delete().eq('id',id);if(error){showToast('Não consegui apagar',null);return}loadPersonal()});
-pSelfInit();$('pf2').date.value=today();
+pSelfInit();
 
 /* ---------- times ---------- */
 let rosterLoaded=false;
