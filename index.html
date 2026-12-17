@@ -815,6 +815,7 @@ button:disabled{opacity:.4;cursor:default}
 .lfm details{margin-top:6px}.lfm summary{cursor:pointer;color:var(--mute);font-size:13px;min-height:32px;display:flex;align-items:center}
 .lft tr.ot td{color:var(--mute)}
 .tw{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.lfbadge{display:inline-block;vertical-align:1px;margin-right:2px;padding:1px 7px;border-radius:999px;font:700 10.5px 'Chakra Petch',sans-serif;letter-spacing:.05em;text-transform:uppercase;background:color-mix(in srgb,#f84982 22%,transparent);color:#ff8fb3;border:1px solid color-mix(in srgb,#f84982 45%,transparent)}
 </style>
 <div class="pf" id="pf" hidden role="dialog" aria-modal="true" aria-labelledby="pfName">
   <div class="pf-box" id="pfBox">
@@ -832,10 +833,10 @@ button:disabled{opacity:.4;cursor:default}
 <div class="toast" id="toast"><span id="toastTxt"></span><button id="undo">Desfazer</button></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="js/supabase-config.js?v=46"></script>
-<script src="js/login-fx.js?v=46"></script>
-<script src="js/mapas.js?v=46"></script>
-<script src="js/supabase-adapter.js?v=46"></script>
+<script src="js/supabase-config.js?v=47"></script>
+<script src="js/login-fx.js?v=47"></script>
+<script src="js/mapas.js?v=47"></script>
+<script src="js/supabase-adapter.js?v=47"></script>
 <script>
 {
 let ROSTER=['Mattz','Luizinho','Tony','V1nox','Dub','Faros','Jambo'];
@@ -1018,7 +1019,7 @@ function drawTeam(ms,all){
 function renderHist(ms){
   const list=ms.slice().reverse();
   $('hist').innerHTML=list.length?list.map(m=>{const ent=Object.keys(m.p).map(n=>[n,notaM(m,n)]);const tavg=Math.round(avg(ent.map(e=>e[1])));const pvc=Object.keys(m.p).reduce((a,n)=>a+peerN(m,n),0);
-    return `<div class="hi ${res(m)}"><span class="r">${res(m)==='V'?'W':res(m)==='D'?'L':'T'}</span><span><b>${esc(m.map)} · ${m.us}–${m.them}</b><small>${esc(m.mode)} · ${fdate(m.date)} · ${ent.map(e=>e[0]).join(', ')}${pvc?` · ${pvc} avaliações de colegas`:''}${Object.keys(m.p).some(n=>crit(m,n)===null)?' · <span class="prov">nota provisória</span>':''}</small></span><span class="mvp">média do time <b style="font-size:16px">${tavg}</b></span>${sample||!canReg?'<span></span>':`<span class="act"><button data-ed="${esc(m.id)}">Editar</button><button data-del="${esc(m.id)}">Apagar</button></span>`}</div>`}).join(''):'<p class="sub">Nenhuma partida registrada.</p>';
+    return `<div class="hi ${res(m)}"><span class="r">${res(m)==='V'?'W':res(m)==='D'?'L':'T'}</span><span><b>${esc(m.map)} · ${m.us}–${m.them}</b><small>${m.src==='leetify'?'<span class="lfbadge" title="Importada automaticamente do Leetify">Leetify</span> ':''}${esc(m.mode)} · ${fdate(m.date)} · ${ent.map(e=>e[0]).join(', ')}${pvc?` · ${pvc} avaliações de colegas`:''}${Object.keys(m.p).some(n=>crit(m,n)===null)?' · <span class="prov">nota provisória</span>':''}</small></span><span class="mvp">média do time <b style="font-size:16px">${tavg}</b></span>${sample||!canReg?'<span></span>':`<span class="act"><button data-ed="${esc(m.id)}">Editar</button><button data-del="${esc(m.id)}">Apagar</button></span>`}</div>`}).join(''):'<p class="sub">Nenhuma partida registrada.</p>';
 }
 
 /* ---------- formulário ---------- */
@@ -1047,7 +1048,7 @@ $('mf').addEventListener('submit',async e=>{
   e.preventDefault();const f=e.target,p={};ROSTER.forEach(n=>{const x=readP(n);if(x)p[n]=x});
   if(!Object.keys(p).length){$('fMsg').textContent='Marque pelo menos um jogador.';return}
   const m={id:editId||('m'+Date.now()),t:Date.now(),team:curTeam,date:f.date.value,mode:f.mode.value,map:f.map.value.trim(),us:+f.us.value,them:+f.them.value,p};
-  if(editId){const old=matches.find(x=>x.id===editId);if(old)m.t=old.t}
+  if(editId){const old=matches.find(x=>x.id===editId);if(old){m.t=old.t;['src','lid','noRate'].forEach(k=>{if(old[k]!=null)m[k]=old[k]})}}
   $('fSave').disabled=true;$('fMsg').textContent='Salvando…';
   try{const wasEdit=!!editId;await saveMatch(m);$('fMsg').textContent='';showToast(wasEdit?'Partida atualizada':'Partida salva',null);buildForm(null);if(!wasEdit)showShare(m)}
   catch(err){$('fMsg').textContent='Não consegui salvar: '+(err&&err.code==='invalid_argument'?'só os administradores podem registrar partidas.':err&&err.message?err.message:'sem permissão de escrita')}
