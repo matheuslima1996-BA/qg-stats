@@ -467,8 +467,8 @@ button:disabled{opacity:.4;cursor:default}
 
   <div class="view" data-view="leetify" hidden>
     <section class="sec" style="--c:var(--ct)">
-      <div class="sghead" style="margin:0"><h2>Partidas do Leetify</h2><div class="sgfil"><button type="button" id="lfSolo" aria-pressed="false">Incluir partidas solo</button><button type="button" id="lfRefresh">Atualizar</button></div></div>
-      <p class="sub">Dados direto do Leetify, separados das partidas registradas no site. Aparecem os jogadores do time que têm <b>Steam64 cadastrado</b> (Admin → Elenco) e <b>conta no Leetify</b>. Partidas novas podem levar algumas horas para chegar.</p>
+      <div class="sghead" style="margin:0"><h2>Partidas do Leetify</h2><div class="sgfil"><button type="button" id="lfRefresh">Atualizar</button></div></div>
+      <p class="sub">Dados direto do Leetify, separados das partidas registradas no site. Aparecem os jogadores do time que têm <b>Steam64 cadastrado</b> (Admin → Elenco) e <b>conta no Leetify</b>. Só entram partidas em que <b>pelo menos 4 jogadores do time</b> jogaram juntos. Partidas novas podem levar algumas horas para chegar.</p>
       <p class="msg" id="lfSt" role="status" aria-live="polite" style="margin-top:10px"></p>
     </section>
     <section class="sec" id="lfSumSec" style="--c:var(--ok);margin-top:14px" hidden>
@@ -844,10 +844,10 @@ button:disabled{opacity:.4;cursor:default}
 <div class="toast" id="toast"><span id="toastTxt"></span><button id="undo">Desfazer</button></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="js/supabase-config.js?v=40"></script>
-<script src="js/login-fx.js?v=40"></script>
-<script src="js/mapas.js?v=40"></script>
-<script src="js/supabase-adapter.js?v=40"></script>
+<script src="js/supabase-config.js?v=41"></script>
+<script src="js/login-fx.js?v=41"></script>
+<script src="js/mapas.js?v=41"></script>
+<script src="js/supabase-adapter.js?v=41"></script>
 <script>
 {
 let ROSTER=['Mattz','Luizinho','Tony','V1nox','Dub','Faros','Jambo'];
@@ -1756,7 +1756,8 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')menuOpen(false)});
 new MutationObserver(()=>{const c=$('tabCnt');$('menuCnt').hidden=c.hidden;$('menuCnt').textContent=c.textContent}).observe($('tabCnt'),{attributes:true,childList:true,characterData:true,subtree:true});
 
 /* ---------- Partidas antigas (Leetify) ---------- */
-let lfCache=null,lfKey=null,lfBusy=false,lfSoloOn=false;
+let lfCache=null,lfKey=null,lfBusy=false;
+const LF_MIN=4; // só mostra partidas com pelo menos 4 jogadores do time no mesmo lado
 const LF='https://api-public.cs-prod.leetify.com';
 const lfMap=m=>{const x=String(m||'?').replace(/^de_/,'');return x==='dust2'?'Dust2':x.charAt(0).toUpperCase()+x.slice(1)};
 const lfSrc=(ds,rt)=>{const d=String(ds||'').toLowerCase(),r=String(rt||'').toLowerCase();return d.includes('faceit')?'FACEIT':d.includes('gamers')?'Gamers Club':r.includes('premier')?'Premier':r.includes('wingman')?'Wingman':d.includes('matchmaking')?(r?'Competitivo':'Valve'):(ds||'')};
@@ -1798,10 +1799,9 @@ function lfRender(){
     const tn=+Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0][0];
     const ts=(d.team_scores||[]),us=(ts.find(t=>+t.team_number===tn)||{}).score,them=(ts.find(t=>+t.team_number!==tn)||{}).score;
     return {id:m.id,at:d.finished_at||m.finished_at,map:lfMap(d.map_name||m.map_name),src:lfSrc(d.data_source||m.data_source,m.rank_type),us,them,tn,ours,stats};
-  }).filter(Boolean).filter(g=>lfSoloOn||g.ours.filter(x=>x.initial_team_number===g.tn).length>=2)
+  }).filter(Boolean).filter(g=>g.ours.filter(x=>x.initial_team_number===g.tn).length>=LF_MIN)
     .sort((a,b)=>String(b.at).localeCompare(String(a.at)));
-  $('lfSolo').setAttribute('aria-pressed',lfSoloOn);
-  st.textContent=`${games.length} partida${games.length===1?'':'s'}${lfSoloOn?'':' com 2+ jogadores do time'} · atualizado às ${C.at.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}${C.fails.length?' · sem dados no Leetify: '+C.fails.join(', '):''}`;
+  st.textContent=`${games.length} partida${games.length===1?'':'s'} com ${LF_MIN}+ jogadores do time · atualizado às ${C.at.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}${C.fails.length?' · sem dados no Leetify: '+C.fails.join(', '):''}`;
   const row=(x,me)=>{const n=C.bySteam[String(x.steam64_id)]||x.name,hs=x.total_kills?Math.round((x.total_hs_kills||0)/x.total_kills*100):0,lr=lfRating(x.leetify_rating);
     return `<tr class="${me?'':'ot'}"><td>${me?`<i style="background:${COL[n]}"></i>`:''}${esc(n)}</td><td>${x.total_kills}</td><td>${x.total_assists}</td><td>${x.total_deaths}</td><td>${x.dpr!=null?Math.round(x.dpr):'–'}</td><td>${x.total_deaths?(x.total_kills/x.total_deaths).toFixed(2):x.total_kills}</td><td>${hs}%</td><td>${lr!=null?(lr>0?'+':'')+lr.toFixed(2):'–'}</td></tr>`};
   const head='<thead><tr><th>Jogador</th><th>K</th><th>A</th><th>D</th><th>ADR</th><th>K/D</th><th>HS</th><th>Rating</th></tr></thead>';
@@ -1817,7 +1817,6 @@ function lfRender(){
   $('lfSum').innerHTML=names.length?`<table class="lft"><thead><tr><th>Jogador</th><th>Partidas</th><th>K/D</th><th>ADR</th><th>Assist./partida</th><th>HS</th><th>Rating médio</th></tr></thead><tbody>${names.map(n=>{const a=agg[n],rr=a.r.length?avg(a.r):null;return `<tr><td><i style="background:${COL[n]}"></i>${esc(n)}</td><td>${a.n}</td><td>${(a.k/Math.max(a.d,1)).toFixed(2)}</td><td>${a.dmg.length?Math.round(avg(a.dmg)):'–'}</td><td>${(a.a/a.n).toFixed(1)}</td><td>${a.k?Math.round(a.hs/a.k*100):0}%</td><td>${rr!=null?(rr>0?'+':'')+rr.toFixed(2):'–'}</td></tr>`}).join('')}</tbody></table>`:'';
 }
 $('lfRefresh').addEventListener('click',()=>{lfCache=null;lfLoad()});
-$('lfSolo').addEventListener('click',()=>{lfSoloOn=!lfSoloOn;lfRender()});
 $('lfKeyF').addEventListener('submit',async e=>{e.preventDefault();const k=e.target.k.value.trim();$('lfKeyMsg').textContent='Salvando…';
   const {error}=await sb.rpc('set_leetify_key',{p_key:k});
   if(error){$('lfKeyMsg').textContent=/set_leetify_key/.test(error.message||'')?'Rode o SQL leetify.sql no Supabase.':'Não consegui: '+(error.message||'erro');return}
