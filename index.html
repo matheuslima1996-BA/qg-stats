@@ -1827,6 +1827,8 @@ async function lfEnsureKey(){
   return lfKey=data;
 }
 /* Busca no Leetify as partidas recentes dos jogadores de um time (com Steam64) */
+/* Quantas partidas detalhar por time (a Star tem várias contas e partidas individuais) */
+const LF_MAXD={star:120};
 async function lfCollect(team,say){
   const ps=players.filter(p=>p.active&&p.team===team&&lfSids(p).length);if(!ps.length)return null;
   await lfEnsureKey();
@@ -1840,7 +1842,7 @@ async function lfCollect(team,say){
   Object.values(lists).forEach(m=>{const k=kinds[m.id];if(k){if(m.rank_type==null&&k.rank_type!=null)m.rank_type=k.rank_type;if(m.rank==null&&k.rank!=null)m.rank=k.rank}});
   const all=Object.values(lists),prem=all.filter(lfIsPremier),skipped=all.length-prem.length;
   const nonPrem=new Set(all.filter(m=>!lfIsPremier(m)&&(m.rank_type!=null||(m.data_source&&!String(m.data_source).toLowerCase().includes('matchmaking')))).map(m=>m.id));
-  const ids=prem.sort((a,b)=>String(b.finished_at).localeCompare(String(a.finished_at))).slice(0,40);
+  const ids=prem.sort((a,b)=>String(b.finished_at).localeCompare(String(a.finished_at))).slice(0,LF_MAXD[team]||40);
   const out=[];let done=0;
   const work=async m=>{try{const d=await lfGet('/v2/matches/'+encodeURIComponent(m.id));out.push({m,d})}catch(e){}done++;say(`Carregando placares… ${done}/${ids.length}`)};
   for(let k=0;k<ids.length;k+=3)await Promise.all(ids.slice(k,k+3).map(work));
