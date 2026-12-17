@@ -67,7 +67,8 @@ $('f').addEventListener('submit',async e=>{
     let ok=0;
     for(const m of list){
       const box=document.createElement('div');box.className='m';$('out').appendChild(box);
-      const out=m.outcome==='win'?'W':m.outcome==='loss'?'L':'T',sc=Array.isArray(m.score)?m.score.join('–'):'';
+      let out=m.outcome==='win'?'W':m.outcome==='loss'?'L':'T',sc=Array.isArray(m.score)?m.score.join('–'):'';
+      {const me0=(m.stats||[]).find(p=>String(p.steam64_id)===id),ts=m.team_scores||[];if(me0&&ts.length){const u=(ts.find(x=>+x.team_number===+me0.initial_team_number)||{}).score,o=(ts.find(x=>+x.team_number!==+me0.initial_team_number)||{}).score;if(u!=null&&o!=null){sc=u+'–'+o;out=u>o?'W':u<o?'L':'T'}}}
       box.innerHTML=`<div class="mh"><b>${esc(MAP(m.map_name))}</b><span class="${out}">${out==='W'?'Vitória':out==='L'?'Derrota':'Empate'} ${esc(sc)}</span><span>${esc(fdt(m.finished_at))}</span><span>${esc(m.data_source||'')}</span></div><div class="me">carregando placar…</div>`;
       try{
         const d=await get('/v2/matches/'+encodeURIComponent(m.id),key);ok++;
