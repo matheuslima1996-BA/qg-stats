@@ -989,12 +989,12 @@ function evoHover(ev){const svg=$('evo'),st=svg._st;if(!st||!st.ms.length)return
 function evoOut(){const g=$('evoG');if(g)g.setAttribute('visibility','hidden');const h=$('evoH');if(h)h.innerHTML='';hideTip()}
 $('evo').addEventListener('pointermove',evoHover);$('evo').addEventListener('pointerdown',evoHover);$('evo').addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')evoOut()});
 /* tooltip genérico: qualquer elemento com data-tip */
-function showTip(h,cx,cy){const t=$('chartTip');t.innerHTML=h;t.hidden=false;const w=t.offsetWidth,hh=t.offsetHeight;
+function showTip(h,cx,cy){const t=$('chartTip');if(!t)return;t.innerHTML=h;t.hidden=false;const w=t.offsetWidth,hh=t.offsetHeight;
   let x=cx+14,y=cy+14;if(x+w>innerWidth-8)x=cx-w-14;if(x<8)x=8;if(y+hh>innerHeight-8)y=cy-hh-14;if(y<8)y=8;t.style.left=x+'px';t.style.top=y+'px'}
-function hideTip(){$('chartTip').hidden=true}
+function hideTip(){const t=$('chartTip');if(t)t.hidden=true}
 document.addEventListener('pointermove',e=>{const el=e.target.closest&&e.target.closest('[data-tip]');if(el)showTip(esc(el.dataset.tip).replace(/\n/g,'<br>'),e.clientX,e.clientY);else if(!e.target.closest('#evo'))hideTip()});
 document.addEventListener('pointerdown',e=>{const el=e.target.closest&&e.target.closest('[data-tip]');if(el)showTip(esc(el.dataset.tip).replace(/\n/g,'<br>'),e.clientX,e.clientY);else if(!(e.target.closest&&e.target.closest('#evo')))evoOut()});
-addEventListener('scroll',()=>{if(!$('chartTip').hidden)evoOut()},{passive:true});
+addEventListener('scroll',()=>{const t=$('chartTip');if(t&&!t.hidden)evoOut()},{passive:true});
 function norm(s){return s?[Math.min(s.kd/1.5,1),s.adr!=null?Math.min(s.adr/100,1):0,Math.min(s.a/6,1),...s.c.map(v=>v==null?0:v/10)]:null}
 function drawPlayer(ms,all){
   const s=all[ROSTER.indexOf(pSel)],valid=all.filter(Boolean);
