@@ -1117,7 +1117,7 @@ const ro=new ResizeObserver(()=>drawEvo(view()));ro.observe($('evo'));
 
 /* ---------- avaliação anônima (Supabase) ---------- */
 /* Avaliação vale só para partidas a partir desta data (segunda, 14/12/2026) */
-const RATE_FROM='2026-12-14';
+const RATE_FROM='2026-12-16';
 const rateable=m=>!m.noRate&&String(m.date||'')>=RATE_FROM;
 let canReg=true,myName=null,myRated=new Set(),rateSel=null,sb=null,isAdm=false,isSuper=false,adminTeam=null,stratAll=false,stTeam=null,viewAll=false;
 const rpcErr=e=>String(e&&e.message||e||'erro').replace(/^.*?:\s*/,'');
@@ -1344,7 +1344,7 @@ function renderProfile(){
   if(!myName){body.innerHTML='<div class="pf-pend"><span>Você ainda não escolheu quem é no time.</span><button type="button" data-go="avaliar">Escolher meu jogador</button></div>';return}
   const ms=(sample?[]:matches).slice().sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:a.t-b.t);
   const all=ROSTER.map(n=>stats(ms,n)),s=all[ROSTER.indexOf(myName)],valid=all.filter(Boolean);
-  const pend=ms.filter(m=>m.p[myName]&&Object.keys(m.p).length>1&&!myRated.has(m.id)).length;
+  const pend=ms.filter(m=>m.p[myName]&&Object.keys(m.p).length>1&&rateable(m)&&!myRated.has(m.id)).length;
   const pendH=pend?`<div class="pf-pend"><span>Você tem <b>${pend}</b> partida${pend>1?'s':''} para avaliar os colegas.</span><button type="button" data-go="avaliar">Avaliar agora</button></div>`:'';
   if(!s){body.innerHTML=pendH+'<p class="sub" style="margin-top:16px">Suas estatísticas aparecem aqui depois da sua primeira partida registrada.</p>';return}
   const wk=weekEvo(ms,myName);
