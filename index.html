@@ -1931,6 +1931,8 @@ $('lfCheck').addEventListener('click',async()=>{
 });
 
 /* Descobrir colegas: quem joga do mesmo lado dos jogadores do time, com Steam64 */
+/* Steam64 que não devem aparecer em Descobrir colegas */
+const LF_IGNORE=['76561199207184543','76561198769280221','76561198129112439','76561198284804308'];
 $('lfDiscB').addEventListener('click',async()=>{
   const team=isSuper?curTeam:adminTeam,msg=$('lfDiscMsg'),out=$('lfDisc'),b=$('lfDiscB');
   if(!team||!lfCanImport(team)){msg.textContent='Só admins do time podem usar.';return}
@@ -1942,7 +1944,9 @@ $('lfDiscB').addEventListener('click',async()=>{
     C.items.forEach(({d})=>{const st=(d&&d.stats)||[],ours=st.filter(x=>C.bySteam[String(x.steam64_id)]);if(!ours.length)return;
       const cnt={};ours.forEach(x=>cnt[x.initial_team_number]=(cnt[x.initial_team_number]||0)+1);const tn=+Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0][0];
       st.filter(x=>x.initial_team_number===tn&&!C.bySteam[String(x.steam64_id)]).forEach(x=>{const id=String(x.steam64_id);const c=cand[id]=cand[id]||{id,n:0,names:new Set(),with:new Set(),last:''};c.n++;if(x.name)c.names.add(x.name);ours.forEach(o=>c.with.add(C.bySteam[String(o.steam64_id)]));const at=String(d.finished_at||'');if(at>c.last)c.last=at})});
-    const list=Object.values(cand).sort((a,b)=>b.n-a.n||b.last.localeCompare(a.last)).slice(0,25);
+    const known=new Set();players.forEach(p=>String(p.steam64||'').split(/[\s,;]+/).filter(Boolean).forEach(x=>known.add(x)));
+    LF_IGNORE.forEach(x=>known.add(x));
+    const list=Object.values(cand).filter(c=>!known.has(c.id)).sort((a,b)=>b.n-a.n||b.last.localeCompare(a.last)).slice(0,25);
     const ros=players.filter(p=>p.team===team&&p.active);
     msg.textContent=list.length?`${list.length} colega${list.length>1?'s':''} encontrado${list.length>1?'s':''} em ${C.items.length} partidas de Premier.`:'Ninguém encontrado nas partidas recentes.';
     out.innerHTML=list.length?`<div class="tw"><table class="lft"><thead><tr><th>Nome na Steam</th><th>Partidas juntos</th><th>Com</th><th>Steam64</th><th>Vincular a</th><th></th></tr></thead><tbody>${list.map(c=>`<tr><td>${esc([...c.names].join(' / '))}</td><td>${c.n}</td><td style="text-align:left;white-space:normal">${esc([...c.with].join(', '))}</td><td><a href="https://steamcommunity.com/profiles/${esc(c.id)}" target="_blank" rel="noopener">${esc(c.id)}</a></td><td><select data-dsel="${esc(c.id)}"><option value="">escolher…</option>${ros.map(p=>`<option value="${esc(p.name)}">${esc(p.name)}</option>`).join('')}<option value="__new">+ novo jogador</option></select></td><td><button type="button" data-dsave="${esc(c.id)}" data-dname="${esc([...c.names][0]||'')}">Salvar</button></td></tr>`).join('')}</tbody></table></div>`:'';
