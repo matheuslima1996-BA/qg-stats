@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Teste Leetify · QG Stats</title>
+<style>
+:root{--bg:#0e1116;--panel:#171a21;--panel2:#1f232c;--line:#2b303b;--ink:#eef1f5;--mute:#8b96a5;--ok:#7bd88f;--bad:#ff6b5a;--ac:#e5533d}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+main{max-width:1100px;margin:0 auto;padding:28px 18px 60px}h1{font-size:26px;margin:0 0 4px}p.sub{color:var(--mute);margin:0 0 18px}
+form{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto;gap:10px;align-items:end;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute);font-weight:600}
+input{min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 12px;font-size:15px}
+button{min-height:44px;border:0;border-radius:8px;background:var(--ac);color:#fff;font-weight:700;padding:0 20px;font-size:15px;cursor:pointer}button:disabled{opacity:.5}
+#st{margin:16px 0;color:var(--mute)}#st.err{color:var(--bad)}
+.m{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:10px}
+.mh{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:baseline}.mh b{font-size:17px}.W{color:var(--ok)}.L{color:var(--bad)}.T{color:var(--mute)}
+.me{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:6px;font-size:14px}.me span{color:var(--mute)}.me strong{color:var(--ink)}
+details{margin-top:8px}summary{cursor:pointer;color:var(--mute);font-size:13px}
+table{width:100%;border-collapse:collapse;margin-top:8px;font-size:13px}th,td{text-align:left;padding:5px 6px;border-bottom:1px solid var(--line)}th{color:var(--mute);font-weight:600}td.n{text-align:right}tr.you td{color:#ffd27a}
+pre{white-space:pre-wrap;word-break:break-all;background:var(--panel2);border-radius:8px;padding:10px;font-size:12px;max-height:300px;overflow:auto}
+@media(max-width:640px){form{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+<h1>Teste da API do Leetify</h1>
+<p class="sub">Busca as suas últimas 10 partidas direto do Leetify, no seu navegador. Nada é salvo no QG Stats.</p>
+<form id="f">
+  <label>Steam64 ID (17 dígitos, começa com 7656)<input name="id" required inputmode="numeric" pattern="7656\d{13}" placeholder="76561198000000000"></label>
+  <label>Chave da API do Leetify (opcional)<input name="key" type="password" autocomplete="off" placeholder="deixe em branco para testar sem"></label>
+  <button type="submit" id="go">Buscar partidas</button>
+</form>
+<div id="st" role="status" aria-live="polite"></div>
+<div id="out"></div>
+</main>
+<script>
+const BASE='https://api-public.cs-prod.leetify.com';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const MAP=m=>String(m||'?').replace(/^de_/,'').replace(/^./,c=>c.toUpperCase());
+const fdt=s=>{try{return new Date(s).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'2-digit',hour:'2-digit',minute:'2-digit'})}catch(e){return s}};
+try{const s=localStorage.getItem('qg.leetify.id');if(s)$('f').id.value=s}catch(e){}
+async function get(path,key){
+  const h={Accept:'application/json'};if(key)h._leetify_key=key;
+  let r;try{r=await fetch(BASE+path,{headers:h})}catch(e){throw new Error('O navegador bloqueou o acesso ao Leetify (CORS ou rede). Isso significa que a busca vai precisar passar por um servidor intermediário.')}
+  const t=await r.text();let j=null;try{j=JSON.parse(t)}catch(e){}
+  if(!r.ok)throw new Error(`Leetify respondeu ${r.status}${j&&(j.message||j.error)?': '+(j.message||j.error):''}`);
+  return j;
+}
+$('f').addEventListener('submit',async e=>{
+  e.preventDefault();const id=e.target.id.value.trim(),key=e.target.key.value.trim();
+  try{localStorage.setItem('qg.leetify.id',id)}catch(_){}
+  $('go').disabled=true;$('out').innerHTML='';const st=$('st');st.className='';st.textContent='Buscando lista de partidas…';
+  try{
+    let list=await get('/v3/profile/matches?steam64_id='+encodeURIComponent(id),key);
+    if(!Array.isArray(list))list=(list&&(list.matches||list.recent_matches))||[];
+    if(!list.length){const p=await get('/v3/profile?steam64_id='+encodeURIComponent(id),key);list=(p&&p.recent_matches)||[];}
+    list=list.slice().sort((a,b)=>String(b.finished_at).localeCompare(String(a.finished_at))).slice(0,10);
+    if(!list.length){st.textContent='O Leetify respondeu, mas não veio nenhuma partida. Se você conectou agora, espere ele processar (pode levar algumas horas).';return}
+    st.textContent=`${list.length} partidas encontradas. Buscando o placar de cada uma…`;
+    let ok=0;
+    for(const m of list){
+      const box=document.createElement('div');box.className='m';$('out').appendChild(box);
+      const out=m.outcome==='win'?'W':m.outcome==='loss'?'L':'T',sc=Array.isArray(m.score)?m.score.join('–'):'';
+      box.innerHTML=`<div class="mh"><b>${esc(MAP(m.map_name))}</b><span class="${out}">${out==='W'?'Vitória':out==='L'?'Derrota':'Empate'} ${esc(sc)}</span><span>${esc(fdt(m.finished_at))}</span><span>${esc(m.data_source||'')}</span></div><div class="me">carregando placar…</div>`;
+      try{
+        const d=await get('/v2/matches/'+encodeURIComponent(m.id),key);ok++;
+        const ps=(d&&d.stats)||[],me=ps.find(p=>String(p.steam64_id)===id);
+        const ts=(d.team_scores||[]).map(t=>t.score).join('–');
+        box.querySelector('.me').innerHTML=me?`<span>Você:</span><strong>${me.total_kills}/${me.total_assists}/${me.total_deaths}</strong><span>K/A/D</span><strong>${me.dpr!=null?Math.round(me.dpr):'–'}</strong><span>ADR</span><strong>${me.kd_ratio!=null?(+me.kd_ratio).toFixed(2):'–'}</strong><span>K/D</span><span>${ps.length} jogadores com dados${ts?' · placar '+esc(ts):''}</span>`:`<span>Placar carregado (${ps.length} jogadores), mas você não apareceu nele.</span>`;
+        const teams={};ps.forEach(p=>(teams[p.initial_team_number]=teams[p.initial_team_number]||[]).push(p));
+        box.insertAdjacentHTML('beforeend',`<details><summary>Ver placar completo</summary>${Object.entries(teams).map(([t,arr])=>`<table><thead><tr><th>Time ${esc(t)}</th><th class="n">K</th><th class="n">A</th><th class="n">D</th><th class="n">ADR</th><th>Steam64</th></tr></thead><tbody>${arr.sort((a,b)=>b.total_kills-a.total_kills).map(p=>`<tr class="${String(p.steam64_id)===id?'you':''}"><td>${esc(p.name)}</td><td class="n">${p.total_kills}</td><td class="n">${p.total_assists}</td><td class="n">${p.total_deaths}</td><td class="n">${p.dpr!=null?Math.round(p.dpr):'–'}</td><td>${esc(p.steam64_id)}</td></tr>`).join('')}</tbody></table>`).join('')}<details><summary>Dados brutos</summary><pre>${esc(JSON.stringify(d,null,1).slice(0,6000))}</pre></details></details>`);
+      }catch(err){box.querySelector('.me').innerHTML=`<span class="L">${esc(err.message)}</span>`}
+    }
+    st.textContent=`Pronto: ${list.length} partidas, ${ok} com placar detalhado.`;
+  }catch(err){st.className='err';st.textContent=err.message}
+  finally{$('go').disabled=false}
+});
+</script>
+</body>
+</html>
