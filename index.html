@@ -419,6 +419,7 @@ button:disabled{opacity:.4;cursor:default}
   <section class="sec" id="avaliar" style="--c:var(--ok)">
     <h2>Avaliar colegas — anônimo</h2>
     <p class="sub">Depois da partida, cada um dá de 0 a 10 para os companheiros que jogaram com ele, olhando os números e o que viu em jogo. Ninguém vê quem deu cada nota, nem os administradores: o painel só mostra médias, e só quando o jogador tem 2 ou mais avaliações na partida.</p>
+    <p class="sub" style="margin-top:4px">Entram na avaliação só as partidas <b>a partir de segunda, 14/12</b>.</p>
     <div class="who" id="who"></div>
     <div class="rlist" id="rlist"></div>
     <form id="rf"></form>
@@ -844,10 +845,10 @@ button:disabled{opacity:.4;cursor:default}
 <div class="toast" id="toast"><span id="toastTxt"></span><button id="undo">Desfazer</button></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="js/supabase-config.js?v=43"></script>
-<script src="js/login-fx.js?v=43"></script>
-<script src="js/mapas.js?v=43"></script>
-<script src="js/supabase-adapter.js?v=43"></script>
+<script src="js/supabase-config.js?v=44"></script>
+<script src="js/login-fx.js?v=44"></script>
+<script src="js/mapas.js?v=44"></script>
+<script src="js/supabase-adapter.js?v=44"></script>
 <script>
 {
 let ROSTER=['Mattz','Luizinho','Tony','V1nox','Dub','Faros','Jambo'];
@@ -1082,6 +1083,9 @@ const ro=new ResizeObserver(()=>drawEvo(view()));ro.observe($('evo'));
 
 
 /* ---------- avaliação anônima (Supabase) ---------- */
+/* Avaliação vale só para partidas a partir desta data (segunda, 14/12/2026) */
+const RATE_FROM='2026-12-14';
+const rateable=m=>!m.noRate&&String(m.date||'')>=RATE_FROM;
 let canReg=true,myName=null,myRated=new Set(),rateSel=null,sb=null,isAdm=false,isSuper=false,adminTeam=null,stratAll=false,stTeam=null,viewAll=false;
 const rpcErr=e=>String(e&&e.message||e||'erro').replace(/^.*?:\s*/,'');
 async function loadMine(){
@@ -1098,7 +1102,7 @@ function renderRate(){
   const rl=$('rlist');
   if(!myName){rl.innerHTML='';$('rf').innerHTML='';return}
   if(sample){rl.innerHTML='<p class="sub">Assim que houver partidas registradas, elas aparecem aqui para avaliar.</p>';$('rf').innerHTML='';return}
-  const mine=matches.filter(m=>m.p[myName]&&Object.keys(m.p).length>1).sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:b.t-a.t).slice(0,12);
+  const mine=matches.filter(m=>m.p[myName]&&Object.keys(m.p).length>1&&rateable(m)).sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:b.t-a.t).slice(0,12);
   rl.innerHTML=mine.length?mine.map(m=>{const d=myRated.has(m.id);return `<button type="button" class="rm ${d?'done':'todo'}" data-rm="${esc(m.id)}" aria-pressed="${rateSel===m.id}"${d?' disabled':''}><span>${esc(m.map)} · ${m.us}–${m.them}</span><small>${fdate(m.date)} · ${d?'✓ avaliada':'pendente'}</small></button>`}).join(''):`<p class="sub">Nenhuma partida registrada com ${myName} ainda.</p>`;
   if(rateSel&&(!mine.find(m=>m.id===rateSel)||myRated.has(rateSel))){rateSel=null;$('rf').innerHTML=''}
 }
@@ -1268,7 +1272,7 @@ $('focus').addEventListener('click',e=>{const b=e.target.closest('[data-fo]');if
 
 /* ---------- avisos de avaliação ---------- */
 let freeSet=new Set(),seenPend=null;
-const pendList=()=>myName&&!sample?matches.filter(m=>m.p[myName]&&Object.keys(m.p).length>1&&!m.noRate&&!myRated.has(m.id)).sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:b.t-a.t):[];
+const pendList=()=>myName&&!sample?matches.filter(m=>m.p[myName]&&Object.keys(m.p).length>1&&rateable(m)&&!myRated.has(m.id)).sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:b.t-a.t):[];
 function renderPend(){
   const l=pendList(),bar=$('pend');
   let dot=$('meBtn').querySelector('.dot');
@@ -1840,13 +1844,12 @@ $('lfKeyF').addEventListener('submit',async e=>{e.preventDefault();const k=e.tar
 
 
 /* ---------- importação automática do Leetify para o histórico ---------- */
-const LF_RATE_DAYS=3,LF_EVERY=30*60*1000;
+const LF_EVERY=30*60*1000;
 const lfCanImport=team=>mode==='db'&&(isSuper||adminTeam===team);
 const lfMode=src=>src==='Premier'||src==='FACEIT'||src==='Competitivo'?src:'Outro';
 const lfLocalDate=at=>{const d=new Date(at);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
 async function lfImport(C,quiet){
   if(!C||!lfCanImport(C.team))return 0;
-  const lim=new Date();lim.setDate(lim.getDate()-LF_RATE_DAYS);const limK=lim.getFullYear()+'-'+pad(lim.getMonth()+1)+'-'+pad(lim.getDate());
   let n=0;
   for(const g of lfGamesOf(C)){
     if(g.us==null||g.them==null)continue;
@@ -1855,7 +1858,7 @@ async function lfImport(C,quiet){
     const p={};g.ours.filter(x=>x.initial_team_number===g.tn).forEach(x=>{const nm=C.bySteam[String(x.steam64_id)];if(nm&&!p[nm])p[nm]={k:x.total_kills|0,a:x.total_assists|0,d:x.total_deaths|0,adr:x.dpr!=null?Math.round(x.dpr):null}});
     if(!Object.keys(p).length)continue;
     const m={id,t:Date.parse(g.at)||Date.now(),team:C.team,date,mode:lfMode(g.src),map:g.map,us:+g.us,them:+g.them,p,src:'leetify',lid:g.id};
-    if(date<limK)m.noRate=true;
+    if(date<RATE_FROM)m.noRate=true;
     try{await saveMatch(m);rawMatches=[...rawMatches,m];n++}catch(e){console.error('Leetify: não salvei',e);break}
   }
   if(n)showToast(`${n} partida${n>1?'s':''} importada${n>1?'s':''} do Leetify`,null);
