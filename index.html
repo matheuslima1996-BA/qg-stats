@@ -844,10 +844,10 @@ button:disabled{opacity:.4;cursor:default}
 <div class="toast" id="toast"><span id="toastTxt"></span><button id="undo">Desfazer</button></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="js/supabase-config.js?v=39"></script>
-<script src="js/login-fx.js?v=39"></script>
-<script src="js/mapas.js?v=39"></script>
-<script src="js/supabase-adapter.js?v=39"></script>
+<script src="js/supabase-config.js?v=40"></script>
+<script src="js/login-fx.js?v=40"></script>
+<script src="js/mapas.js?v=40"></script>
+<script src="js/supabase-adapter.js?v=40"></script>
 <script>
 {
 let ROSTER=['Mattz','Luizinho','Tony','V1nox','Dub','Faros','Jambo'];
@@ -1149,7 +1149,7 @@ async function loadAccounts(){
   $('accList').innerHTML=order.map(p=>{const n=p.name,has=p.active&&!freeSet.has(n);
     const btns=!p.active?`<button type="button" data-act="1" data-n="${esc(n)}">Voltar ao elenco</button>`
       :(has?(n===myName?'':`<button type="button" data-reset="${esc(n)}">Zerar senha</button>`):`<button type="button" data-create="${esc(n)}">Criar login</button>`)+(n===myName?'':`<button type="button" data-act="0" data-n="${esc(n)}">Tirar do elenco</button>`);
-    return `<div class="hi" style="grid-template-columns:auto minmax(0,1fr) auto;border-left-color:${COL[n]}${p.active?'':';opacity:.55'}"><input type="color" value="${esc(COL[n])}" data-col="${esc(n)}" aria-label="Cor de ${esc(n)}" style="width:40px;height:36px;padding:2px;border:1px solid var(--line);border-radius:4px;background:var(--bg)"><span><b>${esc(n)}</b><small>${!p.active?'fora do elenco':has?'tag: '+esc(n.toLowerCase()):'sem login'}</small><input class="stin" data-steam="${esc(n)}" value="${esc(p.steam64||'')}" inputmode="numeric" maxlength="17" placeholder="Steam64 (7656…)" aria-label="Steam64 de ${esc(n)}"></span><span class="act">${isSuper?`<select data-team="${esc(n)}" aria-label="Time de ${esc(n)}" style="min-height:36px;border:1px solid var(--line);border-radius:4px;background:var(--bg);color:var(--ink);padding:0 6px">${TEAMS.map(t=>`<option value="${esc(t.id)}"${t.id===p.team?' selected':''}>${esc(t.name)}</option>`).join('')}</select>`:''}${btns}</span></div>`}).join('');
+    return `<div class="hi" style="grid-template-columns:auto minmax(0,1fr) auto;border-left-color:${COL[n]}${p.active?'':';opacity:.55'}"><input type="color" value="${esc(COL[n])}" data-col="${esc(n)}" aria-label="Cor de ${esc(n)}" style="width:40px;height:36px;padding:2px;border:1px solid var(--line);border-radius:4px;background:var(--bg)"><span><b>${esc(n)}</b><small>${!p.active?'fora do elenco':has?'tag: '+esc(n.toLowerCase()):'sem login'}</small><input class="stin" data-steam="${esc(n)}" value="${esc(p.steam64||'')}" inputmode="numeric" maxlength="120" placeholder="Steam64 (7656…; várias contas: vírgula)" aria-label="Steam64 de ${esc(n)}"></span><span class="act">${isSuper?`<select data-team="${esc(n)}" aria-label="Time de ${esc(n)}" style="min-height:36px;border:1px solid var(--line);border-radius:4px;background:var(--bg);color:var(--ink);padding:0 6px">${TEAMS.map(t=>`<option value="${esc(t.id)}"${t.id===p.team?' selected':''}>${esc(t.name)}</option>`).join('')}</select>`:''}${btns}</span></div>`}).join('');
 }
 async function loadRoster(){
   if(!sb)return;
@@ -1167,7 +1167,7 @@ $('accList').addEventListener('change',async e=>{const tn=e.target.dataset.team;
   if(error){$('accMsg').textContent='Não consegui mudar o time: '+rpcErr(error);return}
   $('accMsg').textContent=`${tn} agora é do time ${(TEAMS.find(t=>t.id===e.target.value)||{}).name||e.target.value}.`;loadRoster()});
 $('accList').addEventListener('change',async e=>{const n=e.target.dataset.steam;if(!n)return;const v=e.target.value.trim();
-  if(v&&!/^7656\d{13}$/.test(v)){$('accMsg').textContent='Steam64 precisa ter 17 dígitos e começar com 7656.';return}
+  if(v&&!/^7656\d{13}(\s*,\s*7656\d{13})*$/.test(v)){$('accMsg').textContent='Steam64 precisa ter 17 dígitos e começar com 7656 (várias contas: separe por vírgula).';return}
   const {error}=await sb.rpc('team_set_steam',{p_name:n,p_steam:v});
   if(error){$('accMsg').textContent=/team_set_steam/.test(error.message||'')?'Rode o SQL leetify.sql no Supabase para salvar o Steam64.':'Não consegui salvar: '+(error.message||'erro');return}
   const pl=players.find(x=>x.name===n);if(pl)pl.steam64=v;lfCache=null;$('accMsg').textContent='Steam64 de '+n+(v?' salvo.':' removido.')});
@@ -1770,15 +1770,16 @@ async function lfGet(path){
 function lfOpen(){if(!lfCache&&!lfBusy)lfLoad();else lfRender()}
 async function lfLoad(){
   const st=$('lfSt');if(!sb){st.textContent='O Leetify funciona só com o site conectado ao banco.';return}
-  const ps=players.filter(p=>p.active&&p.team===curTeam&&/^7656\d{13}$/.test(p.steam64||''));
+  const sids=p=>String(p.steam64||'').split(',').map(x=>x.trim()).filter(x=>/^7656\d{13}$/.test(x));
+  const ps=players.filter(p=>p.active&&p.team===curTeam&&sids(p).length);
   if(!ps.length){st.innerHTML='Nenhum jogador deste time tem Steam64 cadastrado. '+(isAdm?'Cadastre em <a href="#admin">Admin → Elenco</a>.':'Peça ao admin para cadastrar em Admin → Elenco.');$('lfList').innerHTML='';$('lfSumSec').hidden=true;return}
   lfBusy=true;$('lfRefresh').disabled=true;st.textContent='Buscando a chave do Leetify…';
   try{
     if(!lfKey){const {data,error}=await sb.rpc('leetify_key');if(error)throw new Error(/leetify_key/.test(error.message||'')?'Rode o SQL leetify.sql no Supabase.':error.message);if(!data)throw new Error(isSuper?'Falta salvar a chave da API em Admin → Leetify.':'O admin geral ainda não salvou a chave do Leetify.');lfKey=data}
-    const bySteam={};ps.forEach(p=>bySteam[p.steam64]=p.name);
+    const bySteam={},accs=[];ps.forEach(p=>sids(p).forEach((id,j)=>{bySteam[id]=p.name;accs.push({name:p.name+(j?' (conta '+(j+1)+')':''),id})}));
     const lists={},fails=[];let i=0;
-    for(const p of ps){i++;st.textContent=`Buscando partidas de ${p.name} (${i}/${ps.length})…`;
-      try{let l=await lfGet('/v3/profile/matches?steam64_id='+p.steam64);if(!Array.isArray(l))l=(l&&(l.matches||l.recent_matches))||[];l.forEach(m=>{if(m&&m.id&&!lists[m.id])lists[m.id]=m})}
+    for(const p of accs){i++;st.textContent=`Buscando partidas de ${p.name} (${i}/${accs.length})…`;
+      try{let l=await lfGet('/v3/profile/matches?steam64_id='+p.id);if(!Array.isArray(l))l=(l&&(l.matches||l.recent_matches))||[];l.forEach(m=>{if(m&&m.id&&!lists[m.id])lists[m.id]=m})}
       catch(e){if(e.status===401||e.status===403){lfKey=null;throw new Error('A chave do Leetify não foi aceita ('+e.status+'). Confira em Admin → Leetify.')}fails.push(p.name)}}
     const ids=Object.values(lists).sort((a,b)=>String(b.finished_at).localeCompare(String(a.finished_at))).slice(0,40);
     const out=[];let done=0;

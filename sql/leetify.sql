@@ -11,7 +11,7 @@ begin
   select team into t from team_players where name = p_name;
   if not found then raise exception 'Jogador não encontrado'; end if;
   if not public.can_admin(coalesce(t, 'taz')) then raise exception 'Só o admin do time pode mudar o Steam64'; end if;
-  if s is not null and s !~ '^7656\d{13}$' then raise exception 'Steam64 inválido: precisa ter 17 dígitos e começar com 7656'; end if;
+  if s is not null and s !~ '^7656\d{13}(\s*,\s*7656\d{13})*$' then raise exception 'Steam64 inválido: 17 dígitos começando com 7656 (vários separados por vírgula)'; end if;
   update team_players set steam64 = s where name = p_name;
 end $$;
 revoke all on function public.team_set_steam(text, text) from public, anon;
@@ -38,5 +38,13 @@ begin
 end $$;
 revoke all on function public.set_leetify_key(text) from public, anon;
 grant execute on function public.set_leetify_key(text) to authenticated;
+
+-- Steam64 do time Tazmaniacs (mais de uma conta: separe por vírgula)
+update public.team_players set steam64 = '76561198795698678' where name = 'Mattz';
+update public.team_players set steam64 = '76561199864629309' where name = 'Luizinho';
+update public.team_players set steam64 = '76561198751427952,76561198215790783' where name = 'Tony';
+update public.team_players set steam64 = '76561199000337141' where name = 'V1nox';
+update public.team_players set steam64 = '76561199645734161' where name = 'Dub';
+update public.team_players set steam64 = '76561198372358311' where name = 'Faros';
 
 select name, team, steam64 from public.team_players order by team, name;
