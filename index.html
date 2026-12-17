@@ -698,6 +698,8 @@ button:disabled{opacity:.4;cursor:default}
     <h3 style="font-size:18px;margin-top:22px">Leetify</h3>
     <p class="sub">Chave da API usada para importar sozinho as partidas de Premier do Leetify (com 4+ do time) para o histórico. Fica guardada no banco e só quem está logado no site consegue usar. Pegue em leetify.com/app/developer → <i>Copy Key</i>. O Steam64 de cada jogador fica no Elenco, acima.</p>
     <form id="lfKeyF" class="save" style="margin-top:8px"><label class="f" style="flex:1 1 320px">Chave da API do Leetify<input name="k" type="password" autocomplete="off" placeholder="cole a chave aqui"></label><button class="go" type="submit">Salvar chave</button><span class="msg" id="lfKeyMsg"></span></form>
+    <div class="save" style="margin-top:10px"><button type="button" id="lfCheck">Verificar agora</button><span class="msg" id="lfChkMsg">Busca no Leetify e importa as partidas novas, mostrando o motivo de cada uma.</span></div>
+    <div id="lfRep"></div>
     <h3 style="font-size:18px;margin-top:22px">Administradores</h3>
     <p class="sub"><b>Geral</b>: vê e gerencia os dois times e define os administradores. <b>Admin de um time</b>: registra partidas, cria logins, zera senhas e cuida do elenco só daquele time. Nenhum admin consegue alterar as avaliações anônimas.</p>
     <div id="admList" style="margin-top:12px;display:flex;flex-direction:column;gap:6px"></div>
@@ -816,6 +818,8 @@ button:disabled{opacity:.4;cursor:default}
 .lft tr.ot td{color:var(--mute)}
 .tw{overflow-x:auto;-webkit-overflow-scrolling:touch}
 .lfbadge{display:inline-block;vertical-align:1px;margin-right:2px;padding:1px 7px;border-radius:999px;font:700 10.5px 'Chakra Petch',sans-serif;letter-spacing:.05em;text-transform:uppercase;background:color-mix(in srgb,#f84982 22%,transparent);color:#ff8fb3;border:1px solid color-mix(in srgb,#f84982 45%,transparent)}
+.lfrh{font:700 15px 'Chakra Petch',sans-serif;margin:16px 0 4px}
+.lft{width:100%;border-collapse:collapse;margin-top:8px;font-size:13.5px}.lft th,.lft td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}.lft th:first-child,.lft td:first-child{text-align:left}.lft th{color:var(--mute);font-weight:600;font-size:12.5px}
 </style>
 <div class="pf" id="pf" hidden role="dialog" aria-modal="true" aria-labelledby="pfName">
   <div class="pf-box" id="pfBox">
@@ -833,10 +837,10 @@ button:disabled{opacity:.4;cursor:default}
 <div class="toast" id="toast"><span id="toastTxt"></span><button id="undo">Desfazer</button></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="js/supabase-config.js?v=47"></script>
-<script src="js/login-fx.js?v=47"></script>
-<script src="js/mapas.js?v=47"></script>
-<script src="js/supabase-adapter.js?v=47"></script>
+<script src="js/supabase-config.js?v=48"></script>
+<script src="js/login-fx.js?v=48"></script>
+<script src="js/mapas.js?v=48"></script>
+<script src="js/supabase-adapter.js?v=48"></script>
 <script>
 {
 let ROSTER=['Mattz','Luizinho','Tony','V1nox','Dub','Faros','Jambo'];
@@ -1785,7 +1789,7 @@ async function lfCollect(team,say){
   const out=[];let done=0;
   const work=async m=>{try{const d=await lfGet('/v2/matches/'+encodeURIComponent(m.id));out.push({m,d})}catch(e){}done++;say(`Carregando placares… ${done}/${ids.length}`)};
   for(let k=0;k<ids.length;k+=3)await Promise.all(ids.slice(k,k+3).map(work));
-  return {team,bySteam,items:out,fails,skipped,at:new Date(),min:Math.min(LF_MIN,ps.length)};
+  return {team,bySteam,items:out,fails,skipped,total:all.length,newest:all.map(x=>x.finished_at).sort().pop()||null,at:new Date(),min:Math.min(LF_MIN,ps.length)};
 }
 /* Transforma o que veio do Leetify em partidas do time (com o mínimo de jogadores juntos) */
 function lfGamesOf(C){
@@ -1836,6 +1840,32 @@ async function lfAuto(){
     try{const C=await lfCollect(t,()=>{});if(C){await lfImport(C,true);if(t===curTeam&&!lfCache)lfCache=C}}catch(e){console.warn('Leetify:',e.message)}
   }
 }
+
+/* Relatório da verificação do Leetify (Admin) */
+$('lfCheck').addEventListener('click',async()=>{
+  const b=$('lfCheck'),msg=$('lfChkMsg'),out=$('lfRep');b.disabled=true;out.innerHTML='';
+  const teams=TEAMS.map(x=>x.id).filter(lfCanImport);
+  if(!teams.length){msg.textContent='Só admins podem importar.';b.disabled=false;return}
+  let html='';
+  for(const t of teams){
+    const tn=(TEAMS.find(x=>x.id===t)||{}).name||t;
+    try{
+      const C=await lfCollect(t,x=>msg.textContent=tn+': '+x);
+      if(!C){html+=`<h4 class="lfrh">${esc(tn)}</h4><p class="sub">Nenhum jogador com Steam64.</p>`;continue}
+      const rows=C.items.map(({m,d})=>{const stats=(d&&d.stats)||[],ours=stats.filter(x=>C.bySteam[String(x.steam64_id)]);
+        const cnt={};ours.forEach(x=>cnt[x.initial_team_number]=(cnt[x.initial_team_number]||0)+1);const best=Math.max(0,...Object.values(cnt));
+        const names=[...new Set(ours.map(x=>C.bySteam[String(x.steam64_id)]))];
+        return {id:m.id,at:d&&d.finished_at||m.finished_at,map:lfMap((d&&d.map_name)||m.map_name),best,names,ok:!!d}}).sort((a,b)=>String(b.at).localeCompare(String(a.at)));
+      const before=rawMatches.length,n=await lfImport(C,true);
+      const stat=r=>{if(!r.ok)return 'sem placar no Leetify';if(r.best<C.min)return `só ${r.best} do time (mínimo ${C.min})`;
+        const id='lf_'+r.id;const ex=rawMatches.find(m=>m.id===id||m.lid===r.id);return ex?(rawMatches.indexOf(ex)>=before?'✅ importada agora':'já estava no site'):'já registrada à mão (mesmo placar)'};
+      html+=`<h4 class="lfrh">${esc(tn)}</h4><p class="sub">A API devolveu ${C.total} partidas (a mais nova: ${C.newest?esc(new Date(C.newest).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})):'–'}). ${C.total-C.skipped} são Premier; ${C.skipped} ficaram de fora por não serem Premier. ${n} importada${n===1?'':'s'} agora.${C.fails.length?' Sem dados no Leetify: '+esc(C.fails.join(', '))+'.':''}</p>
+        ${rows.length?`<div class="tw"><table class="lft"><thead><tr><th>Partida</th><th>Data</th><th>Do time</th><th>Situação</th></tr></thead><tbody>${rows.slice(0,15).map(r=>`<tr><td>${esc(r.map)}</td><td>${esc(new Date(r.at).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}))}</td><td style="text-align:left;white-space:normal">${r.best} · ${esc(r.names.join(', '))}</td><td style="text-align:left">${esc(stat(r))}</td></tr>`).join('')}</tbody></table></div>`:''}`;
+    }catch(e){html+=`<h4 class="lfrh">${esc(tn)}</h4><p class="sub" style="color:#ff6b5a">${esc(e.message)}</p>`}
+  }
+  out.innerHTML=html;msg.textContent='Verificação concluída.';b.disabled=false;
+});
+
 setTimeout(()=>lfAuto(),6000);setTimeout(()=>lfAuto(),20000);setInterval(()=>lfAuto(),LF_EVERY);
 
 /* ---------- início ---------- */
