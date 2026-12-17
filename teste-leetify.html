@@ -28,7 +28,7 @@ pre{white-space:pre-wrap;word-break:break-all;background:var(--panel2);border-ra
 <p class="sub">Busca as suas últimas 10 partidas direto do Leetify, no seu navegador. Nada é salvo no QG Stats.</p>
 <form id="f">
   <label>Steam64 ID (17 dígitos, começa com 7656)<input name="id" required inputmode="numeric" pattern="7656\d{13}" placeholder="76561198000000000"></label>
-  <label>Chave da API do Leetify (opcional)<input name="key" type="password" autocomplete="off" placeholder="deixe em branco para testar sem"></label>
+  <label>Chave da API do Leetify<input name="key" type="password" autocomplete="off" required placeholder="cole aqui (Copy Key em leetify.com/app/developer)"></label>
   <button type="submit" id="go">Buscar partidas</button>
 </form>
 <div id="st" role="status" aria-live="polite"></div>
@@ -43,7 +43,7 @@ const fdt=s=>{try{return new Date(s).toLocaleString('pt-BR',{day:'2-digit',month
 try{const s=localStorage.getItem('qg.leetify.id');if(s)$('f').id.value=s}catch(e){}
 async function get(path,key){
   const h={Accept:'application/json'};if(key)h._leetify_key=key;
-  let r;try{r=await fetch(BASE+path,{headers:h})}catch(e){throw new Error('O navegador bloqueou o acesso ao Leetify (CORS ou rede). Isso significa que a busca vai precisar passar por um servidor intermediário.')}
+  let r;try{r=await fetch(BASE+path+(path.includes('?')?'&':'?')+'_t='+Date.now(),{headers:h,cache:'no-store'})}catch(e){throw new Error('O navegador bloqueou o acesso ao Leetify (CORS ou rede). Isso significa que a busca vai precisar passar por um servidor intermediário.')}
   const t=await r.text();let j=null;try{j=JSON.parse(t)}catch(e){}
   if(!r.ok)throw new Error(`Leetify respondeu ${r.status}${j&&(j.message||j.error)?': '+(j.message||j.error):''}`);
   return j;
@@ -56,7 +56,10 @@ $('f').addEventListener('submit',async e=>{
     let list=await get('/v3/profile/matches?steam64_id='+encodeURIComponent(id),key);
     if(!Array.isArray(list))list=(list&&(list.matches||list.recent_matches))||[];
     if(!list.length){const p=await get('/v3/profile?steam64_id='+encodeURIComponent(id),key);list=(p&&p.recent_matches)||[];}
+    const total=list.length,newest=list.map(x=>x.finished_at).sort().pop();
+    window.__raw=list;
     list=list.slice().sort((a,b)=>String(b.finished_at).localeCompare(String(a.finished_at))).slice(0,10);
+    $('out').insertAdjacentHTML('afterbegin',`<details class="m"><summary>Diagnóstico: a API devolveu ${total} partidas; a mais nova é de ${esc(fdt(newest))} (horário da API: ${esc(newest)})</summary><pre>${esc(JSON.stringify(window.__raw.slice(0,5),null,1))}</pre></details>`);
     if(!list.length){st.textContent='O Leetify respondeu, mas não veio nenhuma partida. Se você conectou agora, espere ele processar (pode levar algumas horas).';return}
     st.textContent=`${list.length} partidas encontradas. Buscando o placar de cada uma…`;
     let ok=0;
