@@ -420,6 +420,10 @@ button:disabled{opacity:.4;cursor:default}
     <h2>Avaliar colegas — anônimo</h2>
     <p class="sub">Depois da partida, cada um dá de 0 a 10 para os companheiros que jogaram com ele, olhando os números e o que viu em jogo. Ninguém vê quem deu cada nota, nem os administradores: o painel só mostra médias, e só quando o jogador tem 2 ou mais avaliações na partida.</p>
     <p class="sub" style="margin-top:4px">Entram na avaliação só as partidas <b>a partir de 16/12</b>.</p>
+    <details class="cguide"><summary>Como avaliar cada critério (0 = muito ruim · 10 = excelente)</summary>
+      <div class="cg-grid"><dl id="cgList"></dl>
+      <div class="cg-scale"><b>Escala</b><ol start="0" id="cgScale"></ol></div></div>
+    </details>
     <div class="who" id="who"></div>
     <div class="rlist" id="rlist"></div>
     <form id="rf"></form>
@@ -667,11 +671,7 @@ button:disabled{opacity:.4;cursor:default}
       <div>
         <h3>Coletivo (0 a 10, 10 pts cada)</h3>
         <ul>
-          <li><b>Comunicação:</b> info curta e certa, call no tempo.</li>
-          <li><b>Utilitária:</b> smoke/flash/molotov com propósito, nada morre no bolso.</li>
-          <li><b>Posicionamento:</b> não morrer sozinho, segurar o setup combinado.</li>
-          <li><b>Trade:</b> trocou o parceiro, jogou perto do time.</li>
-          <li><b>Mental:</b> sem tilt, puxou o time pra cima.</li>
+          <li id="rgCrit" hidden></li>
         </ul>
         <p class="sub">Vem da média das <b>avaliações anônimas dos colegas</b>. Enquanto o jogador não tiver 2 ou mais avaliações na partida, a nota fica <b>provisória</b>: só a parte individual, convertida para 0 a 100.</p>
       </div>
@@ -861,6 +861,13 @@ main{gap:16px}
 @media(max-width:900px){.me-btn .me-n{display:none}.me-btn{padding:0 4px}}
 @media(max-width:420px){.bar{gap:6px;padding-left:10px;padding-right:10px}.brand img{width:34px;height:34px}.brand span{display:none}.menu-btn{flex:1 1 auto;min-width:0;overflow:hidden}.menu-btn #menuLbl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.teamsw{flex:none}}
 @media(max-width:900px){.g-part{grid-template-columns:minmax(0,1fr)!important}.g-part>*{min-width:0}}
+.sl span{display:flex;flex-direction:column;gap:1px;color:var(--ink)}.sl .lv{font-size:11px;color:var(--mute);font-weight:500}
+.cguide{margin:10px 0 14px;border:1px solid var(--line);border-radius:10px;background:var(--panel2)}
+.cguide summary{cursor:pointer;padding:10px 14px;font-weight:600;font-size:13.5px}
+.cg-grid{display:grid;grid-template-columns:minmax(0,1fr) 190px;gap:18px;padding:4px 14px 14px}
+.cguide dl{margin:0}.cguide dt{font-weight:700;margin-top:8px;font-size:13.5px}.cguide dd{margin:2px 0 0;color:var(--mute);font-size:13px;line-height:1.45}
+.cg-scale ol{list-style:none;margin:6px 0 0;padding:0;font-size:13px;color:var(--mute)}.cg-scale li{padding:2px 0}.cg-scale li b{display:inline-block;width:22px;color:var(--ink)}
+@media(max-width:700px){.cg-grid{grid-template-columns:1fr}.sl{grid-template-columns:118px minmax(0,1fr) 30px}}
 </style>
 <div class="pf" id="pf" hidden role="dialog" aria-modal="true" aria-labelledby="pfName">
   <div class="pf-box" id="pfBox">
@@ -891,6 +898,16 @@ const PALETTE=['#e5a83b','#5d9cec','#7bd88f','#ff6b9a','#b38cff','#4fd1c5','#ff8
 const ME='Mattz';
 const COL=new Proxy({Mattz:'#e5a83b',Luizinho:'#5d9cec',Tony:'#7bd88f',V1nox:'#ff6b9a',Dub:'#b38cff',Faros:'#4fd1c5',Jambo:'#ff8a4c'},{get:(o,k)=>o[k]||'#8b96a5'});
 const CRIT=['Comunicação','Utilitária','Posicionamento','Trade','Mental'];
+/* O que olhar em cada critério (definido pelo time) */
+const CRIT_DESC=[
+ 'Informação clara e precisa, com o nome certo dos lugares. Evitar bad calls e ruído na call durante a partida.',
+ 'Efetividade das utilitárias. Saber para que serve cada uma e ter domínio no uso (smoke, flash, molotov, HE).',
+ 'Não morrer sozinho e seguir a call. Morrer de lado, abandonar a posição ou avançar sem necessidade tira nota.',
+ 'Abrir o pixel junto com o colega, trocar quem caiu e dar assistência. Baitar o colega tira nota.',
+ 'Rage, derrotismo e silêncio tiram nota. Manter a calma e puxar o time para cima soma.'];
+const NIVEL=['Muito ruim','Muito ruim','Ruim','Ruim','Abaixo da média','Regular','Razoável','Bom','Muito bom','Ótimo','Excelente'];
+const slHTML=(c,i,name)=>`<label class="sl"><span title="${esc(CRIT_DESC[i])}">${c}<small class="lv">${NIVEL[5]}</small></span><input type="range" min="0" max="10" step="1" name="${name}" value="5"><output>5</output></label>`;
+const slInput=e=>{if(e.target.type!=='range')return;const v=+e.target.value;e.target.nextElementSibling.value=v;const lv=e.target.parentNode.querySelector('.lv');if(lv)lv.textContent=NIVEL[v]};
 const AX=['K/D','ADR','Assist.',...CRIT];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1143,11 +1160,11 @@ function buildRate(){
   const m=matches.find(x=>x.id===rateSel),f=$('rf');if(!m){f.innerHTML='';return}
   const mates=Object.keys(m.p).filter(n=>n!==myName);
   f.innerHTML=`<div class="rgrid">${mates.map(n=>{const p=m.p[n];return `<div class="rc" style="--pc:${COL[n]}"><h3>${n}<small>${p.k}/${p.a}/${p.d}${p.adr!=null?' · '+p.adr+' ADR':''}</small></h3>
-    ${CRIT.map((c,i)=>`<label class="sl"><span>${c}</span><input type="range" min="0" max="10" step="1" name="r${i}_${n}" value="5"><output>5</output></label>`).join('')}</div>`}).join('')}</div>
+    ${CRIT.map((c,i)=>slHTML(c,i,'r'+i+'_'+n)).join('')}</div>`}).join('')}</div>
     <div class="save"><button class="go" type="submit">Enviar avaliação anônima</button><span class="msg" id="rMsg">${esc(m.map)} · ${fdate(m.date)} — depois de enviada não dá para mudar.</span></div>`;
 }
 $('rlist').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(!b||b.disabled)return;rateSel=b.dataset.rm;renderRate();buildRate()});
-$('rf').addEventListener('input',e=>{if(e.target.type==='range')e.target.nextElementSibling.value=e.target.value});
+$('rf').addEventListener('input',slInput);
 $('rf').addEventListener('submit',async e=>{
   e.preventDefault();const m=matches.find(x=>x.id===rateSel);if(!m||!myName||!sb)return;
   const votes={};Object.keys(m.p).filter(n=>n!==myName).forEach(n=>{votes[n]=CRIT.map((_,i)=>+e.target.elements['r'+i+'_'+n].value)});
@@ -1649,8 +1666,8 @@ function renderWeek(allMs){
 $('sumCopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('sum').dataset.t||'');showToast('Resumo copiado',null)}catch(e){showToast('Não consegui copiar',null)}});
 /* ---------- meu espaço (privado) ---------- */
 let pm=[],pmLoaded=false;
-function pSelfInit(){$('pSelf').innerHTML=CRIT.map((c,i)=>`<label class="sl"><span>${c}</span><input type="range" min="0" max="10" step="1" name="s${i}" value="5"><output>5</output></label>`).join('')}
-$('pSelf').addEventListener('input',e=>{if(e.target.type==='range')e.target.nextElementSibling.value=e.target.value});
+function pSelfInit(){$('pSelf').innerHTML=CRIT.map((c,i)=>slHTML(c,i,'s'+i)).join('')}
+$('pSelf').addEventListener('input',slInput);
 async function loadPersonal(){
   if(!sb)return;
   const {data,error}=await sb.from('personal_matches').select('id,data,created_at').order('created_at');
@@ -1989,6 +2006,12 @@ setTimeout(()=>lfAuto(),6000);setTimeout(()=>lfAuto(),20000);setInterval(()=>lfA
   document.querySelectorAll('.lock').forEach(l=>{l.dataset.tip='Só você vê';l.setAttribute('aria-label','Só você vê')});
 })();
 
+(function critGuide(){
+  const dl=CRIT.map((c,i)=>`<dt>${c}</dt><dd>${esc(CRIT_DESC[i])}</dd>`).join('');
+  $('cgList').innerHTML=dl;
+  $('cgScale').innerHTML=NIVEL.map((n,i)=>`<li><b>${i}</b> ${n}</li>`).join('');
+  const r=$('rgCrit');if(r){const ul=r.parentNode;r.remove();ul.insertAdjacentHTML('afterbegin',CRIT.map((c,i)=>`<li><b>${c}:</b> ${esc(CRIT_DESC[i])}</li>`).join(''))}
+})();
 /* ---------- início ---------- */
 buildForm(null);
 setData(local.get());
