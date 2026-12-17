@@ -694,12 +694,14 @@ button:disabled{opacity:.4;cursor:default}
     <form id="addForm" class="save" style="margin-top:12px"><label class="f" style="flex:1 1 220px">Tag do jogador novo<input name="tag" required maxlength="20" placeholder="ex.: Star" autocomplete="off" pattern="[A-Za-z0-9_.\-]{2,20}" title="2 a 20 letras, números, ponto, traço ou _"></label><label class="f" style="flex:0 0 160px">Time<select name="team"></select></label><label class="f" style="flex:0 0 90px">Cor<input type="color" name="color" style="padding:4px;height:44px"></label><button class="go" type="submit" style="align-self:end">Adicionar e criar login</button><span class="msg" id="addMsg"></span></form>
     <div id="accList" style="margin-top:12px;display:flex;flex-direction:column;gap:6px"></div>
     <p class="msg" id="accMsg" style="margin-top:8px"></p>
-    <div id="admBox">
-    <h3 style="font-size:18px;margin-top:22px">Leetify</h3>
-    <p class="sub">Chave da API usada para importar sozinho as partidas de Premier do Leetify (com 4+ do time) para o histórico. Fica guardada no banco e só quem está logado no site consegue usar. Pegue em leetify.com/app/developer → <i>Copy Key</i>. O Steam64 de cada jogador fica no Elenco, acima.</p>
-    <form id="lfKeyF" class="save" style="margin-top:8px"><label class="f" style="flex:1 1 320px">Chave da API do Leetify<input name="k" type="password" autocomplete="off" placeholder="cole a chave aqui"></label><button class="go" type="submit">Salvar chave</button><span class="msg" id="lfKeyMsg"></span></form>
+    <h3 style="font-size:18px;margin-top:22px">Importar do Leetify</h3>
+    <p class="sub">As partidas de Premier com 4+ do time entram sozinhas quando um admin abre o site. Use o botão para buscar na hora e ver o motivo de cada partida ter entrado ou não. Só funciona em redes que não bloqueiam o Leetify.</p>
     <div class="save" style="margin-top:10px"><button type="button" id="lfCheck">Verificar agora</button><span class="msg" id="lfChkMsg">Busca no Leetify e importa as partidas novas, mostrando o motivo de cada uma.</span></div>
     <div id="lfRep"></div>
+    <div id="admBox">
+    <h3 style="font-size:18px;margin-top:22px">Chave do Leetify</h3>
+    <p class="sub">Chave da API usada para importar sozinho as partidas de Premier do Leetify (com 4+ do time) para o histórico. Fica guardada no banco e só quem está logado no site consegue usar. Pegue em leetify.com/app/developer → <i>Copy Key</i>. O Steam64 de cada jogador fica no Elenco, acima.</p>
+    <form id="lfKeyF" class="save" style="margin-top:8px"><label class="f" style="flex:1 1 320px">Chave da API do Leetify<input name="k" type="password" autocomplete="off" placeholder="cole a chave aqui"></label><button class="go" type="submit">Salvar chave</button><span class="msg" id="lfKeyMsg"></span></form>
     <h3 style="font-size:18px;margin-top:22px">Administradores</h3>
     <p class="sub"><b>Geral</b>: vê e gerencia os dois times e define os administradores. <b>Admin de um time</b>: registra partidas, cria logins, zera senhas e cuida do elenco só daquele time. Nenhum admin consegue alterar as avaliações anônimas.</p>
     <div id="admList" style="margin-top:12px;display:flex;flex-direction:column;gap:6px"></div>
