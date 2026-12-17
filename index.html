@@ -844,10 +844,10 @@ button:disabled{opacity:.4;cursor:default}
 <div class="toast" id="toast"><span id="toastTxt"></span><button id="undo">Desfazer</button></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="js/supabase-config.js?v=42"></script>
-<script src="js/login-fx.js?v=42"></script>
-<script src="js/mapas.js?v=42"></script>
-<script src="js/supabase-adapter.js?v=42"></script>
+<script src="js/supabase-config.js?v=43"></script>
+<script src="js/login-fx.js?v=43"></script>
+<script src="js/mapas.js?v=43"></script>
+<script src="js/supabase-adapter.js?v=43"></script>
 <script>
 {
 let ROSTER=['Mattz','Luizinho','Tony','V1nox','Dub','Faros','Jambo'];
@@ -894,7 +894,8 @@ function genSample(){
 }
 const local={get(){try{return JSON.parse(localStorage.getItem('team.matches')||'[]')}catch(e){return []}},set(v){try{localStorage.setItem('team.matches',JSON.stringify(v))}catch(e){}}};
 let rawMatches=[];
-function setData(list){rawMatches=list;matches=list.filter(m=>(m.team||'taz')===curTeam);sample=!matches.length;render()}
+let mLoaded=false;
+function setData(list){mLoaded=true;rawMatches=list;matches=list.filter(m=>(m.team||'taz')===curTeam);sample=!matches.length;render()}
 async function saveMatch(m){
   if(mode==='db'){await db.doc('team_matches/'+m.id).set(m)}
   else{const l=local.get().filter(x=>x.id!==m.id);l.push(m);local.set(l);setData(l)}
@@ -1267,7 +1268,7 @@ $('focus').addEventListener('click',e=>{const b=e.target.closest('[data-fo]');if
 
 /* ---------- avisos de avaliação ---------- */
 let freeSet=new Set(),seenPend=null;
-const pendList=()=>myName&&!sample?matches.filter(m=>m.p[myName]&&Object.keys(m.p).length>1&&!myRated.has(m.id)).sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:b.t-a.t):[];
+const pendList=()=>myName&&!sample?matches.filter(m=>m.p[myName]&&Object.keys(m.p).length>1&&!m.noRate&&!myRated.has(m.id)).sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:b.t-a.t):[];
 function renderPend(){
   const l=pendList(),bar=$('pend');
   let dot=$('meBtn').querySelector('.dot');
@@ -1769,31 +1770,31 @@ async function lfGet(path){
   return j;
 }
 function lfOpen(){if(!lfCache&&!lfBusy)lfLoad();else lfRender()}
-async function lfLoad(){
-  const st=$('lfSt');if(!sb){st.textContent='O Leetify funciona só com o site conectado ao banco.';return}
-  const sids=p=>String(p.steam64||'').split(',').map(x=>x.trim()).filter(x=>/^7656\d{13}$/.test(x));
-  const ps=players.filter(p=>p.active&&p.team===curTeam&&sids(p).length);
-  if(!ps.length){st.innerHTML='Nenhum jogador deste time tem Steam64 cadastrado. '+(isAdm?'Cadastre em <a href="#admin">Admin → Elenco</a>.':'Peça ao admin para cadastrar em Admin → Elenco.');$('lfList').innerHTML='';$('lfSumSec').hidden=true;return}
-  lfBusy=true;$('lfRefresh').disabled=true;st.textContent='Buscando a chave do Leetify…';
-  try{
-    if(!lfKey){const {data,error}=await sb.rpc('leetify_key');if(error)throw new Error(/leetify_key/.test(error.message||'')?'Rode o SQL leetify.sql no Supabase.':error.message);if(!data)throw new Error(isSuper?'Falta salvar a chave da API em Admin → Leetify.':'O admin geral ainda não salvou a chave do Leetify.');lfKey=data}
-    const bySteam={},accs=[];ps.forEach(p=>sids(p).forEach((id,j)=>{bySteam[id]=p.name;accs.push({name:p.name+(j?' (conta '+(j+1)+')':''),id})}));
-    const lists={},fails=[];let i=0;
-    for(const p of accs){i++;st.textContent=`Buscando partidas de ${p.name} (${i}/${accs.length})…`;
-      try{let l=await lfGet('/v3/profile/matches?steam64_id='+p.id);if(!Array.isArray(l))l=(l&&(l.matches||l.recent_matches))||[];l.forEach(m=>{if(m&&m.id&&!lists[m.id])lists[m.id]=m})}
-      catch(e){if(e.status===401||e.status===403){lfKey=null;throw new Error('A chave do Leetify não foi aceita ('+e.status+'). Confira em Admin → Leetify.')}fails.push(p.name)}}
-    const ids=Object.values(lists).sort((a,b)=>String(b.finished_at).localeCompare(String(a.finished_at))).slice(0,40);
-    const out=[];let done=0;
-    const work=async m=>{try{const d=await lfGet('/v2/matches/'+encodeURIComponent(m.id));out.push({m,d})}catch(e){}done++;st.textContent=`Carregando placares… ${done}/${ids.length}`};
-    for(let k=0;k<ids.length;k+=3)await Promise.all(ids.slice(k,k+3).map(work));
-    lfCache={bySteam,items:out,fails,at:new Date(),min:Math.min(LF_MIN,ps.length)};
-  }catch(e){st.textContent=e.message;lfBusy=false;$('lfRefresh').disabled=false;return}
-  lfBusy=false;$('lfRefresh').disabled=false;lfRender();
+const lfSids=p=>String(p.steam64||'').split(',').map(x=>x.trim()).filter(x=>/^7656\d{13}$/.test(x));
+async function lfEnsureKey(){
+  if(lfKey)return lfKey;const {data,error}=await sb.rpc('leetify_key');
+  if(error)throw new Error(/leetify_key/.test(error.message||'')?'Rode o SQL leetify.sql no Supabase.':error.message);
+  if(!data)throw new Error(isSuper?'Falta salvar a chave da API em Admin → Leetify.':'O admin geral ainda não salvou a chave do Leetify.');
+  return lfKey=data;
 }
-const ps_n=C=>new Set(Object.values(C.bySteam)).size+(new Set(Object.values(C.bySteam)).size===1?' jogador':' jogadores');
-function lfRender(){
-  const C=lfCache;if(!C)return;const st=$('lfSt');
-  const games=C.items.map(({m,d})=>{
+/* Busca no Leetify as partidas recentes dos jogadores de um time (com Steam64) */
+async function lfCollect(team,say){
+  const ps=players.filter(p=>p.active&&p.team===team&&lfSids(p).length);if(!ps.length)return null;
+  await lfEnsureKey();
+  const bySteam={},accs=[];ps.forEach(p=>lfSids(p).forEach((id,j)=>{bySteam[id]=p.name;accs.push({name:p.name+(j?' (conta '+(j+1)+')':''),id})}));
+  const lists={},fails=[];let i=0;
+  for(const p of accs){i++;say(`Buscando partidas de ${p.name} (${i}/${accs.length})…`);
+    try{let l=await lfGet('/v3/profile/matches?steam64_id='+p.id);if(!Array.isArray(l))l=(l&&(l.matches||l.recent_matches))||[];l.forEach(m=>{if(m&&m.id&&!lists[m.id])lists[m.id]=m})}
+    catch(e){if(e.status===401||e.status===403){lfKey=null;throw new Error('A chave do Leetify não foi aceita ('+e.status+'). Confira em Admin → Leetify.')}fails.push(p.name)}}
+  const ids=Object.values(lists).sort((a,b)=>String(b.finished_at).localeCompare(String(a.finished_at))).slice(0,40);
+  const out=[];let done=0;
+  const work=async m=>{try{const d=await lfGet('/v2/matches/'+encodeURIComponent(m.id));out.push({m,d})}catch(e){}done++;say(`Carregando placares… ${done}/${ids.length}`)};
+  for(let k=0;k<ids.length;k+=3)await Promise.all(ids.slice(k,k+3).map(work));
+  return {team,bySteam,items:out,fails,at:new Date(),min:Math.min(LF_MIN,ps.length)};
+}
+/* Transforma o que veio do Leetify em partidas do time (com o mínimo de jogadores juntos) */
+function lfGamesOf(C){
+  return C.items.map(({m,d})=>{
     const stats=(d&&d.stats)||[],ours=stats.filter(x=>C.bySteam[String(x.steam64_id)]);
     if(!ours.length)return null;
     const cnt={};ours.forEach(x=>cnt[x.initial_team_number]=(cnt[x.initial_team_number]||0)+1);
@@ -1802,6 +1803,20 @@ function lfRender(){
     return {id:m.id,at:d.finished_at||m.finished_at,map:lfMap(d.map_name||m.map_name),src:lfSrc(d.data_source||m.data_source,m.rank_type),us,them,tn,ours,stats};
   }).filter(Boolean).filter(g=>g.ours.filter(x=>x.initial_team_number===g.tn).length>=C.min)
     .sort((a,b)=>String(b.at).localeCompare(String(a.at)));
+}
+async function lfLoad(){
+  const st=$('lfSt');if(!sb){st.textContent='O Leetify funciona só com o site conectado ao banco.';return}
+  if(!players.some(p=>p.active&&p.team===curTeam&&lfSids(p).length)){st.innerHTML='Nenhum jogador deste time tem Steam64 cadastrado. '+(isAdm?'Cadastre em <a href="#admin">Admin → Elenco</a>.':'Peça ao admin para cadastrar em Admin → Elenco.');$('lfList').innerHTML='';$('lfSumSec').hidden=true;return}
+  lfBusy=true;$('lfRefresh').disabled=true;st.textContent='Buscando a chave do Leetify…';
+  try{lfCache=await lfCollect(curTeam,t=>st.textContent=t)}
+  catch(e){st.textContent=e.message;lfBusy=false;$('lfRefresh').disabled=false;return}
+  lfBusy=false;$('lfRefresh').disabled=false;lfRender();
+  if(lfCache&&lfCanImport(curTeam))lfImport(lfCache,true);
+}
+const ps_n=C=>new Set(Object.values(C.bySteam)).size+(new Set(Object.values(C.bySteam)).size===1?' jogador':' jogadores');
+function lfRender(){
+  const C=lfCache;if(!C)return;const st=$('lfSt');
+  const games=lfGamesOf(C);
   st.textContent=`${games.length} partida${games.length===1?'':'s'} com ${C.min>1?C.min+'+ jogadores do time':'jogadores do time'}${C.min<LF_MIN?` (mínimo ${C.min} porque só ${ps_n(C)} tem Steam64; sobe até ${LF_MIN} conforme cadastrarem)`:''} · atualizado às ${C.at.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}${C.fails.length?' · sem dados no Leetify: '+C.fails.join(', '):''}`;
   const row=(x,me)=>{const n=C.bySteam[String(x.steam64_id)]||x.name,hs=x.total_kills?Math.round((x.total_hs_kills||0)/x.total_kills*100):0,lr=lfRating(x.leetify_rating);
     return `<tr class="${me?'':'ot'}"><td>${me?`<i style="background:${COL[n]}"></i>`:''}${esc(n)}</td><td>${x.total_kills}</td><td>${x.total_assists}</td><td>${x.total_deaths}</td><td>${x.dpr!=null?Math.round(x.dpr):'–'}</td><td>${x.total_deaths?(x.total_kills/x.total_deaths).toFixed(2):x.total_kills}</td><td>${hs}%</td><td>${lr!=null?(lr>0?'+':'')+lr.toFixed(2):'–'}</td></tr>`};
@@ -1822,6 +1837,41 @@ $('lfKeyF').addEventListener('submit',async e=>{e.preventDefault();const k=e.tar
   const {error}=await sb.rpc('set_leetify_key',{p_key:k});
   if(error){$('lfKeyMsg').textContent=/set_leetify_key/.test(error.message||'')?'Rode o SQL leetify.sql no Supabase.':'Não consegui: '+(error.message||'erro');return}
   lfKey=null;lfCache=null;e.target.reset();$('lfKeyMsg').textContent=k?'Chave salva.':'Chave removida.'});
+
+
+/* ---------- importação automática do Leetify para o histórico ---------- */
+const LF_RATE_DAYS=3,LF_EVERY=30*60*1000;
+const lfCanImport=team=>mode==='db'&&(isSuper||adminTeam===team);
+const lfMode=src=>src==='Premier'||src==='FACEIT'||src==='Competitivo'?src:'Outro';
+const lfLocalDate=at=>{const d=new Date(at);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+async function lfImport(C,quiet){
+  if(!C||!lfCanImport(C.team))return 0;
+  const lim=new Date();lim.setDate(lim.getDate()-LF_RATE_DAYS);const limK=lim.getFullYear()+'-'+pad(lim.getMonth()+1)+'-'+pad(lim.getDate());
+  let n=0;
+  for(const g of lfGamesOf(C)){
+    if(g.us==null||g.them==null)continue;
+    const id='lf_'+g.id,date=lfLocalDate(g.at);
+    if(rawMatches.some(m=>m.id===id||m.lid===g.id||((m.team||'taz')===C.team&&m.date===date&&String(m.map||'').toLowerCase()===g.map.toLowerCase()&&+m.us===+g.us&&+m.them===+g.them)))continue;
+    const p={};g.ours.filter(x=>x.initial_team_number===g.tn).forEach(x=>{const nm=C.bySteam[String(x.steam64_id)];if(nm&&!p[nm])p[nm]={k:x.total_kills|0,a:x.total_assists|0,d:x.total_deaths|0,adr:x.dpr!=null?Math.round(x.dpr):null}});
+    if(!Object.keys(p).length)continue;
+    const m={id,t:Date.parse(g.at)||Date.now(),team:C.team,date,mode:lfMode(g.src),map:g.map,us:+g.us,them:+g.them,p,src:'leetify',lid:g.id};
+    if(date<limK)m.noRate=true;
+    try{await saveMatch(m);rawMatches=[...rawMatches,m];n++}catch(e){console.error('Leetify: não salvei',e);break}
+  }
+  if(n)showToast(`${n} partida${n>1?'s':''} importada${n>1?'s':''} do Leetify`,null);
+  try{localStorage.setItem('qg.lfImp.'+C.team,String(Date.now()))}catch(e){}
+  return n;
+}
+async function lfAuto(){
+  if(!sb||mode!=='db'||!mLoaded||!rosterLoaded)return;
+  for(const t of TEAMS.map(x=>x.id)){
+    if(!lfCanImport(t))continue;
+    let last=0;try{last=+localStorage.getItem('qg.lfImp.'+t)||0}catch(e){}
+    if(Date.now()-last<LF_EVERY)continue;
+    try{const C=await lfCollect(t,()=>{});if(C){await lfImport(C,true);if(t===curTeam&&!lfCache)lfCache=C}}catch(e){console.warn('Leetify:',e.message)}
+  }
+}
+setTimeout(()=>lfAuto(),6000);setTimeout(()=>lfAuto(),20000);setInterval(()=>lfAuto(),LF_EVERY);
 
 /* ---------- início ---------- */
 buildForm(null);
