@@ -835,10 +835,10 @@ button:disabled{opacity:.4;cursor:default}
 <div class="toast" id="toast"><span id="toastTxt"></span><button id="undo">Desfazer</button></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="js/supabase-config.js?v=52"></script>
-<script src="js/login-fx.js?v=52"></script>
-<script src="js/mapas.js?v=52"></script>
-<script src="js/supabase-adapter.js?v=52"></script>
+<script src="js/supabase-config.js?v=53"></script>
+<script src="js/login-fx.js?v=53"></script>
+<script src="js/mapas.js?v=53"></script>
+<script src="js/supabase-adapter.js?v=53"></script>
 <script>
 {
 let ROSTER=['Mattz','Luizinho','Tony','V1nox','Dub','Faros','Jambo'];
@@ -1765,7 +1765,7 @@ const LF_MIN_TEAM={star:1}; // Star: traz também as partidas individuais (Fix e
 const lfMinFor=(team,n)=>Math.max(1,Math.min(LF_MIN_TEAM[team]??LF_MIN,n));
 const LF='https://api-public.cs-prod.leetify.com';
 const lfMap=m=>{const x=String(m||'?').replace(/^de_/,'');return x==='dust2'?'Dust2':x.charAt(0).toUpperCase()+x.slice(1)};
-const lfSrc=(ds,rt)=>{const d=String(ds||'').toLowerCase(),r=String(rt||'').toLowerCase();return d.includes('faceit')?'FACEIT':d.includes('gamers')?'Gamers Club':r.includes('premier')?'Premier':r.includes('wingman')?'Wingman':d.includes('matchmaking')?(r?'Competitivo':'Valve'):(ds||'')};
+const lfSrc=(ds,rt)=>{const d=String(ds||'').toLowerCase(),r=String(rt||'').toLowerCase();return d.includes('faceit')?'FACEIT':d.includes('gamers')?'Gamers Club':r.includes('premier')||r==='11'?'Premier':r.includes('wingman')?'Wingman':d.includes('matchmaking')?(r?'Competitivo':'Valve'):(ds||'')};
 /* Só Premier: o Leetify marca o tipo da patente (rank_type); no Premier a patente é o CS Rating (número alto, ex.: 10.505). Patente de Competitivo vai de 1 a 18. */
 const lfIsPremier=m=>{const ds=String(m.data_source||'').toLowerCase();if(ds&&!ds.includes('matchmaking'))return false;const rt=String(m.rank_type??'').toLowerCase();if(rt.includes('premier')||rt==='11')return true;if(rt&&rt!=='0'&&!rt.includes('premier'))return false;return +m.rank>=1000};
 const lfRating=r=>r==null?null:(Math.abs(r)<1.5?r*100:r);
@@ -1795,11 +1795,12 @@ async function lfCollect(team,say){
   if(netFails&&netFails===accs.length)throw new Error('Não consegui acessar o Leetify desta rede. Ela pode estar bloqueando o site (comum em redes de trabalho). Tente de outra rede, como em casa ou no 4G.');
   Object.values(lists).forEach(m=>{const k=kinds[m.id];if(k){if(m.rank_type==null&&k.rank_type!=null)m.rank_type=k.rank_type;if(m.rank==null&&k.rank!=null)m.rank=k.rank}});
   const all=Object.values(lists),prem=all.filter(lfIsPremier),skipped=all.length-prem.length;
+  const nonPrem=new Set(all.filter(m=>!lfIsPremier(m)&&(m.rank_type!=null||(m.data_source&&!String(m.data_source).toLowerCase().includes('matchmaking')))).map(m=>m.id));
   const ids=prem.sort((a,b)=>String(b.finished_at).localeCompare(String(a.finished_at))).slice(0,40);
   const out=[];let done=0;
   const work=async m=>{try{const d=await lfGet('/v2/matches/'+encodeURIComponent(m.id));out.push({m,d})}catch(e){}done++;say(`Carregando placares… ${done}/${ids.length}`)};
   for(let k=0;k<ids.length;k+=3)await Promise.all(ids.slice(k,k+3).map(work));
-  return {team,bySteam,items:out,fails,skipped,total:all.length,newest:all.map(x=>x.finished_at).sort().pop()||null,at:new Date(),min:lfMinFor(team,ps.length)};
+  return {team,bySteam,items:out,fails,skipped,nonPrem,total:all.length,newest:all.map(x=>x.finished_at).sort().pop()||null,at:new Date(),min:lfMinFor(team,ps.length)};
 }
 /* Transforma o que veio do Leetify em partidas do time (com o mínimo de jogadores juntos) */
 function lfGamesOf(C){
@@ -1809,7 +1810,7 @@ function lfGamesOf(C){
     const cnt={};ours.forEach(x=>cnt[x.initial_team_number]=(cnt[x.initial_team_number]||0)+1);
     const tn=+Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0][0];
     const ts=(d.team_scores||[]),us=(ts.find(t=>+t.team_number===tn)||{}).score,them=(ts.find(t=>+t.team_number!==tn)||{}).score;
-    return {id:m.id,at:d.finished_at||m.finished_at,map:lfMap(d.map_name||m.map_name),src:lfSrc(d.data_source||m.data_source,m.rank_type),us,them,tn,ours,stats};
+    return {id:m.id,at:d.finished_at||m.finished_at,map:lfMap(d.map_name||m.map_name),src:lfIsPremier(m)?'Premier':lfSrc(d.data_source||m.data_source,m.rank_type),us,them,tn,ours,stats};
   }).filter(Boolean).filter(g=>g.ours.filter(x=>x.initial_team_number===g.tn).length>=C.min)
     .sort((a,b)=>String(b.at).localeCompare(String(a.at)));
 }
@@ -1826,7 +1827,10 @@ const lfMode=src=>src==='Premier'||src==='FACEIT'||src==='Competitivo'?src:'Outr
 const lfLocalDate=at=>{const d=new Date(at);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
 async function lfImport(C,quiet){
   if(!C||!lfCanImport(C.team))return 0;
-  let n=0,upd=0;
+  let n=0,upd=0,rem=0;
+  for(const m of rawMatches.filter(x=>x.src==='leetify'&&(x.team||'taz')===C.team&&C.nonPrem&&C.nonPrem.has(x.lid))){
+    try{await delMatch(m.id);rawMatches=rawMatches.filter(x=>x.id!==m.id);rem++}catch(e){console.error('Leetify: não removi',e)}}
+  C.removed=rem;
   for(const g of lfGamesOf(C)){
     if(g.us==null||g.them==null)continue;
     const id='lf_'+g.id,date=lfLocalDate(g.at);
@@ -1834,8 +1838,8 @@ async function lfImport(C,quiet){
     if(!Object.keys(p).length)continue;
     const prev=rawMatches.find(m=>m.id===id||m.lid===g.id);
     if(prev){ // já importada: completa com jogadores que passaram a ser reconhecidos (ex.: Steam64 cadastrado depois)
-      const add=Object.keys(p).filter(nm=>!prev.p[nm]);
-      if(add.length&&prev.src==='leetify'){const up={...prev,p:{...prev.p}};add.forEach(nm=>up.p[nm]=p[nm]);
+      const add=Object.keys(p).filter(nm=>!prev.p[nm]),fixMode=prev.src==='leetify'&&g.src==='Premier'&&prev.mode!=='Premier';
+      if((add.length||fixMode)&&prev.src==='leetify'){const up={...prev,p:{...prev.p}};add.forEach(nm=>up.p[nm]=p[nm]);if(fixMode)up.mode='Premier';
         try{await saveMatch(up);rawMatches=rawMatches.map(m=>m.id===up.id?up:m);upd++;(C.updated=C.updated||new Set()).add(g.id)}catch(e){console.error('Leetify: não atualizei',e)}}
       continue}
     if(rawMatches.some(m=>(m.team||'taz')===C.team&&m.date===date&&String(m.map||'').toLowerCase()===g.map.toLowerCase()&&+m.us===+g.us&&+m.them===+g.them))continue;
@@ -1843,7 +1847,7 @@ async function lfImport(C,quiet){
     if(date<RATE_FROM)m.noRate=true;
     try{await saveMatch(m);rawMatches=[...rawMatches,m];n++}catch(e){console.error('Leetify: não salvei',e);break}
   }
-  if(n||upd)showToast([n?`${n} partida${n>1?'s':''} importada${n>1?'s':''}`:'',upd?`${upd} completada${upd>1?'s':''} com mais jogadores`:''].filter(Boolean).join(' · ')+' (Leetify)',null);
+  if(n||upd||rem)showToast([n?`${n} partida${n>1?'s':''} importada${n>1?'s':''}`:'',upd?`${upd} corrigida${upd>1?'s':''}`:'',rem?`${rem} removida${rem>1?'s':''} (não eram Premier)`:''].filter(Boolean).join(' · ')+' (Leetify)',null);
   try{localStorage.setItem('qg.lfImp.'+C.team,String(Date.now()))}catch(e){}
   return n;
 }
@@ -1874,8 +1878,8 @@ $('lfCheck').addEventListener('click',async()=>{
         return {id:m.id,at:d&&d.finished_at||m.finished_at,map:lfMap((d&&d.map_name)||m.map_name),best,names,ok:!!d}}).sort((a,b)=>String(b.at).localeCompare(String(a.at)));
       const before=rawMatches.length,n=await lfImport(C,true);
       const stat=r=>{if(!r.ok)return 'sem placar no Leetify';if(r.best<C.min)return `só ${r.best} do time (mínimo ${C.min})`;
-        const id='lf_'+r.id;const ex=rawMatches.find(m=>m.id===id||m.lid===r.id);return ex?(rawMatches.indexOf(ex)>=before?'✅ importada agora':(C.updated&&C.updated.has(r.id)?'🔄 completada: '+r.names.join(', '):'já estava no site')):'já registrada à mão (mesmo placar)'};
-      html+=`<h4 class="lfrh">${esc(tn)}</h4><p class="sub">A API devolveu ${C.total} partidas (a mais nova: ${C.newest?esc(new Date(C.newest).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})):'–'}). ${C.total-C.skipped} são Premier; ${C.skipped} ficaram de fora por não serem Premier. ${n} importada${n===1?'':'s'} agora.${C.fails.length?' Sem dados no Leetify: '+esc(C.fails.join(', '))+'.':''}</p>
+        const id='lf_'+r.id;const ex=rawMatches.find(m=>m.id===id||m.lid===r.id);return ex?(rawMatches.indexOf(ex)>=before?'✅ importada agora':(C.updated&&C.updated.has(r.id)?'🔄 corrigida (jogadores/modo)':'já estava no site')):'já registrada à mão (mesmo placar)'};
+      html+=`<h4 class="lfrh">${esc(tn)}</h4><p class="sub">A API devolveu ${C.total} partidas (a mais nova: ${C.newest?esc(new Date(C.newest).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})):'–'}). ${C.total-C.skipped} são Premier; ${C.skipped} ficaram de fora por não serem Premier. ${n} importada${n===1?'':'s'} agora.${C.removed?` ${C.removed} removida${C.removed>1?'s':''} por não ser Premier.`:''}${C.fails.length?' Sem dados no Leetify: '+esc(C.fails.join(', '))+'.':''}</p>
         ${rows.length?`<div class="tw"><table class="lft"><thead><tr><th>Partida</th><th>Data</th><th>Do time</th><th>Situação</th></tr></thead><tbody>${rows.slice(0,15).map(r=>`<tr><td>${esc(r.map)}</td><td>${esc(new Date(r.at).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}))}</td><td style="text-align:left;white-space:normal">${r.best} · ${esc(r.names.join(', '))}</td><td style="text-align:left;white-space:normal;min-width:120px">${esc(stat(r))}</td></tr>`).join('')}</tbody></table></div>`:''}`;
     }catch(e){html+=`<h4 class="lfrh">${esc(tn)}</h4><p class="sub" style="color:#ff6b5a">${esc(e.message)}</p>`}
   }
