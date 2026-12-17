@@ -419,7 +419,7 @@ button:disabled{opacity:.4;cursor:default}
   <section class="sec" id="avaliar" style="--c:var(--ok)">
     <h2>Avaliar colegas — anônimo</h2>
     <p class="sub">Depois da partida, cada um dá de 0 a 10 para os companheiros que jogaram com ele, olhando os números e o que viu em jogo. Ninguém vê quem deu cada nota, nem os administradores: o painel só mostra médias, e só quando o jogador tem 2 ou mais avaliações na partida.</p>
-    <p class="sub" style="margin-top:4px">Entram na avaliação só as partidas <b>a partir de segunda, 14/12</b>.</p>
+    <p class="sub" style="margin-top:4px">Entram na avaliação só as partidas <b>a partir de 16/12</b>.</p>
     <div class="who" id="who"></div>
     <div class="rlist" id="rlist"></div>
     <form id="rf"></form>
@@ -1116,7 +1116,7 @@ const ro=new ResizeObserver(()=>drawEvo(view()));ro.observe($('evo'));
 
 
 /* ---------- avaliação anônima (Supabase) ---------- */
-/* Avaliação vale só para partidas a partir desta data (segunda, 14/12/2026) */
+/* Avaliação vale só para partidas a partir desta data (16/12/2026) */
 const RATE_FROM='2026-12-16';
 const rateable=m=>!m.noRate&&String(m.date||'')>=RATE_FROM;
 let canReg=true,myName=null,myRated=new Set(),rateSel=null,sb=null,isAdm=false,isSuper=false,adminTeam=null,stratAll=false,stTeam=null,viewAll=false;
