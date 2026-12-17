@@ -692,6 +692,10 @@ button:disabled{opacity:.4;cursor:default}
     <p class="sub">As partidas de Premier entram sozinhas quando um admin abre o site: na Taz, as com 4+ do time juntos; na Star, também as individuais de cada jogador. Use o botão para buscar na hora e ver o motivo de cada partida ter entrado ou não. Só funciona em redes que não bloqueiam o Leetify.</p>
     <div class="save" style="margin-top:10px"><button type="button" id="lfCheck">Verificar agora</button><span class="msg" id="lfChkMsg">Busca no Leetify e importa as partidas novas, mostrando o motivo de cada uma.</span></div>
     <div id="lfRep"></div>
+    <h3 style="font-size:18px;margin-top:22px">Descobrir colegas pelo Leetify</h3>
+    <p class="sub">Mostra quem mais jogou do mesmo lado que os jogadores do time (nas partidas de Premier recentes), com o Steam64 de cada um. Vincule a um jogador do elenco ou adicione como novo. O time é o que está selecionado no topo.</p>
+    <div class="save" style="margin-top:8px"><button type="button" id="lfDiscB">Descobrir colegas</button><span class="msg" id="lfDiscMsg"></span></div>
+    <div id="lfDisc"></div>
     <div id="admBox">
     <h3 style="font-size:18px;margin-top:22px">Chave do Leetify</h3>
     <p class="sub">Chave da API usada para importar sozinho as partidas de Premier do Leetify para o histórico. Fica guardada no banco e só quem está logado no site consegue usar. Pegue em leetify.com/app/developer → <i>Copy Key</i>. O Steam64 de cada jogador fica no Elenco, acima.</p>
@@ -835,10 +839,10 @@ button:disabled{opacity:.4;cursor:default}
 <div class="toast" id="toast"><span id="toastTxt"></span><button id="undo">Desfazer</button></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="js/supabase-config.js?v=53"></script>
-<script src="js/login-fx.js?v=53"></script>
-<script src="js/mapas.js?v=53"></script>
-<script src="js/supabase-adapter.js?v=53"></script>
+<script src="js/supabase-config.js?v=54"></script>
+<script src="js/login-fx.js?v=54"></script>
+<script src="js/mapas.js?v=54"></script>
+<script src="js/supabase-adapter.js?v=54"></script>
 <script>
 {
 let ROSTER=['Mattz','Luizinho','Tony','V1nox','Dub','Faros','Jambo'];
@@ -1884,6 +1888,42 @@ $('lfCheck').addEventListener('click',async()=>{
     }catch(e){html+=`<h4 class="lfrh">${esc(tn)}</h4><p class="sub" style="color:#ff6b5a">${esc(e.message)}</p>`}
   }
   out.innerHTML=html;msg.textContent='Verificação concluída.';b.disabled=false;
+});
+
+/* Descobrir colegas: quem joga do mesmo lado dos jogadores do time, com Steam64 */
+$('lfDiscB').addEventListener('click',async()=>{
+  const team=isSuper?curTeam:adminTeam,msg=$('lfDiscMsg'),out=$('lfDisc'),b=$('lfDiscB');
+  if(!team||!lfCanImport(team)){msg.textContent='Só admins do time podem usar.';return}
+  b.disabled=true;out.innerHTML='';
+  try{
+    const C=await lfCollect(team,t=>msg.textContent=t);
+    if(!C){msg.textContent='Cadastre o Steam64 de pelo menos um jogador do time no Elenco.';b.disabled=false;return}
+    const cand={};
+    C.items.forEach(({d})=>{const st=(d&&d.stats)||[],ours=st.filter(x=>C.bySteam[String(x.steam64_id)]);if(!ours.length)return;
+      const cnt={};ours.forEach(x=>cnt[x.initial_team_number]=(cnt[x.initial_team_number]||0)+1);const tn=+Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0][0];
+      st.filter(x=>x.initial_team_number===tn&&!C.bySteam[String(x.steam64_id)]).forEach(x=>{const id=String(x.steam64_id);const c=cand[id]=cand[id]||{id,n:0,names:new Set(),with:new Set(),last:''};c.n++;if(x.name)c.names.add(x.name);ours.forEach(o=>c.with.add(C.bySteam[String(o.steam64_id)]));const at=String(d.finished_at||'');if(at>c.last)c.last=at})});
+    const list=Object.values(cand).sort((a,b)=>b.n-a.n||b.last.localeCompare(a.last)).slice(0,25);
+    const ros=players.filter(p=>p.team===team&&p.active);
+    msg.textContent=list.length?`${list.length} colega${list.length>1?'s':''} encontrado${list.length>1?'s':''} em ${C.items.length} partidas de Premier.`:'Ninguém encontrado nas partidas recentes.';
+    out.innerHTML=list.length?`<div class="tw"><table class="lft"><thead><tr><th>Nome na Steam</th><th>Partidas juntos</th><th>Com</th><th>Steam64</th><th>Vincular a</th><th></th></tr></thead><tbody>${list.map(c=>`<tr><td>${esc([...c.names].join(' / '))}</td><td>${c.n}</td><td style="text-align:left;white-space:normal">${esc([...c.with].join(', '))}</td><td><a href="https://steamcommunity.com/profiles/${esc(c.id)}" target="_blank" rel="noopener">${esc(c.id)}</a></td><td><select data-dsel="${esc(c.id)}"><option value="">escolher…</option>${ros.map(p=>`<option value="${esc(p.name)}">${esc(p.name)}</option>`).join('')}<option value="__new">+ novo jogador</option></select></td><td><button type="button" data-dsave="${esc(c.id)}" data-dname="${esc([...c.names][0]||'')}">Salvar</button></td></tr>`).join('')}</tbody></table></div>`:'';
+  }catch(e){msg.textContent=e.message}
+  b.disabled=false;
+});
+$('lfDisc').addEventListener('click',async e=>{const id=e.target.dataset.dsave;if(!id)return;
+  const team=isSuper?curTeam:adminTeam,sel=$('lfDisc').querySelector(`[data-dsel="${id}"]`),msg=$('lfDiscMsg');let who=sel.value;
+  if(!who){msg.textContent='Escolha o jogador do elenco (ou "+ novo jogador").';return}
+  e.target.disabled=true;
+  try{
+    if(who==='__new'){const nm=prompt('Nome do jogador no site (como ele vai aparecer):',e.target.dataset.dname||'');if(!nm||!nm.trim()){e.target.disabled=false;return}
+      who=nm.trim();const used=players.map(p=>p.color);const color=PALETTE.find(c=>!used.includes(c))||PALETTE[players.length%PALETTE.length];
+      const {error}=await sb.rpc('team_add_player',{p_name:who,p_color:color,p_team:team});if(error)throw new Error(rpcErr(error))}
+    const pl=players.find(p=>p.name===who),cur=pl?lfSids(pl):[];
+    if(!cur.includes(id))cur.push(id);
+    const {error}=await sb.rpc('team_set_steam',{p_name:who,p_steam:cur.join(',')});if(error)throw new Error(error.message||'erro');
+    if(pl)pl.steam64=cur.join(',');
+    msg.textContent=`Steam64 salvo em ${who}.`;e.target.closest('tr').style.opacity=.45;e.target.textContent='Salvo';
+    try{await loadRoster();loadAccounts()}catch(_){}
+  }catch(err){msg.textContent='Não consegui: '+err.message;e.target.disabled=false}
 });
 
 setTimeout(()=>lfAuto(),6000);setTimeout(()=>lfAuto(),20000);setInterval(()=>lfAuto(),LF_EVERY);
