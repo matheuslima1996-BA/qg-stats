@@ -1927,13 +1927,14 @@ async function lfAuto(){
 /* Relatório da verificação do Leetify (Admin) */
 $('lfCheck').addEventListener('click',async()=>{
   const b=$('lfCheck'),msg=$('lfChkMsg'),out=$('lfRep');b.disabled=true;out.innerHTML='';
-  const teams=TEAMS.map(x=>x.id).filter(lfCanImport);
+  const teams=TEAMS.map(x=>x.id).filter(lfCanImport).sort((x,y)=>(y===curTeam)-(x===curTeam));
   if(!teams.length){msg.textContent='Só admins podem importar.';b.disabled=false;return}
   let html='';
   for(const t of teams){
     const tn=(TEAMS.find(x=>x.id===t)||{}).name||t;
     try{
-      const C=await lfCollect(t,x=>msg.textContent=tn+': '+x);
+      const step=teams.length>1?`(${teams.indexOf(t)+1}/${teams.length}) `:'';
+      const C=await lfCollect(t,x=>msg.textContent=step+tn+': '+x);
       if(!C){html+=`<h4 class="lfrh">${esc(tn)}</h4><p class="sub">Nenhum jogador com Steam64.</p>`;continue}
       const rows=C.items.map(({m,d})=>{const stats=(d&&d.stats)||[],ours=stats.filter(x=>C.bySteam[String(x.steam64_id)]);
         const cnt={};ours.forEach(x=>cnt[x.initial_team_number]=(cnt[x.initial_team_number]||0)+1);const best=Math.max(0,...Object.values(cnt));
@@ -1945,6 +1946,7 @@ $('lfCheck').addEventListener('click',async()=>{
       html+=`<h4 class="lfrh">${esc(tn)}</h4><p class="sub">A API devolveu ${C.total} partidas (a mais nova: ${C.newest?esc(new Date(C.newest).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})):'–'}). ${C.total-C.skipped} são Premier; ${C.skipped} ficaram de fora por não serem Premier. ${n} importada${n===1?'':'s'} agora.${C.removed?` ${C.removed} removida${C.removed>1?'s':''} por não ser Premier.`:''}${C.fails.length?' Sem dados no Leetify: '+esc(C.fails.join(', '))+'.':''}</p>
         ${rows.length?`<div class="tw"><table class="lft"><thead><tr><th>Partida</th><th>Data</th><th>Do time</th><th>Situação</th></tr></thead><tbody>${rows.slice(0,15).map(r=>`<tr><td>${esc(r.map)}</td><td>${esc(new Date(r.at).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}))}</td><td style="text-align:left;white-space:normal">${r.best} · ${esc(r.names.join(', '))}</td><td style="text-align:left;white-space:normal;min-width:120px">${esc(stat(r))}</td></tr>`).join('')}</tbody></table></div>`:''}`;
     }catch(e){html+=`<h4 class="lfrh">${esc(tn)}</h4><p class="sub" style="color:#ff6b5a">${esc(e.message)}</p>`}
+    out.innerHTML=html;
   }
   out.innerHTML=html;msg.textContent='Verificação concluída.';b.disabled=false;
 });
