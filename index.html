@@ -448,6 +448,10 @@ button:disabled{opacity:.4;cursor:default}
       </div>
       <datalist id="maplist"><option>Ancient</option><option>Anubis</option><option>Dust2</option><option>Inferno</option><option>Mirage</option><option>Nuke</option><option>Cache</option><option>Overpass</option></datalist>
       <div class="pgrid" id="pgrid"></div>
+      <div class="ovbox" id="ovBox" hidden>
+        <h4>Conta emprestada <span class="info" data-tip="Use quando alguém jogou na conta de outro jogador. Os números saem de quem é dono da conta e vão para quem jogou de verdade, ou não contam para ninguém (convidado). A importação do Leetify respeita isso.">i</span></h4>
+        <div id="ovList"></div>
+      </div>
       <div class="save">
         <button class="go" type="submit" id="fSave">Salvar partida</button>
         <button type="button" id="fCancel" hidden>Cancelar edição</button>
@@ -868,6 +872,10 @@ main{gap:16px}
 .cguide dl{margin:0}.cguide dt{font-weight:700;margin-top:8px;font-size:13.5px}.cguide dd{margin:2px 0 0;color:var(--mute);font-size:13px;line-height:1.45}
 .cg-scale ol{list-style:none;margin:6px 0 0;padding:0;font-size:13px;color:var(--mute)}.cg-scale li{padding:2px 0}.cg-scale li b{display:inline-block;width:22px;color:var(--ink)}
 @media(max-width:700px){.cg-grid{grid-template-columns:1fr}.sl{grid-template-columns:118px minmax(0,1fr) 30px}}
+.ovbox{margin:12px 0 4px;padding:10px 14px;border:1px dashed var(--line);border-radius:10px;background:var(--panel2)}
+.ovbox h4{margin:0 0 8px;font-size:13.5px}.ovr{display:flex;align-items:center;gap:10px;margin:6px 0;font-size:13px;flex-wrap:wrap}.ovr span{min-width:150px;color:var(--mute)}.ovr span b{color:var(--ink)}
+.ovr select{min-width:220px}
+.ovbadge{display:inline-block;margin-right:2px;padding:1px 7px;border-radius:999px;font:700 10.5px 'Chakra Petch',sans-serif;letter-spacing:.05em;text-transform:uppercase;background:color-mix(in srgb,#fbbf24 20%,transparent);color:#fcd34d;border:1px solid color-mix(in srgb,#fbbf24 45%,transparent)}
 </style>
 <div class="pf" id="pf" hidden role="dialog" aria-modal="true" aria-labelledby="pfName">
   <div class="pf-box" id="pfBox">
@@ -1081,9 +1089,33 @@ function drawTeam(ms,all){
 function renderHist(ms){
   const list=ms.slice().reverse();
   $('hist').innerHTML=list.length?list.map(m=>{const ent=Object.keys(m.p).map(n=>[n,notaM(m,n)]);const tavg=Math.round(avg(ent.map(e=>e[1])));const pvc=Object.keys(m.p).reduce((a,n)=>a+peerN(m,n),0);
-    return `<div class="hi ${res(m)}"><span class="r">${res(m)==='V'?'W':res(m)==='D'?'L':'T'}</span><span><b>${esc(m.map)} · ${m.us}–${m.them}</b><small>${m.src==='leetify'?'<span class="lfbadge" title="Importada automaticamente do Leetify">Leetify</span> ':''}${esc(m.mode)} · ${fdate(m.date)} · <span title="${esc(ent.map(e=>e[0]).join(', '))}">${ent.length} jogador${ent.length>1?'es':''}</span>${pvc?` · ${pvc} aval.`:''}${Object.keys(m.p).some(n=>crit(m,n)===null)?' · <span class="prov">nota provisória</span>':''}</small></span><span class="mvp">média <b>${tavg}</b></span>${sample||!canReg?'<span></span>':`<span class="act"><button data-ed="${esc(m.id)}">Editar</button><button data-del="${esc(m.id)}">Apagar</button></span>`}</div>`}).join(''):'<p class="sub">Nenhuma partida registrada.</p>';
+    return `<div class="hi ${res(m)}"><span class="r">${res(m)==='V'?'W':res(m)==='D'?'L':'T'}</span><span><b>${esc(m.map)} · ${m.us}–${m.them}</b><small>${m.src==='leetify'?'<span class="lfbadge" title="Importada automaticamente do Leetify">Leetify</span> ':''}${m.ov&&Object.keys(m.ov).length?`<span class="ovbadge" title="${esc(Object.keys(m.ov).map(a=>'Conta de '+a+': '+(m.ov[a]||'convidado')).join(' · '))}">conta emprestada</span> `:''}${esc(m.mode)} · ${fdate(m.date)} · <span title="${esc(ent.map(e=>e[0]).join(', '))}">${ent.length} jogador${ent.length>1?'es':''}</span>${pvc?` · ${pvc} aval.`:''}${Object.keys(m.p).some(n=>crit(m,n)===null)?' · <span class="prov">nota provisória</span>':''}</small></span><span class="mvp">média <b>${tavg}</b></span>${sample||!canReg?'<span></span>':`<span class="act"><button data-ed="${esc(m.id)}">Editar</button><button data-del="${esc(m.id)}">Apagar</button></span>`}</div>`}).join(''):'<p class="sub">Nenhuma partida registrada.</p>';
 }
 
+/* ---------- conta emprestada ----------
+   m.ov = {donoDaConta: ''(convidado) | 'OutroJogador'}; m.g = números de convidados por dono da conta.
+   m.p já guarda o resultado (quem jogou de verdade). */
+function accOf(m){const acc={...m.p},ov=m.ov||{};Object.keys(ov).forEach(a=>{const c=ov[a];if(c===''){if(m.g&&m.g[a])acc[a]=m.g[a]}else if(acc[c]){acc[a]=acc[c];delete acc[c]}});return acc}
+function buildOv(m){
+  const box=$('ovBox');if(!m){box.hidden=true;$('ovList').innerHTML='';return}
+  const acc=accOf(m),ov=m.ov||{},owners=Object.keys(acc);box.hidden=!owners.length;
+  $('ovList').innerHTML=owners.map(a=>{const cur=a in ov?(ov[a]===''?'_g':ov[a]):'_s';
+    const others=ROSTER.filter(n=>n!==a&&(!acc[n]||cur===n));
+    return `<label class="ovr"><span>Conta de <b>${esc(a)}</b></span><select data-ov="${esc(a)}">
+      <option value="_s"${cur==='_s'?' selected':''}>Quem jogou: o próprio ${esc(a)}</option>
+      <option value="_g"${cur==='_g'?' selected':''}>Convidado (não contar)</option>
+      ${others.map(n=>`<option value="${esc(n)}"${cur===n?' selected':''}>Quem jogou: ${esc(n)}</option>`).join('')}</select></label>`}).join('');
+}
+function applyOv(m,old){
+  // volta para "por conta" e aplica as escolhas novas
+  const acc=old?accOf({...old,p:{...m.p}}):{...m.p},ov={},g={};
+  const sel=[...document.querySelectorAll('#ovList select[data-ov]')];
+  if(!sel.length){if(old&&old.ov){m.ov=old.ov;if(old.g)m.g=old.g}return}
+  const p={...acc};
+  sel.forEach(s=>{const a=s.dataset.ov,c=s.value;if(c==='_s'||!p[a])return;
+    if(c==='_g'){g[a]=p[a];ov[a]=''}else{p[c]=p[a];ov[a]=c}delete p[a]});
+  m.p=p;if(Object.keys(ov).length){m.ov=ov;if(Object.keys(g).length)m.g=g}
+}
 /* ---------- formulário ---------- */
 function buildForm(m){
   const f=$('mf');f.reset();
@@ -1096,6 +1128,7 @@ function buildForm(m){
     ${[['k',99],['a',99],['d',99],['adr',300]].map(([k,mx])=>`<input type="number" name="${k}_${n}" min="0" max="${mx}" inputmode="numeric" aria-label="${k.toUpperCase()} de ${n}" value="${p&&p[k]!=null?p[k]:''}"${k==='adr'?' placeholder="–"':''}>`).join('')}
     <select name="role_${n}" aria-label="Função de ${n}" class="rsel"><option value="">—</option>${(window.QG_FUNCOES||[]).map(f=>`<option value="${f.id}"${p&&p.role===f.id?' selected':''}>${f.nome}</option>`).join('')}</select>
     <span class="live" id="lv_${n}"></span></div>`}).join('')+'</div>';
+  buildOv(m);
   editId=m?m.id:null;$('fTitle').textContent=m?'Editar partida':'Registrar partida';$('fCancel').hidden=!m;$('fSave').textContent=m?'Salvar alterações':'Salvar partida';$('fMsg').textContent='';
   live();
 }
@@ -1110,7 +1143,8 @@ $('mf').addEventListener('submit',async e=>{
   e.preventDefault();const f=e.target,p={};ROSTER.forEach(n=>{const x=readP(n);if(x)p[n]=x});
   if(!Object.keys(p).length){$('fMsg').textContent='Marque pelo menos um jogador.';return}
   const m={id:editId||('m'+Date.now()),t:Date.now(),team:curTeam,date:f.date.value,mode:f.mode.value,map:f.map.value.trim(),us:+f.us.value,them:+f.them.value,p};
-  if(editId){const old=matches.find(x=>x.id===editId);if(old){m.t=old.t;['src','lid','noRate'].forEach(k=>{if(old[k]!=null)m[k]=old[k]})}}
+  if(editId){const old=matches.find(x=>x.id===editId);if(old){m.t=old.t;['src','lid','noRate'].forEach(k=>{if(old[k]!=null)m[k]=old[k]})}applyOv(m,old)}
+  if(!Object.keys(m.p).length){$('fMsg').textContent='Sobrou nenhum jogador do time nesta partida.';return}
   $('fSave').disabled=true;$('fMsg').textContent='Salvando…';
   try{const wasEdit=!!editId;await saveMatch(m);$('fMsg').textContent='';showToast(wasEdit?'Partida atualizada':'Partida salva',null);buildForm(null);if(!wasEdit)showShare(m)}
   catch(err){$('fMsg').textContent='Não consegui salvar: '+(err&&err.code==='invalid_argument'?'só os administradores podem registrar partidas.':err&&err.message?err.message:'sem permissão de escrita')}
@@ -1901,7 +1935,7 @@ async function lfImport(C,quiet){
     if(!Object.keys(p).length)continue;
     const prev=rawMatches.find(m=>m.id===id||m.lid===g.id);
     if(prev){ // já importada: completa com jogadores que passaram a ser reconhecidos (ex.: Steam64 cadastrado depois)
-      const add=Object.keys(p).filter(nm=>!prev.p[nm]),fixMode=prev.src==='leetify'&&g.src==='Premier'&&prev.mode!=='Premier';
+      const add=Object.keys(p).filter(nm=>!prev.p[nm]&&!(prev.ov&&nm in prev.ov)),fixMode=prev.src==='leetify'&&g.src==='Premier'&&prev.mode!=='Premier';
       if((add.length||fixMode)&&prev.src==='leetify'){const up={...prev,p:{...prev.p}};add.forEach(nm=>up.p[nm]=p[nm]);if(fixMode)up.mode='Premier';
         try{await saveMatch(up);rawMatches=rawMatches.map(m=>m.id===up.id?up:m);upd++;(C.updated=C.updated||new Set()).add(g.id)}catch(e){console.error('Leetify: não atualizei',e)}}
       continue}
