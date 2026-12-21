@@ -88,16 +88,6 @@ html{scroll-padding-top:72px}
   <div class="hxbox">
     <div class="hxhead"><div><h3 id="hxTitle">Destaques</h3><small id="hxSub"></small></div><button type="button" class="hxx" id="hxClose" aria-label="Fechar">×</button></div>
     <div id="hxHl"></div>
-    <h4 class="hxh4">Clipes</h4>
-    <div class="clipgrid" id="hxClips"></div>
-    <form id="hxForm" class="hxform" hidden>
-      <input name="url" required placeholder="Cole o link do clipe (YouTube, Medal, Allstar, Twitch, Streamable)" autocomplete="off">
-      <input name="title" maxlength="80" placeholder="Título (opcional): ex. 1v3 no B">
-      <select name="player" id="hxPlayer" aria-label="De quem é a jogada"></select>
-      <button class="go" type="submit">Adicionar clipe</button>
-      <span class="msg" id="hxMsg"></span>
-    </form>
-    <p class="sub" id="hxNoLogin" hidden>Entre com sua conta para colar clipes.</p>
   </div>
 </div>
 
@@ -389,11 +379,6 @@ button:disabled{opacity:.4;cursor:default}
       <div class="kpi2"><small>Melhor mapa</small><span class="num" id="kM" style="font-size:34px">–</span></div>
       <div class="kpi2"><small>Últimos resultados</small><div class="form" id="formStrip" aria-label="Últimos resultados"></div></div>
     </div>
-    <section class="sec" id="topClips" style="--c:var(--t);margin-bottom:14px" hidden>
-      <div class="sghead" style="margin:0"><h2>Jogadas do mês</h2><span class="sub" id="topClipsN"></span></div>
-      <p class="sub">Clipes que o time colou nas partidas deste mês, do mais novo para o mais antigo.</p>
-      <div class="clipgrid" id="topClipsList"></div>
-    </section>
     <div class="g-main">
       <section class="sec" id="rankCard" style="--c:var(--t)">
         <h2>Evolução individual</h2>
@@ -678,10 +663,9 @@ button:disabled{opacity:.4;cursor:default}
     </div>
     <section class="sec" id="myMoments" style="--c:var(--t);margin-bottom:14px">
       <div class="sghead" style="margin:0"><h2>Meus melhores momentos</h2><div class="sgfil" id="momPer"></div></div>
-      <p class="sub">Multi-kills, trades e flashes que viraram kill, lidos do Leetify. Embaixo, os clipes que você colou.</p>
+      <p class="sub">Multi-kills, trades e flashes que viraram kill, lidos do Leetify.</p>
       <div class="momk" id="momKpis"></div>
       <div id="momList"></div>
-      <div class="clipgrid" id="momClips"></div>
     </section>
     <div class="retro-cta"><div><b>🎬 Sua retrospectiva</b><span class="sub">Seu mês ou seu ano em telas, no estilo "Wrapped". Dá para salvar a imagem no final.</span></div><button type="button" class="go" id="retroBtn">Ver retrospectiva</button></div>
   </div>
@@ -812,8 +796,7 @@ button:disabled{opacity:.4;cursor:default}
 .stc .stobs{margin:8px 0;padding:8px 12px;border-left:3px solid var(--c);background:var(--panel2);border-radius:0 6px 6px 0}.stc .stobs b{display:block;font:700 11px "Chakra Petch",sans-serif;letter-spacing:.08em;color:var(--c);margin-bottom:2px}
 .stc .stf{display:flex;gap:8px;background:var(--panel2);border-radius:6px;padding:7px 10px;margin:5px 0;font-size:13.5px}.stc .stf b{color:var(--ink);white-space:nowrap}
 .stc .stw{color:#e8b4a8;font-size:13.5px}
-.stc .stbody.clip{max-height:480px;overflow:hidden;-webkit-mask-image:linear-gradient(#000 75%,transparent);mask-image:linear-gradient(#000 75%,transparent)}
-.stmore{margin-top:6px;background:none;border:0;color:var(--ct);font:700 13px "Chakra Petch",sans-serif;cursor:pointer;padding:6px 0;min-height:36px}
+.stc .stbody.stmore{margin-top:6px;background:none;border:0;color:var(--ct);font:700 13px "Chakra Petch",sans-serif;cursor:pointer;padding:6px 0;min-height:36px}
 
 .retro-cta{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:14px;padding:16px 20px;border-radius:12px;border:1px solid var(--line);background:linear-gradient(110deg,color-mix(in srgb,var(--t) 28%,transparent),var(--panel) 60%)}
 .retro-cta b{display:block;font:700 20px "Chakra Petch",sans-serif}.retro-cta .sub{display:block;margin-top:2px}
@@ -911,23 +894,17 @@ main{gap:16px}
 .hxbox{width:min(920px,100%);background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
 .hxhead{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:12px}.hxhead h3{margin:0;font-size:20px}.hxhead small{color:var(--mute)}
 .hxx{background:none;border:0;color:var(--mute);font-size:28px;line-height:1;cursor:pointer}
-.hxh4{margin:18px 0 8px;font-size:14px}
 .hxrows{display:grid;gap:6px}.hxr{display:grid;grid-template-columns:120px 150px minmax(0,1fr);gap:10px;align-items:center;padding:8px 10px;border-radius:8px;background:var(--panel2);border-left:3px solid var(--pc)}
 .hxk{color:var(--mute);font-size:13px;font-variant-numeric:tabular-nums}.hxt{display:flex;flex-wrap:wrap;gap:5px}
 .hlc{font-style:normal;font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;background:color-mix(in srgb,var(--ink) 8%,transparent);color:var(--ink)}
 .hlc.ace{background:color-mix(in srgb,#f84982 28%,transparent);color:#ffb3cb}.hlc.k4{background:color-mix(in srgb,#fbbf24 26%,transparent);color:#fde68a}.hlc.k3{background:color-mix(in srgb,#60a5fa 24%,transparent);color:#bfdbfe}
-.clipgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
-.clip{margin:0;background:var(--panel2);border-radius:10px;overflow:hidden;border:1px solid var(--line)}
-.clip .vw{position:relative;aspect-ratio:16/9;background:#000}.clip iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
-.clip figcaption{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:8px 10px}.clip figcaption small{display:block;color:var(--mute);font-size:12px}
-.cact{display:flex;gap:8px;align-items:center;white-space:nowrap}.cact a{color:var(--t);font-size:13px}.cact button{min-height:28px;padding:0 8px;font-size:12px}
-.hxform{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1.2fr) 130px auto;gap:8px;margin-top:12px;align-items:center}.hxform .msg{grid-column:1/-1;color:var(--mute);font-size:13px}
+.stc .stbody.clip{max-height:480px;overflow:hidden;-webkit-mask-image:linear-gradient(#000 75%,transparent);mask-image:linear-gradient(#000 75%,transparent)}
 .momk{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:10px 0}.momk div{background:var(--panel2);border-radius:8px;padding:8px 10px;text-align:center}
 .momk b{display:block;font:500 30px/1 Teko,sans-serif}.momk small{color:var(--mute);font-size:12px}
 .momlist{display:grid;gap:6px;margin-bottom:12px}.momr{display:flex;justify-content:space-between;gap:10px;align-items:center;text-align:left;background:var(--panel2);border:1px solid transparent;border-radius:8px;padding:8px 10px;color:var(--ink);cursor:pointer}
 .momr:hover{border-color:var(--line)}.momr small{display:block;color:var(--mute);font-size:12px}
 body.modal-on{overflow:hidden}
-@media(max-width:700px){.hxr{grid-template-columns:1fr}.hxform{grid-template-columns:1fr}.momk{grid-template-columns:repeat(3,minmax(0,1fr))}.clipgrid{grid-template-columns:1fr}}
+@media(max-width:700px){.hxr{grid-template-columns:1fr}.momk{grid-template-columns:repeat(3,minmax(0,1fr))}}
 </style>
 <div class="pf" id="pf" hidden role="dialog" aria-modal="true" aria-labelledby="pfName">
   <div class="pf-box" id="pfBox">
@@ -1139,13 +1116,12 @@ function drawTeam(ms,all){
   $('maps').innerHTML=mp.length?mp.map(x=>{const p=x.w/x.n;return `<div class="hb" style="--c:${p>=.6?'var(--ok)':p>=.45?'var(--t)':'var(--hs)'}"><span>${esc(x.map)} <small style="color:var(--mute)">${x.n} jg</small></span><div class="tr"><i style="width:${p*100}%"></i></div><b>${Math.round(p*100)}%</b></div>`}).join(''):'<p class="sub">Sem partidas ainda.</p>';
 }
 function renderHist(ms){
-  try{renderTopClips()}catch(e){console.error(e)}
   const list=ms.slice().reverse();
   $('hist').innerHTML=list.length?list.map(m=>{const ent=Object.keys(m.p).map(n=>[n,notaM(m,n)]);const tavg=Math.round(avg(ent.map(e=>e[1])));const pvc=Object.keys(m.p).reduce((a,n)=>a+peerN(m,n),0);
-    return `<div class="hi ${res(m)}"><span class="r">${res(m)==='V'?'W':res(m)==='D'?'L':'T'}</span><span><b>${esc(m.map)} · ${m.us}–${m.them}</b><small>${m.src==='leetify'?'<span class="lfbadge" title="Importada automaticamente do Leetify">Leetify</span> ':''}${m.ov&&Object.keys(m.ov).length?`<span class="ovbadge" title="${esc(Object.keys(m.ov).map(a=>'Conta de '+a+': '+(m.ov[a]||'convidado')).join(' · '))}">conta emprestada</span> `:''}${esc(m.mode)} · ${fdate(m.date)} · <span title="${esc(ent.map(e=>e[0]).join(', '))}">${ent.length} jogador${ent.length>1?'es':''}</span>${pvc?` · ${pvc} aval.`:''}${Object.keys(m.p).some(n=>crit(m,n)===null)?' · <span class="prov">nota provisória</span>':''}</small></span><span class="mvp">média <b>${tavg}</b>${(()=>{const h=hlCount(m),c=(clipsBy[m.id]||[]).length;return `<button type="button" class="hxbtn${h||c?' on':''}" data-hx="${esc(m.id)}" title="Destaques e clipes">${h?'★ '+h:'★'}${c?` · ▶ ${c}`:''}</button>`})()}</span>${sample||!canReg?'<span></span>':`<span class="act"><button data-ed="${esc(m.id)}">Editar</button><button data-del="${esc(m.id)}">Apagar</button></span>`}</div>`}).join(''):'<p class="sub">Nenhuma partida registrada.</p>';
+    return `<div class="hi ${res(m)}"><span class="r">${res(m)==='V'?'W':res(m)==='D'?'L':'T'}</span><span><b>${esc(m.map)} · ${m.us}–${m.them}</b><small>${m.src==='leetify'?'<span class="lfbadge" title="Importada automaticamente do Leetify">Leetify</span> ':''}${m.ov&&Object.keys(m.ov).length?`<span class="ovbadge" title="${esc(Object.keys(m.ov).map(a=>'Conta de '+a+': '+(m.ov[a]||'convidado')).join(' · '))}">conta emprestada</span> `:''}${esc(m.mode)} · ${fdate(m.date)} · <span title="${esc(ent.map(e=>e[0]).join(', '))}">${ent.length} jogador${ent.length>1?'es':''}</span>${pvc?` · ${pvc} aval.`:''}${Object.keys(m.p).some(n=>crit(m,n)===null)?' · <span class="prov">nota provisória</span>':''}</small></span><span class="mvp">média <b>${tavg}</b>${(()=>{const h=hlCount(m);return `<button type="button" class="hxbtn${h?' on':''}" data-hx="${esc(m.id)}" title="Destaques da partida">${h?'★ '+h:'★'}</button>`})()}</span>${sample||!canReg?'<span></span>':`<span class="act"><button data-ed="${esc(m.id)}">Editar</button><button data-del="${esc(m.id)}">Apagar</button></span>`}</div>`}).join(''):'<p class="sub">Nenhuma partida registrada.</p>';
 }
 
-/* ---------- destaques (Leetify) e clipes ---------- */
+/* ---------- destaques (Leetify) ---------- */
 const HLK=['hl','m2','m3','m4','m5','mvp','tr','fk','fa','hs'];
 const lfHl=x=>({hl:1,m3:x.multi3k|0,m4:x.multi4k|0,m5:x.multi5k|0,mvp:x.mvps|0,tr:x.trade_kills_succeed|0,fk:x.flashbang_leading_to_kill|0,fa:x.flash_assist|0,hs:x.total_hs_kills|0});
 const lfHlPick=o=>{const r={};HLK.forEach(k=>{if(o&&o[k]!=null)r[k]=o[k]});return r};
@@ -1158,68 +1134,27 @@ function hlOf(m,n){const p=m.p[n];if(!p||!p.hl)return [];const r=[];
   if(p.mvp>=4)r.push({t:`${p.mvp} MVPs`,w:2*p.mvp});
   if(p.k>=10&&p.hs/p.k>=.6)r.push({t:`${Math.round(100*p.hs/p.k)}% HS`,w:4});
   return r.sort((a,b)=>b.w-a.w)}
+let hxId=null;
 const hlCount=m=>Object.keys(m.p).reduce((a,n)=>{const p=m.p[n];return a+(p&&p.hl?(p.m5|0)+(p.m4|0)+(p.m3|0):0)},0);
-let clips=[],clipsBy={},hxId=null;
-async function loadClips(){
-  if(!sb)return;try{const {data:se}=await sb.auth.getSession();if(se&&se.session&&se.session.user)myUid=se.session.user.id}catch(e){}
-  const {data,error}=await sb.from('match_clips').select('id,match_id,team,player,url,title,created_by,created_at').order('created_at',{ascending:false});
-  if(error){clips=[];clipsBy={};return}
-  clips=data||[];clipsBy={};clips.forEach(c=>(clipsBy[c.match_id]=clipsBy[c.match_id]||[]).push(c));
-  try{render()}catch(e){}
-}
-const HOSTS=/(^|\.)(youtube\.com|youtube-nocookie\.com|youtu\.be|medal\.tv|allstar\.gg|twitch\.tv|streamable\.com)$/i;
-function clipInfo(raw){
-  let u=String(raw||'').trim();const ifr=u.match(/src=["']([^"']+)["']/i);if(ifr)u=ifr[1];
-  let url;try{url=new URL(u)}catch(e){return null}
-  if(url.protocol!=='https:'||!HOSTS.test(url.hostname))return null;
-  const h=url.hostname.replace(/^www\.|^m\./,''),path=url.pathname;let emb=null,src='';
-  if(/youtu\.be$/.test(h)){emb='https://www.youtube-nocookie.com/embed/'+path.slice(1).split('/')[0];src='YouTube'}
-  else if(/youtube/.test(h)){const id=url.searchParams.get('v')||(path.match(/\/(?:shorts|embed|live)\/([\w-]{6,})/)||[])[1];if(id)emb='https://www.youtube-nocookie.com/embed/'+id;src='YouTube'}
-  else if(/medal\.tv$/.test(h)){const mm=path.match(/\/clips?\/([\w-]+)(?:\/([\w-]+))?/);if(mm)emb=`https://medal.tv/clip/${mm[1]}${mm[2]?'/'+mm[2]:''}?autoplay=0&cta=0`;src='Medal'}
-  else if(/allstar\.gg$/.test(h)){const id=url.searchParams.get('clip')||(path.match(/\/clips?\/([\w-]+)/)||[])[1];if(id)emb='https://allstar.gg/iframe?clip='+encodeURIComponent(id);src='Allstar'}
-  else if(/twitch\.tv$/.test(h)){const id=h.startsWith('clips.')?(url.searchParams.get('clip')||path.slice(1).split('/')[0]):(path.match(/\/clip\/([\w-]+)/)||[])[1];if(id)emb=`https://clips.twitch.tv/embed?clip=${encodeURIComponent(id)}&parent=${location.hostname}&autoplay=false`;src='Twitch'}
-  else if(/streamable\.com$/.test(h)){const id=path.replace(/^\/(e\/)?/,'').split('/')[0];if(id)emb='https://streamable.com/e/'+id;src='Streamable'}
-  return {url:url.href,emb,src}}
-function clipCard(c,opt){const ci=clipInfo(c.url)||{url:'#',emb:null,src:'link'};const m=rawMatches.find(x=>x.id===c.match_id);
-  const del=(myUid&&c.created_by===myUid)||isSuper||(adminTeam&&adminTeam===c.team);
-  return `<figure class="clip">${ci.emb?`<div class="vw"><iframe src="${esc(ci.emb)}" loading="lazy" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" title="${esc(c.title||'Clipe')}"></iframe></div>`:''}
-    <figcaption><span><b>${esc(c.title||'Clipe')}</b><small>${esc(c.player)}${opt&&opt.match&&m?` · ${esc(m.map)} ${m.us}–${m.them} · ${fdate(m.date)}`:''} · ${esc(ci.src)}</small></span>
-    <span class="cact"><a href="${esc(ci.url)}" target="_blank" rel="noopener">Abrir</a>${del?`<button type="button" data-cdel="${esc(c.id)}">Apagar</button>`:''}</span></figcaption></figure>`}
 function openHx(id){const m=rawMatches.find(x=>x.id===id);if(!m)return;hxId=id;
   $('hxTitle').textContent=`${m.map} · ${m.us}–${m.them}`;$('hxSub').textContent=`${m.mode} · ${fdate(m.date)}`;
   const names=Object.keys(m.p),anyHl=names.some(n=>m.p[n]&&m.p[n].hl);
   const rows=names.map(n=>({n,h:hlOf(m,n),p:m.p[n]})).sort((a,b)=>b.h.reduce((s,x)=>s+x.w,0)-a.h.reduce((s,x)=>s+x.w,0));
   $('hxHl').innerHTML=anyHl?`<div class="hxrows">${rows.map(r=>`<div class="hxr" style="--pc:${COL[r.n]||'var(--mute)'}"><b>${esc(r.n)}</b><span class="hxk">${r.p.k}/${r.p.a}/${r.p.d}${r.p.adr!=null?` · ${r.p.adr} ADR`:''}</span><span class="hxt">${r.h.length?r.h.map(x=>`<i class="hlc ${x.cls||''}">${esc(x.t)}</i>`).join(''):'<small>—</small>'}</span></div>`).join('')}</div>`
     :`<p class="sub">${m.src==='leetify'?'Os destaques desta partida chegam na próxima verificação do Leetify.':'Partida lançada à mão: os destaques (multi-kills, trades, flashes) só existem nas importadas do Leetify.'}</p>`;
-  renderHxClips();
-  const logged=!!(sb&&myUid);$('hxForm').hidden=!logged;$('hxNoLogin').hidden=logged;
-  $('hxPlayer').innerHTML=names.map(n=>`<option${n===myName?' selected':''}>${esc(n)}</option>`).join('');$('hxMsg').textContent='';
   $('hxm').hidden=false;document.body.classList.add('modal-on');
 }
-function renderHxClips(){const l=clipsBy[hxId]||[];$('hxClips').innerHTML=l.length?l.map(c=>clipCard(c)).join(''):'<p class="sub">Nenhum clipe ainda. Cole abaixo o link da sua jogada.</p>'}
-function closeHx(){$('hxm').hidden=true;$('hxClips').innerHTML='';hxId=null;document.body.classList.remove('modal-on')}
+function closeHx(){$('hxm').hidden=true;hxId=null;document.body.classList.remove('modal-on')}
 $('hxClose').onclick=closeHx;$('hxm').addEventListener('click',e=>{if(e.target.id==='hxm')closeHx()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('hxm').hidden)closeHx()});
-document.addEventListener('click',e=>{const b=e.target.closest('[data-hx]');if(b){openHx(b.dataset.hx);return}
-  const d=e.target.closest('[data-cdel]');if(d){if(!confirm('Apagar este clipe?'))return;sb.from('match_clips').delete().eq('id',d.dataset.cdel).then(({error})=>{if(error){showToast('Não consegui apagar o clipe',null);return}loadClips().then(()=>{if(hxId)renderHxClips();renderPersonal()})})}});
-$('hxForm').addEventListener('submit',async e=>{e.preventDefault();const f=e.target,ci=clipInfo(f.url.value),m=rawMatches.find(x=>x.id===hxId);
-  if(!ci){$('hxMsg').textContent='Link não reconhecido. Use YouTube, Medal, Allstar, Twitch ou Streamable (https).';return}
-  $('hxMsg').textContent='Salvando…';
-  const {error}=await sb.from('match_clips').insert({match_id:hxId,team:(m&&m.team)||'taz',player:f.player.value,url:ci.url,title:f.title.value.trim()||null});
-  if(error){$('hxMsg').textContent=/relation|does not exist|schema cache/i.test(error.message)?'Falta rodar o SQL dos clipes (sql/clipes.sql).':'Não consegui salvar: '+error.message;return}
-  f.url.value='';f.title.value='';$('hxMsg').textContent='Clipe adicionado.';await loadClips();renderHxClips()});
-function renderTopClips(){const mo=today().slice(0,7),ids=new Set(matches.map(m=>m.id));
-  const l=clips.filter(c=>ids.has(c.match_id)&&String((rawMatches.find(m=>m.id===c.match_id)||{}).date||'').slice(0,7)===mo).slice(0,6);
-  $('topClips').hidden=!l.length;$('topClipsN').textContent=l.length?`${l.length} clipe${l.length>1?'s':''}`:'';
-  $('topClipsList').innerHTML=l.map(c=>clipCard(c,{match:1})).join('')}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-hx]');if(b)openHx(b.dataset.hx)});
 let momAll=false;
 function renderMoments(){if(!$('momKpis'))return;const me=myName||pSel;const ms=matches.filter(m=>m.p[me]&&(momAll||String(m.date||'')>=new Date(Date.now()-30*864e5).toISOString().slice(0,10)));
   $('momPer').innerHTML=`<button type="button" data-mom="0" aria-pressed="${!momAll}">30 dias</button><button type="button" data-mom="1" aria-pressed="${momAll}">Tudo</button>`;
   const w=ms.filter(m=>m.p[me].hl),t=k=>w.reduce((a,m)=>a+(m.p[me][k]|0),0);
   $('momKpis').innerHTML=w.length?[['ACE','m5'],['4K','m4'],['3K','m3'],['Trades','tr'],['Flash → kill','fk'],['MVPs','mvp']].map(([l,k])=>`<div><b>${t(k)}</b><small>${l}</small></div>`).join(''):'<p class="sub">Ainda sem partidas importadas do Leetify com você neste período.</p>';
   const top=w.map(m=>({m,h:hlOf(m,me)})).filter(x=>x.h.length).sort((a,b)=>b.h.reduce((s,x)=>s+x.w,0)-a.h.reduce((s,x)=>s+x.w,0)).slice(0,5);
-  $('momList').innerHTML=top.length?`<div class="momlist">${top.map(x=>`<button type="button" class="momr" data-hx="${esc(x.m.id)}"><span><b>${esc(x.m.map)} · ${x.m.us}–${x.m.them}</b><small>${fdate(x.m.date)}</small></span><span class="hxt">${x.h.slice(0,3).map(h=>`<i class="hlc ${h.cls||''}">${esc(h.t)}</i>`).join('')}</span></button>`).join('')}</div>`:'';
-  const mc=clips.filter(c=>c.player===me&&ms.some(m=>m.id===c.match_id)).slice(0,4);$('momClips').innerHTML=mc.map(c=>clipCard(c,{match:1})).join('')}
+  $('momList').innerHTML=top.length?`<div class="momlist">${top.map(x=>`<button type="button" class="momr" data-hx="${esc(x.m.id)}"><span><b>${esc(x.m.map)} · ${x.m.us}–${x.m.them}</b><small>${fdate(x.m.date)}</small></span><span class="hxt">${x.h.slice(0,3).map(h=>`<i class="hlc ${h.cls||''}">${esc(h.t)}</i>`).join('')}</span></button>`).join('')}</div>`:'';}
 $('momPer').addEventListener('click',e=>{const b=e.target.closest('[data-mom]');if(!b)return;momAll=b.dataset.mom==='1';renderMoments()});
 
 /* ---------- conta emprestada ----------
@@ -1307,7 +1242,7 @@ async function loadMine(){
   const a=await sb.rpc('team_my_name'),b=await sb.rpc('team_my_rated');
   myName=!a.error&&typeof a.data==='string'&&a.data?a.data:null;applyTeam();
   myRated=new Set(!b.error&&Array.isArray(b.data)?b.data:[]);
-  renderRate();renderMe();loadClips();
+  renderRate();renderMe();
 }
 function renderRate(){
   const who=$('who');
