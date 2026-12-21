@@ -362,10 +362,11 @@ button:disabled{opacity:.4;cursor:default}
 <main class="app">
   <div class="toolbar">
     <div><h1 id="vTitle">Visão geral</h1><div class="meta2"><span class="status" id="status">Conectando…</span><span class="ex" id="exNote" hidden>Dados de exemplo — somem com a primeira partida registrada</span></div></div>
-    <div class="filt" id="filt"><button data-f="all" aria-pressed="true">Todas</button><button data-f="10" aria-pressed="false">Últimas 10</button><button data-f="Premier" aria-pressed="false">Premier</button><button data-f="FACEIT" aria-pressed="false">FACEIT</button></div>
+    <div class="tools2"><div class="colall" role="group" aria-label="Seções"><button type="button" data-colall="0" title="Mostrar todas as seções">Mostrar tudo</button><button type="button" data-colall="1" title="Recolher todas as seções">Recolher tudo</button></div><div class="filt" id="filt"><button data-f="all" aria-pressed="true">Todas</button><button data-f="10" aria-pressed="false">Últimas 10</button><button data-f="Premier" aria-pressed="false">Premier</button><button data-f="FACEIT" aria-pressed="false">FACEIT</button></div></div>
   </div>
 
   <div class="view" data-view="geral">
+    <div id="tHero"></div>
     <div class="kpis">
       <div class="kpi2"><small>Partidas</small><span class="num" id="kN">0</span></div>
       <div class="kpi2"><small>Vitórias</small><span class="num t" id="kW">–</span></div>
@@ -402,6 +403,7 @@ button:disabled{opacity:.4;cursor:default}
   </div>
 
   <div class="view" data-view="jogadores" hidden>
+    <div id="pHero"></div>
     <section class="sec" id="jogador">
       <h2>Raio-X do jogador</h2>
       <p class="sub">Compara o jogador com a média do time. Critérios coletivos de 0 a 10, vindos só das avaliações anônimas dos colegas.</p>
@@ -548,6 +550,7 @@ button:disabled{opacity:.4;cursor:default}
 .pl .hi small{display:block}
 .lock{display:inline-flex;gap:6px;align-items:center;font:600 12px "Chakra Petch",sans-serif;color:var(--ok);background:rgba(123,216,143,.12);padding:3px 8px;border-radius:3px}
 </style>
+    <div id="meHero"></div>
     <div class="g-pes" style="margin-bottom:14px">
       <div>
         <section class="sec" style="--c:var(--ok)">
@@ -1032,6 +1035,79 @@ h1#vTitle{font:700 28px/1.2 Inter,system-ui,sans-serif;letter-spacing:-.02em}
 .sgfil button{border:0!important;background:transparent!important;border-radius:7px!important}
 .sgfil button[aria-pressed=true]{background:var(--panel2)!important;color:var(--ink)!important}
 @media(max-width:700px){.mtabs{grid-auto-columns:minmax(128px,1fr)}.mtile{height:76px}.mhero{min-height:150px;padding:16px}.mhero h2{font-size:34px}}
+
+/* ======================= v5 componentes ======================= */
+.view[data-view=geral] > .kpis{display:none}
+.tools2{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.colall{display:flex;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:4px}
+.colall button{border:0;background:transparent;color:var(--mute);font:600 13px Inter,system-ui,sans-serif;padding:7px 12px;border-radius:8px;min-height:0}
+.colall button:hover{background:var(--panel2);color:var(--ink)}
+.colbtn{margin-left:auto;display:inline-grid;place-items:center;width:30px;height:30px;min-height:0;padding:0;border-radius:8px;border:1px solid var(--line);background:var(--panel2);color:var(--mute);cursor:pointer;flex:none;transition:background .15s,color .15s}
+.colbtn:hover{color:var(--ink);background:color-mix(in srgb,var(--t) 16%,var(--panel2))}
+.colbtn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}
+.sec.collapsed .colbtn svg{transform:rotate(-90deg)}
+.sec.collapsed > :not(h2):not(.regbar):not(.sghead){display:none!important}
+.sec.collapsed{padding-bottom:16px!important}
+.sec.collapsed > h2,.sec.collapsed > .regbar{margin-bottom:0}
+.sec > h2{display:flex;align-items:center}
+.regbar h2{display:flex;align-items:center;gap:10px}
+.regbar{flex-wrap:nowrap}
+/* entrada suave */
+@keyframes secin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.view:not([hidden]) .sec,.view:not([hidden]) .phero,.view:not([hidden]) .thero{animation:secin .42s cubic-bezier(.2,.7,.2,1) both}
+.view:not([hidden]) .g-main .sec:nth-child(2),.view:not([hidden]) .g-2w .sec:nth-child(2),.view:not([hidden]) .g-3 .sec:nth-child(2){animation-delay:.06s}
+.view:not([hidden]) .g-3 .sec:nth-child(3){animation-delay:.12s}
+@media(prefers-reduced-motion:reduce){.view:not([hidden]) .sec,.view:not([hidden]) .phero,.view:not([hidden]) .thero{animation:none}.ring .rf{animation:none!important}}
+/* anéis */
+.ring{position:relative;display:grid;justify-items:center;gap:6px;width:96px}
+.ring svg{width:84px;height:84px;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:7}
+.ring .rb{stroke:color-mix(in srgb,var(--ink) 9%,transparent)}
+.ring .rf{stroke:var(--rc);stroke-linecap:round;animation:ringin 1s cubic-bezier(.2,.7,.2,1) both}
+@keyframes ringin{from{stroke-dashoffset:var(--full)}}
+.ring b{position:absolute;top:0;left:0;right:0;height:84px;display:flex;align-items:center;justify-content:center;white-space:nowrap;font:700 22px Inter,system-ui,sans-serif;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.ring small{color:var(--mute);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;text-align:center}
+/* herói do jogador / time */
+.phero,.thero{position:relative;display:grid;grid-template-columns:minmax(240px,1.1fr) auto minmax(0,1.6fr);gap:22px;align-items:center;padding:22px 24px;margin-bottom:16px;border-radius:18px;border:1px solid var(--line);overflow:hidden;
+  background:radial-gradient(600px 220px at 0% 0%,color-mix(in srgb,var(--pc,var(--t)) 22%,transparent),transparent 70%),linear-gradient(180deg,var(--panel),color-mix(in srgb,var(--panel) 85%,#000))}
+.thero{--pc:var(--t);grid-template-columns:minmax(220px,1fr) auto minmax(0,1.2fr)}
+.ph-id,.th-id{display:flex;align-items:center;gap:16px;min-width:0}
+.ph-av{position:relative;flex:none;display:grid;place-items:center;width:78px;height:78px;border-radius:50%;overflow:hidden;font:800 26px Inter,system-ui,sans-serif;color:#0c0e13;background:var(--pc);box-shadow:0 0 0 3px var(--panel),0 0 0 5px var(--pc)}
+.ph-av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.th-id img{width:72px;height:72px;flex:none}
+.ph-id small,.th-id small{color:var(--pc);font-size:11.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
+.ph-id h2,.th-id h2{margin:2px 0 4px;font:800 32px/1.05 Inter,system-ui,sans-serif;letter-spacing:-.03em}
+.ph-sub{color:var(--mute);font-size:13.5px}.ph-sub .gd{color:var(--ok)}.ph-sub .bd{color:#ff6b5a}
+.ph-rings{display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap}
+.ph-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ph-st{padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--panel2) 80%,transparent);border:1px solid var(--line)}
+.ph-st small{display:block;color:var(--mute);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em}
+.ph-st b{display:block;font:700 22px/1.2 Inter,system-ui,sans-serif;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.ph-st b.gd{color:var(--ok)}.ph-st b.bd{color:#ff6b5a}
+.ph-st span{display:block;color:var(--mute);font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ph-form{grid-column:1/-1;display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;padding-top:14px;border-top:1px solid var(--line)}
+.ph-form small{display:block;color:var(--mute);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px}
+.ph-form .form{display:flex;gap:4px;flex-wrap:wrap}
+.ph-spark svg{width:220px;height:40px}
+.th-streak{display:grid;justify-items:center;align-content:center;width:96px;height:84px;border-radius:14px;background:var(--panel2);border:1px solid var(--line)}
+.th-streak b{font:800 30px/1 Inter,system-ui,sans-serif}.th-streak.V b{color:var(--ok)}.th-streak.D b{color:#ff6b5a}
+.th-streak small{color:var(--mute);font-size:10.5px;text-align:center;font-weight:700;text-transform:uppercase;letter-spacing:.04em;padding:0 6px}
+.th-map{display:grid;align-content:end;width:150px;height:84px;padding:8px 10px;border-radius:14px;border:1px solid var(--line);background:linear-gradient(0deg,rgba(8,9,12,.85),rgba(8,9,12,.1)),var(--mi,none) center/cover,var(--panel2);color:#fff}
+.th-map small{font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#cfd3dc}.th-map b{font-size:16px}.th-map span{font-size:11.5px;color:#cfd3dc}
+.th-last > small{display:block;color:var(--mute);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px}
+.th-last > div{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.th-m{position:relative;display:grid;align-content:end;height:84px;padding:8px 10px;border-radius:12px;border:1px solid var(--line);background:linear-gradient(0deg,rgba(8,9,12,.88),rgba(8,9,12,.15)),var(--mi,none) center/cover,var(--panel2);color:#fff;text-align:left;cursor:pointer;transition:transform .15s,border-color .15s}
+.th-m:hover{transform:translateY(-2px);border-color:var(--t)}
+.th-m b{font:800 20px/1 Inter,system-ui,sans-serif}.th-m.V b{color:var(--ok)}.th-m.D b{color:#ff6b5a}.th-m.E b{color:#fcd34d}
+.th-m span{font-size:12px;color:#d6d9e0}
+@media(max-width:1250px){.phero,.thero{grid-template-columns:1fr auto}.ph-grid,.th-last{grid-column:1/-1}}
+@media(max-width:700px){.phero,.thero{grid-template-columns:1fr;padding:18px;gap:16px}.ph-rings{justify-content:space-between}.ring{width:84px}.ring svg{width:72px;height:72px}.ring b{height:72px;font-size:19px}.ph-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.th-last > div{grid-template-columns:repeat(2,minmax(0,1fr))}.ph-id h2,.th-id h2{font-size:26px}.ph-spark svg{width:100%}.colall button{padding:7px 9px;font-size:12px}}
+/* efeitos */
+.kpi2,.ph-st,.th-streak{transition:transform .15s,border-color .15s}
+.ph-st:hover{transform:translateY(-2px);border-color:color-mix(in srgb,var(--pc,var(--t)) 45%,var(--line))}
+.chip{transition:transform .12s,background .15s}.chip:hover{transform:translateY(-1px)}
+.go,.cta,button{transition:filter .15s,background .15s,border-color .15s,color .15s}
+.ring .rpct{font-size:13px;font-weight:700;margin-left:1px;opacity:.75}
 </style>
 <div class="pf" id="pf" hidden role="dialog" aria-modal="true" aria-labelledby="pfName">
   <div class="pf-box" id="pfBox">
@@ -1049,10 +1125,10 @@ h1#vTitle{font:700 28px/1.2 Inter,system-ui,sans-serif;letter-spacing:-.02em}
 <div class="toast" id="toast"><span id="toastTxt"></span><button id="undo">Desfazer</button></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="js/supabase-config.js?v=58"></script>
-<script src="js/login-fx.js?v=58"></script>
-<script src="js/mapas.js?v=58"></script>
-<script src="js/supabase-adapter.js?v=58"></script>
+<script src="js/supabase-config.js?v=59"></script>
+<script src="js/login-fx.js?v=59"></script>
+<script src="js/mapas.js?v=59"></script>
+<script src="js/supabase-adapter.js?v=59"></script>
 <script>
 {
 let ROSTER=['Mattz','Luizinho','Tony','V1nox','Dub','Faros','Jambo'];
@@ -1170,7 +1246,7 @@ function render(){
   // chips
   $('evoChips').innerHTML=`<button class="chip all" data-p="__all" aria-pressed="false">${sel.size===ROSTER.length?'Limpar':'Todos'}</button>`+ROSTER.map(n=>`<button class="chip" style="--pc:${COL[n]}" data-p="${n}" aria-pressed="${sel.has(n)}"><i></i>${n}</button>`).join('');
   $('pChips').innerHTML=ROSTER.map(n=>`<button class="chip" style="--pc:${COL[n]}" data-q="${n}" aria-pressed="${pSel===n}"><i></i>${n}</button>`).join('');
-  drawEvo(ms);drawPlayer(ms,all);drawTeam(ms,all);renderHist(ms);
+  drawEvo(ms);drawPlayer(ms,all);drawTeam(ms,all);renderHist(ms);renderHeroes(ms);setTimeout(enhance);
   try{renderWeek(allMs)}catch(e){console.error(e)}
 }
 function spark(v,c){if(v.length<2)return '';const _t='Últimas notas: '+v.map(q=>Math.round(q)).join(' → ');const pts=v.map((y,i)=>`${(i/(v.length-1)*96+2).toFixed(1)},${(28-y/100*26).toFixed(1)}`).join(' ');return `<svg class="spark" data-tip="${esc(_t)}" viewBox="0 0 100 30" preserveAspectRatio="none"><polyline points="${pts}" fill="none" stroke="${c}" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>`}
@@ -1359,6 +1435,59 @@ document.addEventListener('submit',async e=>{if(e.target.id!=='asReq')return;e.p
     delete asCache[demo];msg.textContent=`Pedido feito para ${pl.length} jogador(es). Os clipes ficam prontos em uns 30 minutos.`;
   }catch(err){msg.textContent='Erro: '+err.message}
 });
+
+/* ======================= v5: heróis, anéis, seções recolhíveis, animações ======================= */
+function ringSVG(v,max,label,txt,color){const r=34,c=2*Math.PI*r,f=Math.max(0,Math.min(1,(v||0)/max));
+  return `<div class="ring" style="--rc:${color||'var(--t)'};--full:${c.toFixed(1)};--off:${(c*(1-f)).toFixed(1)}"><svg viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="${r}" class="rb"/><circle cx="42" cy="42" r="${r}" class="rf" style="stroke-dasharray:${c.toFixed(1)};stroke-dashoffset:${(c*(1-f)).toFixed(1)}"/></svg><b>${txt}</b><small>${esc(label)}</small></div>`}
+function plStats(ms,n){const g=ms.filter(m=>m.p[n]);if(!g.length)return null;const s=stats(ms,n)||{};
+  const W=g.filter(m=>res(m)==='V').length,hl=g.filter(m=>m.p[n].hl),K=hl.reduce((a,m)=>a+(m.p[n].k|0),0),H=hl.reduce((a,m)=>a+(m.p[n].hs|0),0);
+  const sum=k=>hl.reduce((a,m)=>a+(m.p[n][k]|0),0);
+  return {...s,g,win:W/g.length*100,hs:K?H/K*100:null,mk:sum('m3')+sum('m4')+sum('m5'),ace:sum('m5'),k4:sum('m4'),tr:hl.length?sum('tr')/hl.length:null,mvp:hl.length?sum('mvp')/hl.length:null,hlN:hl.length}}
+function heroHTML(n,ms,kind){const s=plStats(ms,n),c=COL[n],mine=n===myName;
+  const av=mine&&typeof avHtml==='function'?avHtml():esc(initials(n));
+  if(!s)return `<section class="phero" style="--pc:${c}"><div class="ph-id"><span class="ph-av">${av}</span><div><small>${kind}</small><h2>${esc(n)}</h2><span class="ph-sub">Ainda sem partidas neste filtro.</span></div></div></section>`;
+  const last=s.g.slice(-10),form=last.map(m=>`<i class="${res(m)}" title="${esc(m.map)} ${m.us}–${m.them} · nota ${Math.round(notaM(m,n))}">${res(m)==='V'?'W':res(m)==='D'?'L':'T'}</i>`).join('');
+  const st=(lab,val,sub,cls)=>`<div class="ph-st"><small>${lab}</small><b class="${cls||''}">${val}</b>${sub?`<span>${sub}</span>`:''}</div>`;
+  return `<section class="phero" style="--pc:${c}">
+    <div class="ph-id"><span class="ph-av">${av}</span><div><small>${kind}</small><h2>${esc(n)}</h2><span class="ph-sub">${s.jogos} partida${s.jogos>1?'s':''} · ${esc((TEAMS.find(t=>t.id===curTeam)||{}).name||'')}</span></div></div>
+    <div class="ph-rings">${ringSVG(s.nota,100,'Nota média',`<span data-cu="${Math.round(s.nota)}">${Math.round(s.nota)}</span>`,'var(--t)')}${ringSVG(s.win,100,'Vitórias',`<span data-cu="${Math.round(s.win)}">${Math.round(s.win)}</span><span class="rpct">%</span>`,'var(--ok)')}${ringSVG(s.kd,2,'K/D',s.kd.toFixed(2),s.kd>=1?'var(--ok)':'#ff6b5a')}</div>
+    <div class="ph-grid">${st('ADR',s.adr!=null?Math.round(s.adr):'–','dano por round',s.adr>=85?'gd':s.adr<65?'bd':'')}${st('HS%',s.hs!=null?Math.round(s.hs)+'%':'–',s.hlN?`em ${s.hlN} partida${s.hlN>1?'s':''} do Leetify`:'só nas do Leetify')}${st('Multi-kills',s.hlN?s.mk:'–',s.hlN?`${s.ace} ACE · ${s.k4} 4K`:'3K, 4K e ACE')}${st('Trades',s.tr!=null?s.tr.toFixed(1):'–','por partida')}${st('MVPs',s.mvp!=null?s.mvp.toFixed(1):'–','por partida')}${st('Avaliações',s.pv||0,'recebidas dos colegas')}</div>
+    <div class="ph-form"><div><small>Últimas ${last.length}</small><div class="form">${form}</div></div><div class="ph-spark">${spark(s.notas.slice(-12),c)}</div></div>
+  </section>`}
+function teamHeroHTML(ms){const tn=(TEAMS.find(t=>t.id===curTeam)||{}).name||'Time',W=ms.filter(m=>res(m)==='V').length,L=ms.filter(m=>res(m)==='D').length,T=ms.length-W-L;
+  const nota=avg(ms.flatMap(m=>Object.keys(m.p).map(n=>notaM(m,n)))),win=ms.length?W/ms.length*100:0;
+  let streak=0,sr=null;for(let i=ms.length-1;i>=0;i--){const r=res(ms[i]);if(sr===null)sr=r;if(r!==sr)break;streak++}
+  const bm=mapStats(ms).filter(x=>x.n>=2).sort((a,b)=>b.w/b.n-a.w/a.n)[0],bmi=bm?mapImg(bm.map):null;
+  const last=ms.slice(-4).reverse();
+  return `<section class="thero">
+    <div class="th-id"><img src="img/emblem.svg" alt=""><div><small>Painel do time</small><h2>${esc(tn)}</h2><span class="ph-sub"><b class="gd">${W}V</b> · <b class="bd">${L}D</b>${T?` · ${T}E`:''} · ${ms.length} partidas</span></div></div>
+    <div class="ph-rings">${ringSVG(win,100,'Vitórias',`<span data-cu="${Math.round(win)}">${Math.round(win)}</span><span class="rpct">%</span>`,'var(--ok)')}${ringSVG(nota||0,100,'Nota média',nota!=null?`<span data-cu="${Math.round(nota)}">${Math.round(nota)}</span>`:'–','var(--t)')}
+      <div class="th-streak ${sr||''}"><b>${streak||0}</b><small>${sr==='V'?'vitórias seguidas':sr==='D'?'derrotas seguidas':sr==='E'?'empates seguidos':'sequência'}</small></div>
+      ${bm?`<div class="th-map"${bmi?` style="--mi:url(${bmi})"`:''}><small>Melhor mapa</small><b>${esc(bm.map)}</b><span>${bm.w}/${bm.n} vitórias</span></div>`:''}</div>
+    <div class="th-last"><small>Últimas partidas</small><div>${last.map(m=>{const im=mapImg(m.map);return `<button type="button" class="th-m ${res(m)}" data-hx="${esc(m.id)}"${im?` style="--mi:url(${im})"`:''}><b>${m.us}:${m.them}</b><span>${esc(m.map)}</span></button>`}).join('')}</div></div>
+  </section>`}
+const cuSeen=new Map();
+function countUp(root){(root||document).querySelectorAll('[data-cu]').forEach(el=>{const to=+el.dataset.cu,key=el.closest('[id]')?.id+'|'+(el.parentElement?.nextElementSibling?.textContent||'');
+  if(cuSeen.get(key)===to||matchMedia('(prefers-reduced-motion: reduce)').matches){cuSeen.set(key,to);return}cuSeen.set(key,to);
+  const t0=performance.now(),d=700;const step=t=>{const p=Math.min(1,(t-t0)/d),e=1-Math.pow(1-p,3);el.textContent=Math.round(to*e);if(p<1)requestAnimationFrame(step)};requestAnimationFrame(step)})}
+function renderHeroes(ms){try{
+  if($('tHero'))$('tHero').innerHTML=teamHeroHTML(ms);
+  if($('pHero'))$('pHero').innerHTML=heroHTML(pSel,ms,'Raio-X do jogador');
+  if($('meHero'))$('meHero').innerHTML=myName?heroHTML(myName,ms,'Meu espaço'):'';
+  countUp();}catch(e){console.error(e)}}
+/* seções recolhíveis */
+let colState={};try{colState=JSON.parse(localStorage.getItem('qg.col')||'{}')}catch(e){}
+const colSave=()=>{try{localStorage.setItem('qg.col',JSON.stringify(colState))}catch(e){}};
+function enhance(){document.querySelectorAll('.view').forEach(v=>{const vn=v.dataset.view;let i=0;
+  v.querySelectorAll('.sec').forEach(sec=>{if(sec.closest('#mBody')||sec.tagName==='DETAILS'||sec.tagName==='FORM'||sec.closest('.g-jog'))return;
+    const h=sec.querySelector(':scope > h2, :scope > .regbar, :scope > .sghead');if(!h)return;const key=vn+':'+(sec.id||i);i++;
+    if(!sec.dataset.colk){sec.dataset.colk=key;const b=document.createElement('button');b.type='button';b.className='colbtn';b.setAttribute('aria-label','Ocultar ou mostrar esta seção');
+      b.innerHTML='<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 8l5 5 5-5"/></svg>';(h.tagName==='H2'?h:h.querySelector('h2,h3')||h).appendChild(b)}
+    sec.classList.toggle('collapsed',!!colState[sec.dataset.colk]);
+    const b=sec.querySelector('.colbtn');if(b)b.setAttribute('aria-expanded',String(!colState[sec.dataset.colk]))})})}
+document.addEventListener('click',e=>{const b=e.target.closest('.colbtn');if(b){e.preventDefault();e.stopPropagation();const sec=b.closest('.sec'),k=sec.dataset.colk;colState[k]=!colState[k];if(!colState[k])delete colState[k];colSave();enhance();return}
+  const a=e.target.closest('[data-colall]');if(a){const vn=document.querySelector('.view:not([hidden])')?.dataset.view;const close=a.dataset.colall==='1';
+    document.querySelectorAll(`.view[data-view="${vn}"] .sec[data-colk]`).forEach(s=>{if(close)colState[s.dataset.colk]=1;else delete colState[s.dataset.colk]});colSave();enhance()}},true);
 
 /* ---------- conta emprestada ----------
    m.ov = {donoDaConta: ''(convidado) | 'OutroJogador'}; m.g = números de convidados por dono da conta.
@@ -1702,12 +1831,12 @@ function go(v){
   curView=v;
   document.querySelectorAll('.view').forEach(el=>{el.hidden=el.dataset.view!==v});
   document.querySelectorAll('#tabs a').forEach(t=>t.classList.toggle('on',t.getAttribute('href')==='#'+v));
-  {const a=document.querySelector('#tabs a.on');$('menuLbl').textContent=a?a.firstChild.textContent:'Menu';menuOpen(false)}
+  {const a=document.querySelector('#tabs a.on');$('menuLbl').textContent=a?[...a.childNodes].filter(x=>x.nodeType===3).map(x=>x.textContent).join('').trim():'Menu';menuOpen(false)}
   $('vTitle').textContent=VIEWS[v];
   $('filt').hidden=!(v==='geral'||v==='jogadores');
   document.querySelector('.toolbar .meta2').hidden=['pessoal','mapas','agenda','leetify'].includes(v);
   if(location.hash!=='#'+v&&!/type=recovery/.test(location.hash))history.replaceState(null,'','#'+v);
-  window.scrollTo(0,0);
+  window.scrollTo(0,0);setTimeout(()=>{try{enhance()}catch(e){}});
   if(v==='geral')requestAnimationFrame(()=>drawEvo(view()));
   if(v==='mapas')setTimeout(()=>{try{renderMapas()}catch(e){}try{loadStrats()}catch(e){}});
   if(v==='agenda')setTimeout(()=>{try{renderAgenda()}catch(e){}});
