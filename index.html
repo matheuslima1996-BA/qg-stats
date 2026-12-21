@@ -916,6 +916,7 @@ body.modal-on{overflow:hidden}
 .clip figcaption{padding:8px 10px}.clip figcaption small{display:block;color:var(--mute);font-size:12px}
 .asreq{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:12px;align-items:center}.asreq .msg{grid-column:1/-1;color:var(--mute);font-size:13px}
 @media(max-width:700px){.asreq{grid-template-columns:1fr}.clipgrid{grid-template-columns:1fr}}
+.aslf{grid-column:1/-1;font-size:13px;color:var(--t)}
 </style>
 <div class="pf" id="pf" hidden role="dialog" aria-modal="true" aria-labelledby="pfName">
   <div class="pf-box" id="pfBox">
@@ -1186,7 +1187,7 @@ function asCard(c,who){return `<figure class="clip">${asReady(c)?`<div class="vw
 async function renderAsClips(m,force){const box=$('hxClips'),rq=$('hxReq');if(!box)return;
   const adm=lfCanImport(m.team||'taz');
   rq.innerHTML=adm?`<form class="asreq" id="asReq"><input name="demo" value="${esc(m.demo||'')}" placeholder="Link da demo: no Leetify, ⋮ da partida > Copy Download Link" autocomplete="off">
-    <button class="go" type="submit">${m.clipReq?'Pedir de novo':'Pedir clipes'}</button><span class="msg" id="asMsg">${m.clipReq?`Pedido em ${new Date(m.clipReq.at).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})} para ${m.clipReq.n} jogador(es). Cada pedido gasta créditos do Allstar.`:'Pede ao Allstar a melhor jogada de cada jogador do time nesta partida. Gasta créditos.'}</span></form>`:'';
+    <button class="go" type="submit">${m.clipReq?'Pedir de novo':'Pedir clipes'}</button>${m.lid?`<a class="aslf" href="https://leetify.com/app/match-details/${encodeURIComponent(m.lid)}" target="_blank" rel="noopener">Abrir esta partida no Leetify ↗</a>`:''}<span class="msg" id="asMsg">${m.clipReq?`Pedido em ${new Date(m.clipReq.at).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})} para ${m.clipReq.n} jogador(es). Cada pedido gasta créditos do Allstar.`:'Pede ao Allstar a melhor jogada de cada jogador do time nesta partida. Gasta créditos.'}</span></form>`:'';
   if(!m.demo){box.innerHTML=`<p class="sub">${adm?'Cole o link da demo abaixo para pedir os clipes desta partida.':'Os clipes desta partida ainda não foram pedidos.'}</p>`;return}
   if(!sb){box.innerHTML='<p class="sub">Entre com sua conta para ver os clipes.</p>';return}
   box.innerHTML='<p class="sub">Buscando clipes no Allstar…</p>';
