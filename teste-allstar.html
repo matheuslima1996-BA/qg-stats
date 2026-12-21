@@ -24,6 +24,15 @@
   <p>Cole o link de um clipe seu do Allstar (botão compartilhar, algo como <code>https://allstar.gg/clip?clip=...</code>). A página tenta tocar o vídeo de duas formas. Me diga qual delas funcionou.</p>
   <form id="f"><input id="u" placeholder="https://allstar.gg/clip?clip=..." autocomplete="off" required><button>Testar</button></form>
   <div id="out"></div>
+
+  <h1 style="margin-top:36px">Teste da API: seus clipes no Allstar</h1>
+  <p>Use a <b>Public API Key</b> (não a Server). Ela fica só neste navegador e não é enviada para o site. A página pede ao Allstar os clipes do Steam64 informado.</p>
+  <form id="f2">
+    <input id="k" type="password" placeholder="Public API Key" autocomplete="off" required>
+    <input id="sid" value="76561198795698678" placeholder="Steam64" style="flex:0 1 220px" required>
+    <button>Buscar clipes</button>
+  </form>
+  <div id="out2"></div>
 </main>
 <script>
 const out=document.getElementById('out');
@@ -37,6 +46,30 @@ document.getElementById('f').addEventListener('submit',e=>{
   const c=encodeURIComponent(id);
   const tries=[['A','https://allstar.gg/iframe?clip='+c],['B','https://allstar.gg/clip?clip='+c]];
   out.innerHTML=`<p>Código do clipe: <code>${id.replace(/[<>&"]/g,'')}</code></p>`+tries.map(([k,s])=>`<div class="t">Forma ${k} <small>${s}</small></div><div class="vw"><iframe src="${s}" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" title="Forma ${k}"></iframe></div>`).join('');
+});
+const out2=document.getElementById('out2'),esc=x=>String(x??'').replace(/[<>&"]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c]));
+try{document.getElementById('k').value=localStorage.getItem('qg.asPub')||''}catch(e){}
+document.getElementById('f2').addEventListener('submit',async e=>{
+  e.preventDefault();const key=document.getElementById('k').value.trim(),sid=document.getElementById('sid').value.trim();
+  try{localStorage.setItem('qg.asPub',key)}catch(e){}
+  out2.innerHTML='<p>Buscando…</p>';
+  const tries=[['GET /user/clips','https://prt.allstar.gg/user/clips?steamId='+encodeURIComponent(sid)+'&limit=20&sort=date'],
+               ['GET /cs/clips/search','https://prt.allstar.gg/cs/clips/search?steamId='+encodeURIComponent(sid)+'&limit=20&sort=date']];
+  let html='';
+  for(const [name,url] of tries){
+    try{
+      const r=await fetch(url,{headers:{'X-API-Key':key}});const t=await r.text();let j=null;try{j=JSON.parse(t)}catch(_){}
+      const clips=(j&&j.data&&j.data.clips)||[];
+      html+=`<div class="t">${name}: HTTP ${r.status} · ${clips.length} clipe(s) <small>${esc(j&&j.message||'')}</small></div>`;
+      if(clips.length){
+        html+='<table style="width:100%;border-collapse:collapse;font-size:13px">'+'<tr><th align="left">Data</th><th align="left">Título</th><th>Round</th><th align="left">Mapa</th><th align="left">Demo</th></tr>'+
+          clips.map(c=>{const md=Object.fromEntries((c.metadata||c.additionalData||[]).map(x=>[x.key,x.value]));
+            return `<tr style="border-top:1px solid #3a2f2c"><td>${esc((c.createdDate||'').replace('T',' ').slice(0,16))}</td><td>${esc(c.clipTitle)}</td><td align="center">${esc(c.roundNumber)}</td><td>${esc(md.CS_Map||md.Map||'')}</td><td>${c.demoUrl?'sim':'—'}</td></tr>`}).join('')+'</table>';
+        const c=clips[0];if(c.clipUrl)html+=`<div class="t">Primeiro clipe</div><div class="vw"><iframe src="${esc(c.clipUrl)}" allow="autoplay; fullscreen" allowfullscreen></iframe></div>`;
+      }else if(!r.ok)html+=`<pre style="white-space:pre-wrap;font-size:12px;color:#b9aca6">${esc(t.slice(0,400))}</pre>`;
+    }catch(err){html+=`<div class="t">${name}</div><p class="msg">Não conectou (${esc(err.message)}). Pode ser a rede bloqueando o Allstar ou o Allstar recusando chamadas de sites (CORS).</p>`}
+  }
+  out2.innerHTML=html;
 });
 </script>
 </body>
