@@ -980,6 +980,9 @@ body.modal-on{overflow:hidden}
 .regbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
 .regbar h2{margin:0}
 @media(max-width:700px){.mgrid{grid-template-columns:1fr}.mx{padding:14px}.mx-top{grid-template-columns:1fr}.mc-top::before{font-size:48px}}
+.mc-top[style*="--mbg"]{background:linear-gradient(90deg,rgba(10,8,10,.55),rgba(10,8,10,.15)),var(--mbg) center/cover no-repeat}
+.mc-top[style*="--mbg"]::before{display:none}
+.mc-top[style*="--mbg"] .mc-meta .dt,.mc-top[style*="--mbg"] .mc-b{background:rgba(0,0,0,.55)}
 </style>
 <div class="pf" id="pf" hidden role="dialog" aria-modal="true" aria-labelledby="pfName">
   <div class="pf-box" id="pfBox">
@@ -1190,6 +1193,8 @@ function drawTeam(ms,all){
   const mp=mapStats(ms).sort((a,b)=>b.n-a.n);
   $('maps').innerHTML=mp.length?mp.map(x=>{const p=x.w/x.n;return `<div class="hb" style="--c:${p>=.6?'var(--ok)':p>=.45?'var(--t)':'var(--hs)'}"><span>${esc(x.map)} <small style="color:var(--mute)">${x.n} jg</small></span><div class="tr"><i style="width:${p*100}%"></i></div><b>${Math.round(p*100)}%</b></div>`}).join(''):'<p class="sub">Sem partidas ainda.</p>';
 }
+const MAP_BG=new Set(['ancient','anubis','cache','dust2','inferno','mirage','nuke','overpass','vertigo']);
+const mapKey=n=>String(n||'').toLowerCase().replace(/^de_/,'').replace(/[^a-z0-9]/g,'').replace('dust','dust').replace(/^dustii$/,'dust2');
 function mapHue(n){let h=0;for(const c of String(n||''))h=(h*31+c.charCodeAt(0))%360;return h}
 let mxOpen=null;
 function mcCard(m){const r=res(m),names=Object.keys(m.p),me=myName&&m.p[myName]?myName:null;
@@ -1198,7 +1203,7 @@ function mcCard(m){const r=res(m),names=Object.keys(m.p),me=myName&&m.p[myName]?
   else{n1='Nota média';v1=Math.round(avg(names.map(n=>notaM(m,n))));const K=names.reduce((a,n)=>a+(m.p[n].k|0),0),D=names.reduce((a,n)=>a+(m.p[n].d|0),0);kdv=kd(K,D);const ad=names.map(n=>m.p[n].adr).filter(x=>x!=null);adrv=ad.length?Math.round(avg(ad)):null}
   const h=hlCount(m),prov=names.some(n=>crit(m,n)===null),ov=m.ov&&Object.keys(m.ov).length;
   return `<button type="button" class="mc ${r}${mxOpen===m.id?' open':''}" data-mx="${esc(m.id)}" aria-expanded="${mxOpen===m.id}" style="--mh:hsl(${mapHue(m.map)} 55% 45%)">
-    <div class="mc-top" data-map="${esc(m.map)}"><span class="mc-res"><b>${r==='V'?'VITÓRIA':r==='D'?'DERROTA':'EMPATE'}</b><span class="sc">${m.us} : ${m.them}</span></span><span class="mc-arr" aria-hidden="true">›</span>
+    <div class="mc-top" data-map="${esc(m.map)}"${MAP_BG.has(mapKey(m.map))?` style="--mbg:url(img/maps/${mapKey(m.map)}.svg)"`:''}><span class="mc-res"><b>${r==='V'?'VITÓRIA':r==='D'?'DERROTA':'EMPATE'}</b><span class="sc">${m.us} : ${m.them}</span></span><span class="mc-arr" aria-hidden="true">›</span>
       <div class="mc-meta"><span class="dt">${esc(m.map)} · ${fdate(m.date)}</span><span class="mc-b">${esc(m.mode)}</span>${h?`<span class="mc-b hl" title="Multi-kills (3K, 4K, ACE)">★ ${h}</span>`:''}${m.clipReq?'<span class="mc-b cl" title="Clipes do Allstar">▶ clipes</span>':''}${m.src==='leetify'?'<span class="mc-b lf" title="Importada do Leetify">Leetify</span>':''}${ov?'<span class="mc-b pv" title="Conta emprestada">conta emprestada</span>':''}${prov?'<span class="mc-b pv" title="Faltam avaliações dos colegas">provisória</span>':''}</div></div>
     <div class="mc-bot"><div>${n1}<b class="${v1>=70?'up':v1<50?'dn':''}">${v1}</b></div><div>K/D<b class="${kdv>=1.1?'up':kdv<0.9?'dn':''}">${kdv.toFixed(2)}</b></div><div>ADR<b class="${adrv>=85?'up':adrv!=null&&adrv<65?'dn':''}">${adrv??'–'}</b></div></div>
   </button>`}
