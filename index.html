@@ -84,15 +84,6 @@ html{scroll-padding-top:72px}
 </style>
 </head>
 <body>
-<div class="hxm" id="hxm" hidden role="dialog" aria-modal="true" aria-labelledby="hxTitle">
-  <div class="hxbox">
-    <div class="hxhead"><div><h3 id="hxTitle">Destaques</h3><small id="hxSub"></small></div><button type="button" class="hxx" id="hxClose" aria-label="Fechar">×</button></div>
-    <div id="hxHl"></div>
-    <h4 class="hxh4">Clipes <small>via Allstar</small></h4>
-    <div id="hxClips"></div>
-    <div id="hxReq"></div>
-  </div>
-</div>
 
 <style>
 
@@ -363,7 +354,7 @@ button:disabled{opacity:.4;cursor:default}
   <a class="brand" href="#geral"><img src="img/emblem.svg" alt=""><span><b>QG Stats</b><small id="brandTeam">Painel do time</small></span></a>
   <label class="teamsw" id="teamSw" hidden>Time<select id="teamSel" aria-label="Time exibido"></select></label>
   <button type="button" class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="tabs"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 4h14M2 9h14M2 14h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span id="menuLbl">Menu</span><span class="cnt" id="menuCnt" hidden></span></button>
-  <nav class="tabs" id="tabs"><a href="#geral">Visão geral</a><a href="#jogadores">Jogadores</a><a href="#avaliar">Avaliar<span class="cnt" id="tabCnt" hidden></span></a><a href="#partidas">Partidas</a><a href="#mapas">Mapas</a><a href="#agenda">Agenda</a><a href="#pessoal">Meu espaço</a><a href="#regras">Regras</a><a href="#admin" id="tabAdm" hidden>Admin</a></nav>
+  <nav class="tabs" id="tabs"><a href="#geral"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Visão geral</a><a href="#jogadores"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18.5 14.7c1.6.8 2.7 2.5 3 5.3"/></svg>Jogadores</a><a href="#avaliar"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg>Avaliar<span class="cnt" id="tabCnt" hidden></span></a><a href="#partidas"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 4v16"/></svg>Partidas</a><a href="#mapas"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 6 6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg>Mapas</a><a href="#agenda"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Agenda</a><a href="#pessoal"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c.8-4.2 4-6.5 8-6.5s7.2 2.3 8 6.5"/></svg>Meu espaço</a><a href="#regras"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/></svg>Regras</a><a href="#admin" id="tabAdm" hidden><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1"/></svg>Admin</a></nav>
   <a class="cta" href="#partidas"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v12M2 8h12" stroke="currentColor" stroke-width="2.5"/></svg><span>Registrar partida</span></a>
   <button type="button" class="me-btn" id="meBtn" aria-label="Meu perfil"><span class="av" id="navAv"></span><span class="me-n" id="navName">Meu perfil</span></button>
 </header>
@@ -441,8 +432,11 @@ button:disabled{opacity:.4;cursor:default}
   </div>
 
   <div class="view" data-view="partidas" hidden>
-    <div class="g-part">
-      <div>
+  <section class="sec" id="historico" style="--c:var(--t)">
+    <div class="regbar"><h2>Partidas recentes</h2><button type="button" class="go" id="regOpen" hidden>+ Registrar partida</button></div>
+    <div class="mgrid" id="hist"></div>
+  </section>
+  <div id="regWrap" hidden style="margin-top:14px">
   <section class="sec" id="registrar">
     <h2 id="fTitle">Registrar partida</h2>
     <p class="sub">Marque quem jogou e copie K, A, D e ADR do placar do jogo (Tab → Cycle stats mostra o ADR no Premier). A nota aparece provisória e fica completa quando os colegas avaliarem.</p>
@@ -469,18 +463,11 @@ button:disabled{opacity:.4;cursor:default}
       <div class="share" id="share" hidden><span class="sp" id="shareTxt"></span><a id="shareWa" href="#" target="_blank" rel="noopener">Avisar no WhatsApp</a><button type="button" id="shareCopy">Copiar mensagem</button></div>
     </form>
   </section>
-  <section class="sec" id="regInfo" hidden style="--c:var(--t)">
+  </div>
+  <section class="sec" id="regInfo" hidden style="margin-top:14px;--c:var(--t)">
     <h2>Registro de partidas</h2>
     <p class="sub">Só os administradores do site (o Mattz e quem ele adicionar) registram, editam e apagam partidas. Assim que uma partida aparecer no histórico, você já pode avaliar seus colegas aqui embaixo.</p>
   </section>
-      </div>
-      <div class="side">
-  <section class="sec" id="historico" style="--c:var(--mute)">
-    <h2>Histórico de partidas</h2>
-    <div class="hl" id="hist"></div>
-  </section>
-      </div>
-    </div>
   </div>
 
   <div class="view" data-view="mapas" hidden>
@@ -914,9 +901,85 @@ body.modal-on{overflow:hidden}
 .clip .vw{position:relative;aspect-ratio:16/9;background:#000}.clip iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .vw-wait{display:grid;place-items:center;color:var(--mute);font-size:13px}
 .clip figcaption{padding:8px 10px}.clip figcaption small{display:block;color:var(--mute);font-size:12px}
+.lnkbtn{display:inline-flex;align-items:center;min-height:34px;padding:0 12px;border-radius:8px;border:1px solid var(--line);color:var(--ink);text-decoration:none;font-size:13px}.lnkbtn:hover{border-color:var(--t)}
 .asreq{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:12px;align-items:center}.asreq .msg{grid-column:1/-1;color:var(--mute);font-size:13px}
 @media(max-width:700px){.asreq{grid-template-columns:1fr}.clipgrid{grid-template-columns:1fr}}
 .aslf{grid-column:1/-1;font-size:13px;color:var(--t)}
+
+/* ===== Layout v3: barra lateral + cartões (desktop) ===== */
+.ni{display:none;width:19px;height:19px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+@media(min-width:1101px){
+  body{padding-left:236px}
+  .bar{position:fixed;top:0;left:0;bottom:0;width:236px;flex-direction:column;align-items:stretch;gap:10px;padding:18px 14px;border-bottom:0;border-right:1px solid var(--line);background:var(--panel);backdrop-filter:none;overflow-y:auto;z-index:40}
+  .bar .brand{padding:2px 6px 10px;border-bottom:1px solid var(--line);margin-bottom:4px}
+  .bar .teamsw{justify-content:space-between;border-radius:10px;padding:6px 6px 6px 12px}
+  .bar .teamsw select{flex:1;min-width:0}
+  .bar .tabs{flex:1 1 auto;flex-direction:column;justify-content:flex-start;gap:2px;overflow:visible}
+  .bar .tabs a{gap:12px;padding:10px 12px;border-radius:8px;font:600 14.5px Inter,system-ui,sans-serif;color:var(--mute)}
+  .bar .tabs a:hover{background:var(--panel2);color:var(--ink)}
+  .bar .tabs a.on{background:color-mix(in srgb,var(--t) 14%,transparent);color:var(--ink)}
+  .bar .tabs a.on::after{left:0;right:auto;top:9px;bottom:9px;width:3px;height:auto}
+  .bar .tabs .cnt{margin-left:auto}
+  .ni{display:block}
+  .bar .cta{justify-content:center;border-radius:8px;height:42px}
+  .bar .me-btn{border-radius:10px;padding:4px 10px 4px 4px;min-height:48px}
+  .bar .me-btn .me-n{display:block!important}
+  .bar .menu-btn{display:none!important}
+  .pend{max-width:none;margin:16px clamp(14px,2.2vw,36px) 0;padding:0}
+}
+/* cartões mais limpos, no estilo de painel de estatísticas */
+.sec{border-radius:12px;border:1px solid var(--line);border-top-width:1px;box-shadow:0 1px 0 rgba(255,255,255,.02) inset}
+.sec h2{letter-spacing:.01em}
+.kpi2{border-radius:12px}
+
+/* ===== Partidas: grade de cartões que expandem ===== */
+.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:14px}
+.mc{position:relative;display:flex;flex-direction:column;border-radius:12px;overflow:hidden;background:var(--panel2);border:1px solid var(--line);cursor:pointer;text-align:left;color:var(--ink);padding:0;font:inherit;transition:border-color .15s,transform .15s}
+.mc:hover{border-color:color-mix(in srgb,var(--t) 55%,var(--line))}
+.mc.open{border-color:var(--t)}
+.mc-top{position:relative;padding:16px 16px 14px;min-height:118px;background:linear-gradient(135deg,color-mix(in srgb,var(--mh) 26%,var(--panel2)),var(--panel2) 70%)}
+.mc-top::before{content:attr(data-map);position:absolute;right:-6px;bottom:-14px;font:700 64px/1 Teko,"Chakra Petch",sans-serif;letter-spacing:.02em;color:rgba(255,255,255,.05);text-transform:uppercase;pointer-events:none;white-space:nowrap}
+.mc-res{display:inline-flex;align-items:baseline;gap:12px;padding:8px 14px;border-radius:8px;background:rgba(0,0,0,.35)}
+.mc-res b{font:700 22px/1 "Chakra Petch",sans-serif;letter-spacing:.02em}
+.mc-res .sc{font:600 30px/1 Teko,"Chakra Petch",sans-serif;letter-spacing:.02em}
+.mc.V .mc-res .sc{color:var(--ok)}.mc.D .mc-res .sc{color:#ff6b5a}.mc.E .mc-res .sc{color:#fcd34d}
+.mc-arr{position:absolute;top:16px;right:16px;color:var(--mute);transition:transform .15s}
+.mc.open .mc-arr{transform:rotate(90deg);color:var(--ink)}
+.mc-meta{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px;font-size:13px;color:var(--mute)}
+.mc-meta .dt{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:6px;background:rgba(0,0,0,.3);color:var(--ink);font-variant-numeric:tabular-nums}
+.mc-b{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:6px;font-size:12px;font-weight:700;background:rgba(0,0,0,.3);color:var(--ink)}
+.mc-b.hl{color:#fde68a}.mc-b.cl{color:#bfdbfe}.mc-b.lf{color:#fda4c5}.mc-b.pv{color:#fcd34d}
+.mc-bot{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--line);background:color-mix(in srgb,var(--panel) 70%,transparent)}
+.mc-bot div{padding:10px 14px;border-left:1px solid var(--line);display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:.04em;font-weight:700}
+.mc-bot div:first-child{border-left:0}
+.mc-bot b{font:600 15px Inter,system-ui,sans-serif;color:var(--ink);text-transform:none;letter-spacing:0;font-variant-numeric:tabular-nums}
+.mc-bot b.up{color:var(--ok)}.mc-bot b.dn{color:#ff6b5a}
+.mx{grid-column:1/-1;border-radius:12px;border:1px solid var(--t);background:var(--panel);padding:18px 20px;animation:mxin .18s ease-out}
+@keyframes mxin{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+.mx-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.mx-head h3{margin:0;font:700 21px "Chakra Petch",sans-serif!important}.mx-head h3 span{color:var(--mute);font:500 14px Inter,system-ui,sans-serif;margin-left:8px}
+.mx-act{display:flex;gap:8px;flex-wrap:wrap}.mx-act button,.mx-act a{min-height:34px;padding:0 12px;font-size:13px}
+.mx-top{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:16px}
+.mx-top div{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border-radius:10px;background:var(--panel2);border-left:3px solid var(--pc)}
+.mx-top small{display:block;color:var(--mute);font-size:11px;text-transform:uppercase;letter-spacing:.06em;font-weight:700}
+.mx-top b{display:block;font-size:16px}
+.mx-top .v{font:600 26px/1 Teko,"Chakra Petch",sans-serif;color:var(--ok)}
+.mxt-wrap{overflow-x:auto;border-radius:10px;border:1px solid var(--line);margin-bottom:12px}
+.mxt{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums;min-width:760px}
+.mxt th{background:var(--panel2);color:var(--mute);font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;font-weight:700;text-align:right;padding:10px 12px;white-space:nowrap}
+.mxt th:first-child,.mxt td:first-child{text-align:left}
+.mxt td{padding:10px 12px;border-top:1px solid var(--line);text-align:right;white-space:nowrap}
+.mxt tr.us td:first-child{box-shadow:inset 3px 0 0 var(--ok)}.mxt tr.them td:first-child{box-shadow:inset 3px 0 0 #ff6b5a}
+.mxt td.n b{font-weight:600}.mxt td.n small{color:var(--mute);margin-left:6px}
+.mxt .gd{color:var(--ok)}.mxt .bd{color:#ff8a7a}.mxt td.mk{color:#fcd34d}
+.mxt .hd{display:flex;justify-content:space-between;align-items:center;text-align:left!important}
+.mxt .tag{display:inline-block;padding:2px 8px;border-radius:5px;font-size:11px;font-weight:800;letter-spacing:.05em}
+.tag.w{background:color-mix(in srgb,var(--ok) 22%,transparent);color:var(--ok)}.tag.l{background:rgba(255,107,90,.18);color:#ff8a7a}
+.mx-sub{margin:18px 0 8px;font:700 15px "Chakra Petch",sans-serif}
+.mx-note{color:var(--mute);font-size:13px;margin:0 0 10px}
+.regbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.regbar h2{margin:0}
+@media(max-width:700px){.mgrid{grid-template-columns:1fr}.mx{padding:14px}.mx-top{grid-template-columns:1fr}.mc-top::before{font-size:48px}}
 </style>
 <div class="pf" id="pf" hidden role="dialog" aria-modal="true" aria-labelledby="pfName">
   <div class="pf-box" id="pfBox">
@@ -934,10 +997,10 @@ body.modal-on{overflow:hidden}
 <div class="toast" id="toast"><span id="toastTxt"></span><button id="undo">Desfazer</button></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="js/supabase-config.js?v=56"></script>
-<script src="js/login-fx.js?v=56"></script>
-<script src="js/mapas.js?v=56"></script>
-<script src="js/supabase-adapter.js?v=56"></script>
+<script src="js/supabase-config.js?v=57"></script>
+<script src="js/login-fx.js?v=57"></script>
+<script src="js/mapas.js?v=57"></script>
+<script src="js/supabase-adapter.js?v=57"></script>
 <script>
 {
 let ROSTER=['Mattz','Luizinho','Tony','V1nox','Dub','Faros','Jambo'];
@@ -1127,15 +1190,57 @@ function drawTeam(ms,all){
   const mp=mapStats(ms).sort((a,b)=>b.n-a.n);
   $('maps').innerHTML=mp.length?mp.map(x=>{const p=x.w/x.n;return `<div class="hb" style="--c:${p>=.6?'var(--ok)':p>=.45?'var(--t)':'var(--hs)'}"><span>${esc(x.map)} <small style="color:var(--mute)">${x.n} jg</small></span><div class="tr"><i style="width:${p*100}%"></i></div><b>${Math.round(p*100)}%</b></div>`}).join(''):'<p class="sub">Sem partidas ainda.</p>';
 }
+function mapHue(n){let h=0;for(const c of String(n||''))h=(h*31+c.charCodeAt(0))%360;return h}
+let mxOpen=null;
+function mcCard(m){const r=res(m),names=Object.keys(m.p),me=myName&&m.p[myName]?myName:null;
+  const kd=(k,d)=>d?k/d:k;let n1,v1,kdv,adrv;
+  if(me){const p=m.p[me];n1='Sua nota';v1=Math.round(notaM(m,me));kdv=kd(p.k,p.d);adrv=p.adr}
+  else{n1='Nota média';v1=Math.round(avg(names.map(n=>notaM(m,n))));const K=names.reduce((a,n)=>a+(m.p[n].k|0),0),D=names.reduce((a,n)=>a+(m.p[n].d|0),0);kdv=kd(K,D);const ad=names.map(n=>m.p[n].adr).filter(x=>x!=null);adrv=ad.length?Math.round(avg(ad)):null}
+  const h=hlCount(m),prov=names.some(n=>crit(m,n)===null),ov=m.ov&&Object.keys(m.ov).length;
+  return `<button type="button" class="mc ${r}${mxOpen===m.id?' open':''}" data-mx="${esc(m.id)}" aria-expanded="${mxOpen===m.id}" style="--mh:hsl(${mapHue(m.map)} 55% 45%)">
+    <div class="mc-top" data-map="${esc(m.map)}"><span class="mc-res"><b>${r==='V'?'VITÓRIA':r==='D'?'DERROTA':'EMPATE'}</b><span class="sc">${m.us} : ${m.them}</span></span><span class="mc-arr" aria-hidden="true">›</span>
+      <div class="mc-meta"><span class="dt">${esc(m.map)} · ${fdate(m.date)}</span><span class="mc-b">${esc(m.mode)}</span>${h?`<span class="mc-b hl" title="Multi-kills (3K, 4K, ACE)">★ ${h}</span>`:''}${m.clipReq?'<span class="mc-b cl" title="Clipes do Allstar">▶ clipes</span>':''}${m.src==='leetify'?'<span class="mc-b lf" title="Importada do Leetify">Leetify</span>':''}${ov?'<span class="mc-b pv" title="Conta emprestada">conta emprestada</span>':''}${prov?'<span class="mc-b pv" title="Faltam avaliações dos colegas">provisória</span>':''}</div></div>
+    <div class="mc-bot"><div>${n1}<b class="${v1>=70?'up':v1<50?'dn':''}">${v1}</b></div><div>K/D<b class="${kdv>=1.1?'up':kdv<0.9?'dn':''}">${kdv.toFixed(2)}</b></div><div>ADR<b class="${adrv>=85?'up':adrv!=null&&adrv<65?'dn':''}">${adrv??'–'}</b></div></div>
+  </button>`}
+function mxRow(cls,name,sub,p,nota,extra){const kd=p.d?p.k/p.d:p.k,hs=p.k&&p.hs!=null?Math.round(100*p.hs/p.k):null,mk=[p.m5?`${p.m5}×ACE`:'',p.m4?`${p.m4}×4K`:'',p.m3?`${p.m3}×3K`:''].filter(Boolean).join(' ');
+  return `<tr class="${cls}"><td class="n"><b>${esc(name)}</b>${sub?`<small>${esc(sub)}</small>`:''}</td><td class="${nota==null?'':nota>=70?'gd':nota<50?'bd':''}">${nota==null?'–':nota}</td><td>${p.k}/${p.a}/${p.d}</td><td class="${kd>=1.1?'gd':kd<0.9?'bd':''}">${kd.toFixed(2)}</td><td class="${p.adr>=85?'gd':p.adr!=null&&p.adr<65?'bd':''}">${p.adr??'–'}</td><td>${hs==null?'–':hs+'%'}</td><td class="mk">${mk||'–'}</td><td>${p.tr!=null?p.tr:'–'}</td><td>${p.mvp!=null?p.mvp:'–'}</td>${extra}</tr>`}
+function mxHTML(m){const r=res(m),names=Object.keys(m.p),rows=names.map(n=>({n,p:m.p[n],v:Math.round(notaM(m,n))})).sort((a,b)=>b.v-a.v);
+  const used=new Set();
+  const best=(f,lab,fmt)=>{const x=rows.filter(o=>f(o)!=null&&!used.has(o.n)).sort((a,b)=>f(b)-f(a))[0]||rows.filter(o=>f(o)!=null).sort((a,b)=>f(b)-f(a))[0];if(!x)return '';used.add(x.n);return `<div style="--pc:${COL[x.n]||'var(--t)'}"><span><small>${lab}</small><b>${esc(x.n)}</b></span><span class="v">${fmt(f(x))}</span></div>`};
+  const head=`<tr><th class="hd">Nosso time <span class="tag ${r==='V'?'w':r==='D'?'l':''}">${r==='V'?'VITÓRIA':r==='D'?'DERROTA':'EMPATE'}</span></th><th>Nota</th><th>K/A/D</th><th>K/D</th><th>ADR</th><th>HS%</th><th>Multi</th><th>Trades</th><th>MVPs</th><th>Aval.</th></tr>`;
+  const ours=rows.map(o=>mxRow('us',o.n,'',o.p,o.v,`<td>${peerN(m,o.n)||'–'}</td>`)).join('');
+  const bd=m.board||[],ourSids=new Set(names.map(n=>m.p[n].sid).filter(Boolean)),gsid=new Set(Object.values(m.g||{}).map(x=>x&&x.sid).filter(Boolean));
+  const extraUs=bd.filter(x=>x.us&&!ourSids.has(x.sid)).map(x=>mxRow('us',x.n||'Jogador',gsid.has(x.sid)?'convidado':'fora do time',x,null,'<td>–</td>')).join('');
+  const them=bd.filter(x=>!x.us).sort((a,b)=>(b.adr||0)-(a.adr||0));
+  const adm=canReg&&!sample,me=myName&&m.p[myName],canRate=me&&rateable(m)&&!myRated.has(m.id);
+  return `<div class="mx" id="mx">
+    <div class="mx-head"><h3>${r==='V'?'Vitória':r==='D'?'Derrota':'Empate'} ${m.us}–${m.them}<span>${esc(m.map)} · ${esc(m.mode)} · ${fdate(m.date)}</span></h3>
+      <div class="mx-act">${canRate?'<button type="button" class="go" data-go="avaliar">Avaliar colegas</button>':''}${m.lid?`<a href="https://leetify.com/app/match-details/${encodeURIComponent(m.lid)}" target="_blank" rel="noopener" class="lnkbtn">Abrir no Leetify ↗</a>`:''}${adm?`<button type="button" data-ed="${esc(m.id)}">Editar</button><button type="button" data-del="${esc(m.id)}">Apagar</button>`:''}</div></div>
+    <div class="mx-top">${best(o=>o.v,'Maior nota',v=>v)}${best(o=>o.p.adr,'Mais dano (ADR)',v=>v)}${best(o=>o.p.k,'Mais kills',v=>v)}</div>
+    <div class="mxt-wrap"><table class="mxt"><thead>${head}</thead><tbody>${ours}${extraUs}</tbody></table></div>
+    ${them.length?`<div class="mxt-wrap"><table class="mxt"><thead><tr><th class="hd">Adversários <span class="tag ${r==='V'?'l':r==='D'?'w':''}">${r==='V'?'DERROTA':r==='D'?'VITÓRIA':'EMPATE'}</span></th><th>Nota</th><th>K/A/D</th><th>K/D</th><th>ADR</th><th>HS%</th><th>Multi</th><th>Trades</th><th>MVPs</th></tr></thead><tbody>${them.map(x=>mxRow('them',x.n||'Jogador','',x,null,'')).join('')}</tbody></table></div>`
+      :`<p class="mx-note">${m.src==='leetify'?'O placar dos adversários chega na próxima verificação do Leetify.':'Partida lançada à mão: o placar completo só existe nas importadas do Leetify.'}</p>`}
+    <h4 class="mx-sub">Clipes <small style="color:var(--mute);font:400 13px Inter,system-ui,sans-serif">via Allstar</small></h4>
+    <div id="hxClips"></div><div id="hxReq"></div>
+  </div>`}
 function renderHist(ms){
   const list=ms.slice().reverse();
-  $('hist').innerHTML=list.length?list.map(m=>{const ent=Object.keys(m.p).map(n=>[n,notaM(m,n)]);const tavg=Math.round(avg(ent.map(e=>e[1])));const pvc=Object.keys(m.p).reduce((a,n)=>a+peerN(m,n),0);
-    return `<div class="hi ${res(m)}"><span class="r">${res(m)==='V'?'W':res(m)==='D'?'L':'T'}</span><span><b>${esc(m.map)} · ${m.us}–${m.them}</b><small>${m.src==='leetify'?'<span class="lfbadge" title="Importada automaticamente do Leetify">Leetify</span> ':''}${m.ov&&Object.keys(m.ov).length?`<span class="ovbadge" title="${esc(Object.keys(m.ov).map(a=>'Conta de '+a+': '+(m.ov[a]||'convidado')).join(' · '))}">conta emprestada</span> `:''}${esc(m.mode)} · ${fdate(m.date)} · <span title="${esc(ent.map(e=>e[0]).join(', '))}">${ent.length} jogador${ent.length>1?'es':''}</span>${pvc?` · ${pvc} aval.`:''}${Object.keys(m.p).some(n=>crit(m,n)===null)?' · <span class="prov">nota provisória</span>':''}</small></span><span class="mvp">média <b>${tavg}</b>${(()=>{const h=hlCount(m);return `<button type="button" class="hxbtn${h?' on':''}" data-hx="${esc(m.id)}" title="Destaques da partida">${h?'★ '+h:'★'}</button>`})()}</span>${sample||!canReg?'<span></span>':`<span class="act"><button data-ed="${esc(m.id)}">Editar</button><button data-del="${esc(m.id)}">Apagar</button></span>`}</div>`}).join(''):'<p class="sub">Nenhuma partida registrada.</p>';
+  if(mxOpen&&!list.some(m=>m.id===mxOpen))mxOpen=null;
+  $('hist').innerHTML=list.length?list.map(m=>mcCard(m)+(mxOpen===m.id?mxHTML(m):'')).join(''):'<p class="sub">Nenhuma partida registrada.</p>';
+  if(mxOpen){const m=list.find(x=>x.id===mxOpen);hxId=mxOpen;
+    const g=$('hist'),mx=$('mx'),cards=[...g.querySelectorAll('.mc')],i=cards.findIndex(c=>c.dataset.mx===mxOpen);
+    if(mx&&i>=0){const cols=Math.max(1,getComputedStyle(g).gridTemplateColumns.split(' ').filter(Boolean).length),end=Math.min(cards.length-1,Math.floor(i/cols)*cols+cols-1);cards[end].after(mx)}
+    if(m)renderAsClips(m)}
+  $('regOpen').hidden=!canReg;
 }
+function openMx(id,scroll){mxOpen=mxOpen===id&&!scroll?null:id;render();
+  if(mxOpen){const c=document.querySelector(`.mc[data-mx="${CSS.escape(mxOpen)}"]`);if(c)c.scrollIntoView({block:scroll?'start':'nearest',behavior:'smooth'})}}
+function openReg(){$('regWrap').hidden=false;requestAnimationFrame(()=>$('registrar').scrollIntoView({block:'start',behavior:'smooth'}))}
 
 /* ---------- destaques (Leetify) ---------- */
 const HLK=['sid','hl','m2','m3','m4','m5','mvp','tr','fk','fa','hs'];
 const lfHl=x=>({hl:1,sid:String(x.steam64_id||''),m3:x.multi3k|0,m4:x.multi4k|0,m5:x.multi5k|0,mvp:x.mvps|0,tr:x.trade_kills_succeed|0,fk:x.flashbang_leading_to_kill|0,fa:x.flash_assist|0,hs:x.total_hs_kills|0});
+const lfBoard=(g)=>(g.stats||[]).map(x=>({n:String(x.name||'').slice(0,32),sid:String(x.steam64_id||''),us:x.initial_team_number===g.tn,k:x.total_kills|0,a:x.total_assists|0,d:x.total_deaths|0,adr:x.dpr!=null?Math.round(x.dpr):null,hs:x.total_hs_kills|0,m3:x.multi3k|0,m4:x.multi4k|0,m5:x.multi5k|0,mvp:x.mvps|0,tr:x.trade_kills_succeed|0}));
 const lfHlPick=o=>{const r={};HLK.forEach(k=>{if(o&&o[k]!=null)r[k]=o[k]});return r};
 function hlOf(m,n){const p=m.p[n];if(!p||!p.hl)return [];const r=[];
   if(p.m5)r.push({t:p.m5>1?`${p.m5}× ACE`:'ACE',w:50,cls:'ace'});
@@ -1148,19 +1253,7 @@ function hlOf(m,n){const p=m.p[n];if(!p||!p.hl)return [];const r=[];
   return r.sort((a,b)=>b.w-a.w)}
 let hxId=null;
 const hlCount=m=>Object.keys(m.p).reduce((a,n)=>{const p=m.p[n];return a+(p&&p.hl?(p.m5|0)+(p.m4|0)+(p.m3|0):0)},0);
-function openHx(id){const m=rawMatches.find(x=>x.id===id);if(!m)return;hxId=id;
-  $('hxTitle').textContent=`${m.map} · ${m.us}–${m.them}`;$('hxSub').textContent=`${m.mode} · ${fdate(m.date)}`;
-  const names=Object.keys(m.p),anyHl=names.some(n=>m.p[n]&&m.p[n].hl);
-  const rows=names.map(n=>({n,h:hlOf(m,n),p:m.p[n]})).sort((a,b)=>b.h.reduce((s,x)=>s+x.w,0)-a.h.reduce((s,x)=>s+x.w,0));
-  $('hxHl').innerHTML=anyHl?`<div class="hxrows">${rows.map(r=>`<div class="hxr" style="--pc:${COL[r.n]||'var(--mute)'}"><b>${esc(r.n)}</b><span class="hxk">${r.p.k}/${r.p.a}/${r.p.d}${r.p.adr!=null?` · ${r.p.adr} ADR`:''}</span><span class="hxt">${r.h.length?r.h.map(x=>`<i class="hlc ${x.cls||''}">${esc(x.t)}</i>`).join(''):'<small>—</small>'}</span></div>`).join('')}</div>`
-    :`<p class="sub">${m.src==='leetify'?'Os destaques desta partida chegam na próxima verificação do Leetify.':'Partida lançada à mão: os destaques (multi-kills, trades, flashes) só existem nas importadas do Leetify.'}</p>`;
-  renderAsClips(m);
-  $('hxm').hidden=false;document.body.classList.add('modal-on');
-}
-function closeHx(){$('hxm').hidden=true;hxId=null;document.body.classList.remove('modal-on')}
-$('hxClose').onclick=closeHx;$('hxm').addEventListener('click',e=>{if(e.target.id==='hxm')closeHx()});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('hxm').hidden)closeHx()});
-document.addEventListener('click',e=>{const b=e.target.closest('[data-hx]');if(b)openHx(b.dataset.hx)});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-hx]');if(b){go('partidas');setTimeout(()=>openMx(b.dataset.hx,true),30)}});
 let momAll=false;
 function renderMoments(){if(!$('momKpis'))return;const me=myName||pSel;const ms=matches.filter(m=>m.p[me]&&(momAll||String(m.date||'')>=new Date(Date.now()-30*864e5).toISOString().slice(0,10)));
   $('momPer').innerHTML=`<button type="button" data-mom="0" aria-pressed="${!momAll}">30 dias</button><button type="button" data-mom="1" aria-pressed="${momAll}">Tudo</button>`;
@@ -1270,17 +1363,20 @@ $('mf').addEventListener('submit',async e=>{
   catch(err){$('fMsg').textContent='Não consegui salvar: '+(err&&err.code==='invalid_argument'?'só os administradores podem registrar partidas.':err&&err.message?err.message:'sem permissão de escrita')}
   $('fSave').disabled=false;
 });
-$('fCancel').onclick=()=>buildForm(null);
+$('fCancel').onclick=()=>{buildForm(null);$('regWrap').hidden=true;$('historico').scrollIntoView({block:'start',behavior:'smooth'})};
 
 /* ---------- eventos ---------- */
 $('filt').addEventListener('click',e=>{const f=e.target.dataset.f;if(!f)return;filt=f;$('filt').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===f));render()});
 $('evoChips').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;const n=b.dataset.p;if(n==='__all'){sel=sel.size===ROSTER.length?new Set():new Set(ROSTER)}else{sel.has(n)?sel.delete(n):sel.add(n)}render()});
 $('pChips').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(!b)return;pSel=b.dataset.q;render()});
 $('hist').addEventListener('click',async e=>{
+  const card=e.target.closest('[data-mx]');if(card){openMx(card.dataset.mx);return}
   const ed=e.target.dataset.ed,dl=e.target.dataset.del;
-  if(ed){buildForm(matches.find(m=>m.id===ed));go('partidas')}
+  if(ed){buildForm(matches.find(m=>m.id===ed));go('partidas');openReg()}
   if(dl){const m=matches.find(x=>x.id===dl);try{await delMatch(dl);showToast('Partida apagada',m)}catch(err){showToast('Sem permissão para apagar',null)}}
 });
+$('regOpen').addEventListener('click',()=>{if(editId)buildForm(null);openReg()});
+document.querySelector('.bar .cta').addEventListener('click',()=>setTimeout(openReg,60));
 function showToast(msg,m){undo=m;$('toastTxt').textContent=msg;$('undo').hidden=!m;const t=$('toast');t.style.display='flex';clearTimeout(tt);tt=setTimeout(()=>t.style.display='none',6000)}
 $('undo').onclick=async()=>{if(!undo)return;const m=undo;undo=null;$('toast').style.display='none';try{await saveMatch(m)}catch(e){}};
 const ro=new ResizeObserver(()=>drawEvo(view()));ro.observe($('evo'));
@@ -1327,7 +1423,7 @@ $('rf').addEventListener('submit',async e=>{
   if(error){$('rMsg').textContent='Não consegui enviar: '+rpcErr(error);btn.disabled=false;return}
   myRated.add(m.id);rateSel=null;try{db&&db.collection('peer').get()}catch(_){}$('rf').innerHTML='';renderRate();showToast('Avaliação anônima enviada',null);
 });
-function applyRegLite(){$('registrar').hidden=!canReg;document.querySelector('.bar .cta').hidden=!canReg;$('regInfo').hidden=canReg}
+function applyRegLite(){$('registrar').hidden=!canReg;$('regOpen').hidden=!canReg;document.querySelector('.bar .cta').hidden=!canReg;$('regInfo').hidden=canReg}
 function applyReg(){
   $('registrar').hidden=!canReg;$('admins').hidden=!isAdm;document.querySelector('.bar .cta').hidden=!canReg;$('tabAdm').hidden=!isAdm;if(curView==='admin'&&!isAdm)go('geral');if(isAdm&&initView==='admin'&&curView!=='admin')go('admin');$('regInfo').hidden=canReg;render();
 }
@@ -2055,12 +2151,12 @@ async function lfImport(C,quiet){
     if(!Object.keys(p).length)continue;
     const prev=rawMatches.find(m=>m.id===id||m.lid===g.id);
     if(prev){ // já importada: completa com jogadores que passaram a ser reconhecidos (ex.: Steam64 cadastrado depois)
-      const add=Object.keys(p).filter(nm=>!prev.p[nm]&&!(prev.ov&&nm in prev.ov)),fill=Object.keys(p).filter(nm=>prev.p[nm]&&(!prev.p[nm].hl||!prev.p[nm].sid)&&!(prev.ov&&nm in prev.ov)),fixMode=prev.src==='leetify'&&g.src==='Premier'&&prev.mode!=='Premier';
-      if((add.length||fill.length||fixMode)&&prev.src==='leetify'){const up={...prev,p:{...prev.p}};add.forEach(nm=>up.p[nm]=p[nm]);fill.forEach(nm=>up.p[nm]={...prev.p[nm],...lfHlPick(p[nm])});if(fixMode)up.mode='Premier';
+      const add=Object.keys(p).filter(nm=>!prev.p[nm]&&!(prev.ov&&nm in prev.ov)),fill=Object.keys(p).filter(nm=>prev.p[nm]&&(!prev.p[nm].hl||!prev.p[nm].sid)&&!(prev.ov&&nm in prev.ov)),fixMode=prev.src==='leetify'&&g.src==='Premier'&&prev.mode!=='Premier',needBoard=!prev.board&&(g.stats||[]).length;
+      if((add.length||fill.length||fixMode||needBoard)&&prev.src==='leetify'){const up={...prev,p:{...prev.p}};if(needBoard)up.board=lfBoard(g);add.forEach(nm=>up.p[nm]=p[nm]);fill.forEach(nm=>up.p[nm]={...prev.p[nm],...lfHlPick(p[nm])});if(fixMode)up.mode='Premier';
         try{await saveMatch(up);rawMatches=rawMatches.map(m=>m.id===up.id?up:m);upd++;(C.updated=C.updated||new Set()).add(g.id)}catch(e){console.error('Leetify: não atualizei',e)}}
       continue}
     if(rawMatches.some(m=>(m.team||'taz')===C.team&&m.date===date&&String(m.map||'').toLowerCase()===g.map.toLowerCase()&&+m.us===+g.us&&+m.them===+g.them))continue;
-    const m={id,t:Date.parse(g.at)||Date.now(),team:C.team,date,mode:lfMode(g.src),map:g.map,us:+g.us,them:+g.them,p,src:'leetify',lid:g.id};
+    const m={id,t:Date.parse(g.at)||Date.now(),team:C.team,date,mode:lfMode(g.src),map:g.map,us:+g.us,them:+g.them,p,board:lfBoard(g),src:'leetify',lid:g.id};
     if(date<RATE_FROM)m.noRate=true;
     try{await saveMatch(m);rawMatches=[...rawMatches,m];n++}catch(e){console.error('Leetify: não salvei',e);break}
   }
