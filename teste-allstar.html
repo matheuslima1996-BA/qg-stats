@@ -25,6 +25,11 @@
   <form id="f"><input id="u" placeholder="https://allstar.gg/clip?clip=..." autocomplete="off" required><button>Testar</button></form>
   <div id="out"></div>
 
+  <h1 style="margin-top:36px">Teste pelo Supabase (função "allstar")</h1>
+  <p>Depois de criar a função no Supabase, clique aqui. Não precisa colar chave nenhuma: ela fica guardada no Supabase.</p>
+  <form id="f3"><input id="sid3" value="76561198795698678" placeholder="Steam64" style="flex:0 1 220px" required><button>Buscar pelo Supabase</button></form>
+  <div id="out3"></div>
+
   <h1 style="margin-top:36px">Teste da API: seus clipes no Allstar</h1>
   <p>Use a <b>Public API Key</b> (não a Server). Ela fica só neste navegador e não é enviada para o site. A página pede ao Allstar os clipes do Steam64 informado.</p>
   <form id="f2">
@@ -34,6 +39,7 @@
   </form>
   <div id="out2"></div>
 </main>
+<script src="js/supabase-config.js"></script>
 <script>
 const out=document.getElementById('out');
 document.getElementById('f').addEventListener('submit',e=>{
@@ -70,6 +76,16 @@ document.getElementById('f2').addEventListener('submit',async e=>{
     }catch(err){html+=`<div class="t">${name}</div><p class="msg">Não conectou (${esc(err.message)}). Pode ser a rede bloqueando o Allstar ou o Allstar recusando chamadas de sites (CORS).</p>`}
   }
   out2.innerHTML=html;
+});
+document.getElementById('f3').addEventListener('submit',async e=>{
+  e.preventDefault();const o=document.getElementById('out3'),sid=document.getElementById('sid3').value.trim();o.innerHTML='<p>Buscando…</p>';
+  try{
+    const r=await fetch(window.SUPABASE_URL+'/functions/v1/allstar',{method:'POST',headers:{'Content-Type':'application/json','apikey':window.SUPABASE_KEY,'Authorization':'Bearer '+window.SUPABASE_KEY},body:JSON.stringify({action:'clips',steamIds:[sid],limit:20})});
+    const t=await r.text();let j=null;try{j=JSON.parse(t)}catch(_){}
+    if(!r.ok||!j||!j.results){o.innerHTML=`<p class="msg">HTTP ${r.status}: ${esc((j&&j.error)||t.slice(0,300))}</p>`;return}
+    const R=j.results[sid]||{},cl=R.clips||[];
+    o.innerHTML=`<div class="t">Allstar respondeu HTTP ${R.status} · ${cl.length} clipe(s) <small>${esc(R.message)}</small></div>`+(cl.length?'<table style="width:100%;border-collapse:collapse;font-size:13px"><tr><th align="left">Data</th><th align="left">Título</th><th>Round</th><th align="left">Mapa</th><th>Demo</th></tr>'+cl.map(c=>`<tr style="border-top:1px solid #3a2f2c"><td>${esc((c.at||'').replace('T',' ').slice(0,16))}</td><td>${esc(c.title)}</td><td align="center">${esc(c.round)}</td><td>${esc(c.md.CS_Map||c.md.Map||'')}</td><td align="center">${c.demo?'sim':'—'}</td></tr>`).join('')+'</table>'+(cl[0].url?`<div class="t">Primeiro clipe</div><div class="vw"><iframe src="${esc(cl[0].url)}" allow="autoplay; fullscreen" allowfullscreen></iframe></div>`:''):'');
+  }catch(err){o.innerHTML=`<p class="msg">Não conectou ao Supabase (${esc(err.message)}). A função "allstar" já foi criada?</p>`}
 });
 </script>
 </body>
