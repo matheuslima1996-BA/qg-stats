@@ -88,6 +88,9 @@ html{scroll-padding-top:72px}
   <div class="hxbox">
     <div class="hxhead"><div><h3 id="hxTitle">Destaques</h3><small id="hxSub"></small></div><button type="button" class="hxx" id="hxClose" aria-label="Fechar">×</button></div>
     <div id="hxHl"></div>
+    <h4 class="hxh4">Clipes <small>via Allstar</small></h4>
+    <div id="hxClips"></div>
+    <div id="hxReq"></div>
   </div>
 </div>
 
@@ -905,6 +908,14 @@ main{gap:16px}
 .momr:hover{border-color:var(--line)}.momr small{display:block;color:var(--mute);font-size:12px}
 body.modal-on{overflow:hidden}
 @media(max-width:700px){.hxr{grid-template-columns:1fr}.momk{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.hxh4{margin:18px 0 8px;font-size:14px}.hxh4 small{color:var(--mute);font-weight:400}
+.clipgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+.clip{margin:0;background:var(--panel2);border-radius:10px;overflow:hidden;border:1px solid var(--line)}
+.clip .vw{position:relative;aspect-ratio:16/9;background:#000}.clip iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.vw-wait{display:grid;place-items:center;color:var(--mute);font-size:13px}
+.clip figcaption{padding:8px 10px}.clip figcaption small{display:block;color:var(--mute);font-size:12px}
+.asreq{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:12px;align-items:center}.asreq .msg{grid-column:1/-1;color:var(--mute);font-size:13px}
+@media(max-width:700px){.asreq{grid-template-columns:1fr}.clipgrid{grid-template-columns:1fr}}
 </style>
 <div class="pf" id="pf" hidden role="dialog" aria-modal="true" aria-labelledby="pfName">
   <div class="pf-box" id="pfBox">
@@ -1122,8 +1133,8 @@ function renderHist(ms){
 }
 
 /* ---------- destaques (Leetify) ---------- */
-const HLK=['hl','m2','m3','m4','m5','mvp','tr','fk','fa','hs'];
-const lfHl=x=>({hl:1,m3:x.multi3k|0,m4:x.multi4k|0,m5:x.multi5k|0,mvp:x.mvps|0,tr:x.trade_kills_succeed|0,fk:x.flashbang_leading_to_kill|0,fa:x.flash_assist|0,hs:x.total_hs_kills|0});
+const HLK=['sid','hl','m2','m3','m4','m5','mvp','tr','fk','fa','hs'];
+const lfHl=x=>({hl:1,sid:String(x.steam64_id||''),m3:x.multi3k|0,m4:x.multi4k|0,m5:x.multi5k|0,mvp:x.mvps|0,tr:x.trade_kills_succeed|0,fk:x.flashbang_leading_to_kill|0,fa:x.flash_assist|0,hs:x.total_hs_kills|0});
 const lfHlPick=o=>{const r={};HLK.forEach(k=>{if(o&&o[k]!=null)r[k]=o[k]});return r};
 function hlOf(m,n){const p=m.p[n];if(!p||!p.hl)return [];const r=[];
   if(p.m5)r.push({t:p.m5>1?`${p.m5}× ACE`:'ACE',w:50,cls:'ace'});
@@ -1142,6 +1153,7 @@ function openHx(id){const m=rawMatches.find(x=>x.id===id);if(!m)return;hxId=id;
   const rows=names.map(n=>({n,h:hlOf(m,n),p:m.p[n]})).sort((a,b)=>b.h.reduce((s,x)=>s+x.w,0)-a.h.reduce((s,x)=>s+x.w,0));
   $('hxHl').innerHTML=anyHl?`<div class="hxrows">${rows.map(r=>`<div class="hxr" style="--pc:${COL[r.n]||'var(--mute)'}"><b>${esc(r.n)}</b><span class="hxk">${r.p.k}/${r.p.a}/${r.p.d}${r.p.adr!=null?` · ${r.p.adr} ADR`:''}</span><span class="hxt">${r.h.length?r.h.map(x=>`<i class="hlc ${x.cls||''}">${esc(x.t)}</i>`).join(''):'<small>—</small>'}</span></div>`).join('')}</div>`
     :`<p class="sub">${m.src==='leetify'?'Os destaques desta partida chegam na próxima verificação do Leetify.':'Partida lançada à mão: os destaques (multi-kills, trades, flashes) só existem nas importadas do Leetify.'}</p>`;
+  renderAsClips(m);
   $('hxm').hidden=false;document.body.classList.add('modal-on');
 }
 function closeHx(){$('hxm').hidden=true;hxId=null;document.body.classList.remove('modal-on')}
@@ -1156,6 +1168,48 @@ function renderMoments(){if(!$('momKpis'))return;const me=myName||pSel;const ms=
   const top=w.map(m=>({m,h:hlOf(m,me)})).filter(x=>x.h.length).sort((a,b)=>b.h.reduce((s,x)=>s+x.w,0)-a.h.reduce((s,x)=>s+x.w,0)).slice(0,5);
   $('momList').innerHTML=top.length?`<div class="momlist">${top.map(x=>`<button type="button" class="momr" data-hx="${esc(x.m.id)}"><span><b>${esc(x.m.map)} · ${x.m.us}–${x.m.them}</b><small>${fdate(x.m.date)}</small></span><span class="hxt">${x.h.slice(0,3).map(h=>`<i class="hlc ${h.cls||''}">${esc(h.t)}</i>`).join('')}</span></button>`).join('')}</div>`:'';}
 $('momPer').addEventListener('click',e=>{const b=e.target.closest('[data-mom]');if(!b)return;momAll=b.dataset.mom==='1';renderMoments()});
+
+/* ---------- clipes do Allstar (pela função "allstar" do Supabase) ---------- */
+const AS_DEMO=/^https?:\/\/replay\d+\.valve\.net\/730\/\d+_\d+\.dem(\.bz2)?$/;
+const asCache={};
+async function asCall(body){const {data,error}=await sb.functions.invoke('allstar',{body});
+  if(error){let msg=error.message||String(error);try{const j=await error.context.json();if(j&&j.error)msg=j.error}catch(e){}throw new Error(msg)}
+  if(data&&data.error)throw new Error(data.error);return data}
+async function asClips(demo,force){const c=asCache[demo];if(!force&&c&&Date.now()-c.at<90000)return c.clips;
+  const d=await asCall({action:'byDemo',demoUrl:demo});asCache[demo]={at:Date.now(),clips:d.clips||[]};return asCache[demo].clips}
+function asName(m,sid){sid=String(sid||'');for(const n of Object.keys(m.p))if(m.p[n]&&m.p[n].sid===sid)return n;
+  if(m.ov)for(const a of Object.keys(m.ov))if(lfSids(players.find(x=>x.name===a)||{}).includes(sid))return m.ov[a]||null;
+  const pl=players.find(x=>lfSids(x).includes(sid));return pl?pl.name:null}
+const asReady=c=>c.url&&/Processed|Ready/i.test(c.status||'Processed');
+function asCard(c,who){return `<figure class="clip">${asReady(c)?`<div class="vw"><iframe src="${esc(c.url)}" loading="lazy" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen title="${esc(c.title||'Clipe')}"></iframe></div>`:`<div class="vw vw-wait"><span>Em produção no Allstar…</span></div>`}
+  <figcaption><span><b>${esc(who||'Jogador')}</b><small>${esc(c.title||'Melhor jogada')}${c.round!=null?' · round '+esc(c.round):''}</small></span></figcaption></figure>`}
+async function renderAsClips(m,force){const box=$('hxClips'),rq=$('hxReq');if(!box)return;
+  const adm=lfCanImport(m.team||'taz');
+  rq.innerHTML=adm?`<form class="asreq" id="asReq"><input name="demo" value="${esc(m.demo||'')}" placeholder="Link da demo: no Leetify, ⋮ da partida > Copy Download Link" autocomplete="off">
+    <button class="go" type="submit">${m.clipReq?'Pedir de novo':'Pedir clipes'}</button><span class="msg" id="asMsg">${m.clipReq?`Pedido em ${new Date(m.clipReq.at).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})} para ${m.clipReq.n} jogador(es). Cada pedido gasta créditos do Allstar.`:'Pede ao Allstar a melhor jogada de cada jogador do time nesta partida. Gasta créditos.'}</span></form>`:'';
+  if(!m.demo){box.innerHTML=`<p class="sub">${adm?'Cole o link da demo abaixo para pedir os clipes desta partida.':'Os clipes desta partida ainda não foram pedidos.'}</p>`;return}
+  if(!sb){box.innerHTML='<p class="sub">Entre com sua conta para ver os clipes.</p>';return}
+  box.innerHTML='<p class="sub">Buscando clipes no Allstar…</p>';
+  try{const l=await asClips(m.demo,force);if(hxId!==m.id)return;
+    const mine=l.map(c=>({c,n:asName(m,c.steamid)})).filter(x=>x.n);
+    box.innerHTML=mine.length?`<div class="clipgrid">${mine.map(x=>asCard(x.c,x.n)).join('')}</div><p class="sub" style="margin-top:8px"><button type="button" class="more" id="asRefresh">Atualizar</button></p>`
+      :`<p class="sub">${m.clipReq&&Date.now()-m.clipReq.at<3*36e5?'Os clipes estão sendo feitos. Costuma levar uns 30 minutos.':'Nenhum clipe encontrado para esta partida.'} <button type="button" class="more" id="asRefresh">Atualizar</button></p>`;
+  }catch(e){if(hxId===m.id)box.innerHTML=`<p class="sub">Não consegui falar com o Allstar: ${esc(e.message)}</p>`}
+}
+document.addEventListener('click',e=>{if(e.target.id==='asRefresh'){const m=rawMatches.find(x=>x.id===hxId);if(m)renderAsClips(m,true)}});
+document.addEventListener('submit',async e=>{if(e.target.id!=='asReq')return;e.preventDefault();
+  const m=rawMatches.find(x=>x.id===hxId);if(!m)return;const msg=$('asMsg'),demo=e.target.demo.value.trim();
+  if(!AS_DEMO.test(demo)){msg.textContent='Link inválido. Ele começa com http://replay… e termina em .dem.bz2 (Leetify: ⋮ > Copy Download Link).';return}
+  const pl=Object.keys(m.p).map(n=>({steamId:(m.p[n]&&m.p[n].sid)||lfSids(players.find(x=>x.name===n)||{})[0],username:n})).filter(x=>x.steamId);
+  if(!pl.length){msg.textContent='Nenhum jogador desta partida tem Steam64 cadastrado.';return}
+  if(m.clipReq&&!confirm('Esta partida já teve clipes pedidos. Pedir de novo gasta mais créditos. Continuar?'))return;
+  msg.textContent='Pedindo ao Allstar…';
+  try{const d=await asCall({action:'request',team:m.team||'taz',matchId:m.id,demoUrl:demo,players:pl});
+    if(!d.ok){msg.textContent=d.status===402?'Os créditos do Allstar acabaram. Veja o menu Plans no portal.':'O Allstar recusou ('+d.status+'): '+(d.message||'');return}
+    const up={...m,demo,clipReq:{id:d.requestId||'',at:Date.now(),n:pl.length}};await saveMatch(up);
+    delete asCache[demo];msg.textContent=`Pedido feito para ${pl.length} jogador(es). Os clipes ficam prontos em uns 30 minutos.`;
+  }catch(err){msg.textContent='Erro: '+err.message}
+});
 
 /* ---------- conta emprestada ----------
    m.ov = {donoDaConta: ''(convidado) | 'OutroJogador'}; m.g = números de convidados por dono da conta.
@@ -2000,7 +2054,7 @@ async function lfImport(C,quiet){
     if(!Object.keys(p).length)continue;
     const prev=rawMatches.find(m=>m.id===id||m.lid===g.id);
     if(prev){ // já importada: completa com jogadores que passaram a ser reconhecidos (ex.: Steam64 cadastrado depois)
-      const add=Object.keys(p).filter(nm=>!prev.p[nm]&&!(prev.ov&&nm in prev.ov)),fill=Object.keys(p).filter(nm=>prev.p[nm]&&!prev.p[nm].hl&&!(prev.ov&&nm in prev.ov)),fixMode=prev.src==='leetify'&&g.src==='Premier'&&prev.mode!=='Premier';
+      const add=Object.keys(p).filter(nm=>!prev.p[nm]&&!(prev.ov&&nm in prev.ov)),fill=Object.keys(p).filter(nm=>prev.p[nm]&&(!prev.p[nm].hl||!prev.p[nm].sid)&&!(prev.ov&&nm in prev.ov)),fixMode=prev.src==='leetify'&&g.src==='Premier'&&prev.mode!=='Premier';
       if((add.length||fill.length||fixMode)&&prev.src==='leetify'){const up={...prev,p:{...prev.p}};add.forEach(nm=>up.p[nm]=p[nm]);fill.forEach(nm=>up.p[nm]={...prev.p[nm],...lfHlPick(p[nm])});if(fixMode)up.mode='Premier';
         try{await saveMatch(up);rawMatches=rawMatches.map(m=>m.id===up.id?up:m);upd++;(C.updated=C.updated||new Set()).add(g.id)}catch(e){console.error('Leetify: não atualizei',e)}}
       continue}

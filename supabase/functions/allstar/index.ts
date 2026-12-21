@@ -1,7 +1,10 @@
 // Edge Function "allstar" — ponte entre o QG Stats e a API de parceiros do Allstar.
 // A chave fica no segredo ALLSTAR_KEY do Supabase (nunca no site).
 // Ações:
-//   { action: "clips", steamIds: ["7656..."], limit?: 50 }  -> clipes de cada jogador
+//   { action: "clips", steamIds: ["7656..."], limit?: 50 }      -> clipes de cada jogador (pedidos pela nossa conta)
+//   { action: "byDemo", demoUrl }                                -> clipes (prontos e em produção) de uma partida
+//   { action: "request", team, matchId, demoUrl, players: [{steamId, username}] }
+//        -> pede ao Allstar a melhor jogada de cada jogador (só admin do time; gasta créditos)
 const API = "https://prt.allstar.gg";
 const CORS = {
   "Access-Control-Allow-Origin": "*",
@@ -10,6 +13,22 @@ const CORS = {
 };
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...CORS, "Content-Type": "application/json" } });
+
+const DEMO = /^https?:\/\/replay\d+\.valve\.net\/730\/\d+_\d+\.dem(\.bz2)?$/;
+
+// Confere, com o login de quem chamou, se a pessoa administra o time.
+async function canAdmin(req: Request, team: string): Promise<boolean> {
+  const url = Deno.env.get("SUPABASE_URL"), anon = Deno.env.get("SUPABASE_ANON_KEY");
+  const auth = req.headers.get("Authorization") || "";
+  if (!url || !anon || !auth) return false;
+  const r = await fetch(`${url}/rest/v1/rpc/can_admin`, {
+    method: "POST",
+    headers: { apikey: anon, Authorization: auth, "Content-Type": "application/json" },
+    body: JSON.stringify({ p_team: team }),
+  });
+  if (!r.ok) return false;
+  return (await r.json()) === true;
+}
 
 const pick = (c: Record<string, unknown>) => {
   const md = (c.metadata || c.additionalData || []) as { key: string; value: string }[];
@@ -46,5 +65,37 @@ Deno.serve(async (req) => {
     }));
     return json({ ok: true, results: out });
   }
+  if (body.action === "byDemo") {
+    const demo = String(body.demoUrl || "");
+    if (!DEMO.test(demo)) return json({ error: "Link da demo inválido." }, 400);
+    const r = await fetch(`${API}/cs/clips?demoUrl=${encodeURIComponent(demo)}&inProgress=1&limit=50&sort=score`, { headers: { "X-API-Key": key } });
+    const t = await r.text();
+    let j: Record<string, any> = {};
+    try { j = JSON.parse(t); } catch { /* texto */ }
+    return json({ ok: r.ok || r.status === 404, status: r.status, clips: (j?.data?.clips || []).map(pick) });
+  }
+
+  if (body.action === "request") {
+    const team = String(body.team || ""), demo = String(body.demoUrl || "");
+    if (!DEMO.test(demo)) return json({ error: "Link da demo inválido. Use o do Leetify: ⋮ > Copy Download Link." }, 400);
+    if (!(await canAdmin(req, team))) return json({ error: "Só admins do time podem pedir clipes." }, 403);
+    const players = ((body.players as { steamId: string; username: string }[]) || [])
+      .filter((p) => /^\d{17}$/.test(String(p.steamId))).slice(0, 10)
+      .map((p) => ({ steamId: String(p.steamId), username: String(p.username || "").slice(0, 40) }));
+    if (!players.length) return json({ error: "Nenhum jogador com Steam64 nesta partida." }, 400);
+    const r = await fetch(`${API}/cs/clip/bp`, {
+      method: "POST",
+      headers: { "X-API-Key": key, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        demoUrl: demo, users: players,
+        metadata: [{ key: "qg_match", value: String(body.matchId || "") }, { key: "qg_team", value: team }],
+      }),
+    });
+    const t = await r.text();
+    let j: Record<string, any> = {};
+    try { j = JSON.parse(t); } catch { /* texto */ }
+    return json({ ok: r.ok, status: r.status, message: j?.message || t.slice(0, 300), requestId: j?.requestId, result: j?.result });
+  }
+
   return json({ error: "Ação desconhecida." }, 400);
 });
