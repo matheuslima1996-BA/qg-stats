@@ -84,6 +84,17 @@ html{scroll-padding-top:72px}
 </style>
 </head>
 <body>
+<div class="rpm" id="rpm" hidden role="dialog" aria-modal="true" aria-labelledby="rpTitle">
+  <div class="rpbox">
+    <div class="rphead"><div><small>Replay 2D</small><h3 id="rpTitle">Replay</h3><span id="rpSub"></span></div><button type="button" class="hxx" id="rpClose" aria-label="Fechar">×</button></div>
+    <div class="rprounds" id="rpRounds"></div>
+    <div class="rpmain"><div class="rpstage"><canvas id="rpCv"></canvas><div class="rplg"><span class="ct">CT</span><span class="tr">TR</span><span>○ você</span></div></div><div class="rpside"><small id="rpInfo">Carregando…</small><div class="rpfeed" id="rpFeed"></div></div></div>
+    <div class="rpctl"><button type="button" id="rpPrev" title="Round anterior">⏮</button><button type="button" class="go" id="rpPlay" title="Play/pause (espaço)">▶</button><button type="button" id="rpNext" title="Próximo round">⏭</button>
+      <span id="rpTime">0:00</span><input type="range" id="rpSeek" min="0" max="100" step="0.1" value="0" aria-label="Tempo do round">
+      <div class="rpsp" role="group" aria-label="Velocidade"><button type="button" data-rsp="1" aria-pressed="true">1×</button><button type="button" data-rsp="2" aria-pressed="false">2×</button><button type="button" data-rsp="4" aria-pressed="false">4×</button></div>
+      <label class="rpauto"><input type="checkbox" id="rpAuto" checked> seguir para o próximo round</label></div>
+  </div>
+</div>
 
 <style>
 
@@ -551,6 +562,7 @@ button:disabled{opacity:.4;cursor:default}
 .lock{display:inline-flex;gap:6px;align-items:center;font:600 12px "Chakra Petch",sans-serif;color:var(--ok);background:rgba(123,216,143,.12);padding:3px 8px;border-radius:3px}
 </style>
     <div id="meHero"></div>
+    <section class="sec" id="myRpSec" style="margin-bottom:14px"><h2>Meus replays 2D</h2><p class="sub">Suas partidas com a demo processada. Clique para assistir o round a round visto de cima.</p><div id="myReplays"></div></section>
     <div class="g-pes" style="margin-bottom:14px">
       <div>
         <section class="sec" style="--c:var(--ok)">
@@ -905,7 +917,7 @@ body.modal-on{overflow:hidden}
 .vw-wait{display:grid;place-items:center;color:var(--mute);font-size:13px}
 .clip figcaption{padding:8px 10px}.clip figcaption small{display:block;color:var(--mute);font-size:12px}
 .lnkbtn{display:inline-flex;align-items:center;min-height:34px;padding:0 12px;border-radius:8px;border:1px solid var(--line);color:var(--ink);text-decoration:none;font-size:13px}.lnkbtn:hover{border-color:var(--t)}
-.asreq{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:12px;align-items:center}.asreq .msg{grid-column:1/-1;color:var(--mute);font-size:13px}
+.asreq{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;margin-top:12px;align-items:center}.asreq .msg{grid-column:1/-1;color:var(--mute);font-size:13px}
 @media(max-width:700px){.asreq{grid-template-columns:1fr}.clipgrid{grid-template-columns:1fr}}
 .aslf{grid-column:1/-1;font-size:13px;color:var(--t)}
 
@@ -1112,6 +1124,40 @@ h1#vTitle{font:700 28px/1.2 Inter,system-ui,sans-serif;letter-spacing:-.02em}
 .rlist .rm[style*="--mi"] small{color:#d3d6de}
 .rlist .rm.done[style*="--mi"]{filter:grayscale(.75) brightness(.7)}
 .rlist .rm[aria-pressed=true]{outline:2px solid var(--t);outline-offset:1px}
+
+/* ---- Replay 2D ---- */
+.rpm{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.72);display:flex;align-items:flex-start;justify-content:center;padding:3vh 12px;overflow:auto}
+.rpm[hidden]{display:none!important}
+.rpbox{width:min(1180px,100%);background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+.rphead{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.rphead small{color:var(--t);font-weight:800;letter-spacing:.12em;text-transform:uppercase;font-size:11px}
+.rphead h3{margin:2px 0;font:800 22px Inter,system-ui,sans-serif}.rphead span{color:var(--mute);font-size:13px}
+.hxx{background:none;border:0;color:var(--mute);font-size:30px;line-height:1;cursor:pointer;min-height:0}
+.rprounds{display:flex;flex-wrap:wrap;gap:4px;margin:12px 0}
+.rprounds button{min-width:34px;min-height:30px;padding:0 6px;border-radius:7px;border:1px solid var(--line);background:var(--panel2);color:var(--mute);font:700 12px Inter,system-ui,sans-serif}
+.rprounds button.w{box-shadow:inset 0 -3px 0 var(--ok)}.rprounds button.l{box-shadow:inset 0 -3px 0 #ff6b5a}
+.rprounds button[aria-pressed=true]{background:var(--t);color:#fff;border-color:var(--t)}
+.rpmain{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:12px}
+.rpstage{position:relative;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:#0b0d12;aspect-ratio:1/1;max-height:72vh;width:100%}
+.rpstage canvas{position:absolute;inset:0;width:100%;height:100%}
+.rplg{position:absolute;left:10px;bottom:10px;display:flex;gap:10px;font-size:12px;color:#cfd3dc;background:rgba(0,0,0,.5);padding:4px 10px;border-radius:999px}
+.rplg .ct::before,.rplg .tr::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.rplg .ct::before{background:#5ea2ff}.rplg .tr::before{background:#f2b94a}
+.rpside{display:flex;flex-direction:column;gap:8px}.rpside > small{color:var(--mute);font-size:13px}
+.rpfeed{display:grid;gap:6px}.rpfeed div{padding:7px 10px;border-radius:8px;background:var(--panel2);font-size:12.5px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.rpfeed .ct{color:#8dbdff}.rpfeed .tr{color:#f5cc72}.rpfeed span{color:var(--mute)}.rpfeed .bomb{color:#ff8a8a;font-weight:700}
+.rpctl{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px}
+.rpctl > button{min-width:40px;min-height:38px;padding:0 10px;border-radius:9px}
+.rpctl #rpTime{font-variant-numeric:tabular-nums;color:var(--mute);min-width:40px}
+.rpctl input[type=range]{flex:1 1 220px;accent-color:var(--t)}
+.rpsp{display:flex;background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:2px}.rpsp button{border:0;background:transparent;min-height:30px;padding:0 10px;border-radius:7px;color:var(--mute)}
+.rpsp button[aria-pressed=true]{background:var(--panel);color:var(--ink)}
+.rpauto{font-size:12.5px;color:var(--mute);display:flex;gap:6px;align-items:center}
+.rp-open small{opacity:.8;font-weight:500;margin-left:6px}
+.rpgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
+.rpc{display:grid;align-content:end;gap:2px;height:110px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:linear-gradient(0deg,rgba(8,9,12,.9),rgba(8,9,12,.2)),var(--mi,none) center/cover,var(--panel2);color:#fff;text-align:left;cursor:pointer;transition:transform .15s,border-color .15s}
+.rpc:not([disabled]):hover{transform:translateY(-2px);border-color:var(--t)}.rpc[disabled]{opacity:.6;cursor:default}
+.rpc b{font:800 22px/1 Inter,system-ui,sans-serif}.rpc.V b{color:var(--ok)}.rpc.D b{color:#ff6b5a}.rpc span{font-size:12px;color:#d6d9e0}.rpc em{font-style:normal;font-size:12px;font-weight:700;color:#fff}
+@media(max-width:860px){.rpmain{grid-template-columns:1fr}.rpstage{max-height:none}.rpbox{padding:12px}.asreq{grid-template-columns:1fr!important}}
 </style>
 <div class="pf" id="pf" hidden role="dialog" aria-modal="true" aria-labelledby="pfName">
   <div class="pf-box" id="pfBox">
@@ -1129,10 +1175,10 @@ h1#vTitle{font:700 28px/1.2 Inter,system-ui,sans-serif;letter-spacing:-.02em}
 <div class="toast" id="toast"><span id="toastTxt"></span><button id="undo">Desfazer</button></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="js/supabase-config.js?v=59"></script>
-<script src="js/login-fx.js?v=59"></script>
-<script src="js/mapas.js?v=59"></script>
-<script src="js/supabase-adapter.js?v=59"></script>
+<script src="js/supabase-config.js?v=60"></script>
+<script src="js/login-fx.js?v=60"></script>
+<script src="js/mapas.js?v=60"></script>
+<script src="js/supabase-adapter.js?v=60"></script>
 <script>
 {
 let ROSTER=['Mattz','Luizinho','Tony','V1nox','Dub','Faros','Jambo'];
@@ -1250,7 +1296,7 @@ function render(){
   // chips
   $('evoChips').innerHTML=`<button class="chip all" data-p="__all" aria-pressed="false">${sel.size===ROSTER.length?'Limpar':'Todos'}</button>`+ROSTER.map(n=>`<button class="chip" style="--pc:${COL[n]}" data-p="${n}" aria-pressed="${sel.has(n)}"><i></i>${n}</button>`).join('');
   $('pChips').innerHTML=ROSTER.map(n=>`<button class="chip" style="--pc:${COL[n]}" data-q="${n}" aria-pressed="${pSel===n}"><i></i>${n}</button>`).join('');
-  drawEvo(ms);drawPlayer(ms,all);drawTeam(ms,all);renderHist(ms);renderHeroes(ms);setTimeout(enhance);
+  drawEvo(ms);drawPlayer(ms,all);drawTeam(ms,all);renderHist(ms);renderHeroes(ms);try{renderMyReplays()}catch(e){}setTimeout(enhance);
   try{renderWeek(allMs)}catch(e){console.error(e)}
 }
 function spark(v,c){if(v.length<2)return '';const _t='Últimas notas: '+v.map(q=>Math.round(q)).join(' → ');const pts=v.map((y,i)=>`${(i/(v.length-1)*96+2).toFixed(1)},${(28-y/100*26).toFixed(1)}`).join(' ');return `<svg class="spark" data-tip="${esc(_t)}" viewBox="0 0 100 30" preserveAspectRatio="none"><polyline points="${pts}" fill="none" stroke="${c}" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>`}
@@ -1341,7 +1387,7 @@ function mxRow(cls,name,sub,p,nota,extra){const kd=p.d?p.k/p.d:p.k,hs=p.k&&p.hs!
   return `<tr class="${cls}"><td class="n"><b>${esc(name)}</b>${sub?`<small>${esc(sub)}</small>`:''}</td><td class="${nota==null?'':nota>=70?'gd':nota<50?'bd':''}">${nota==null?'–':nota}</td><td>${p.k}/${p.a}/${p.d}</td><td class="${kd>=1.1?'gd':kd<0.9?'bd':''}">${kd.toFixed(2)}</td><td class="${p.adr>=85?'gd':p.adr!=null&&p.adr<65?'bd':''}">${p.adr??'–'}</td><td>${hs==null?'–':hs+'%'}</td><td class="mk">${mk||'–'}</td><td>${p.tr!=null?p.tr:'–'}</td><td>${p.mvp!=null?p.mvp:'–'}</td>${extra}</tr>`}
 function mxHTML(m){const r=res(m),names=Object.keys(m.p),rows=names.map(n=>({n,p:m.p[n],v:Math.round(notaM(m,n))})).sort((a,b)=>b.v-a.v);
   const used=new Set();
-  const best=(f,lab,fmt)=>{const x=rows.filter(o=>f(o)!=null&&!used.has(o.n)).sort((a,b)=>f(b)-f(a))[0]||rows.filter(o=>f(o)!=null).sort((a,b)=>f(b)-f(a))[0];if(!x)return '';used.add(x.n);return `<div style="--pc:${COL[x.n]||'var(--t)'}"><span><small>${lab}</small><b>${esc(x.n)}</b></span><span class="v">${fmt(f(x))}</span></div>`};
+  const best=(f,lab,fmt)=>{const x=rows.filter(o=>f(o)!=null).sort((a,b)=>f(b)-f(a))[0];if(!x)return '';return `<div style="--pc:${COL[x.n]||'var(--t)'}"><span><small>${lab}</small><b>${esc(x.n)}</b></span><span class="v">${fmt(f(x))}</span></div>`};
   const head=`<tr><th class="hd">Nosso time <span class="tag ${r==='V'?'w':r==='D'?'l':''}">${r==='V'?'VITÓRIA':r==='D'?'DERROTA':'EMPATE'}</span></th><th>Nota</th><th>K/A/D</th><th>K/D</th><th>ADR</th><th>HS%</th><th>Multi</th><th>Trades</th><th>MVPs</th><th>Aval.</th></tr>`;
   const ours=rows.map(o=>mxRow('us',o.n,'',o.p,o.v,`<td>${peerN(m,o.n)||'–'}</td>`)).join('');
   const bd=m.board||[],ourSids=new Set(names.map(n=>m.p[n].sid).filter(Boolean)),gsid=new Set(Object.values(m.g||{}).map(x=>x&&x.sid).filter(Boolean));
@@ -1355,6 +1401,8 @@ function mxHTML(m){const r=res(m),names=Object.keys(m.p),rows=names.map(n=>({n,p
     <div class="mxt-wrap"><table class="mxt"><thead>${head}</thead><tbody>${ours}${extraUs}</tbody></table></div>
     ${them.length?`<div class="mxt-wrap"><table class="mxt"><thead><tr><th class="hd">Adversários <span class="tag ${r==='V'?'l':r==='D'?'w':''}">${r==='V'?'DERROTA':r==='D'?'VITÓRIA':'EMPATE'}</span></th><th>Nota</th><th>K/A/D</th><th>K/D</th><th>ADR</th><th>HS%</th><th>Multi</th><th>Trades</th><th>MVPs</th></tr></thead><tbody>${them.map(x=>mxRow('them',x.n||'Jogador','',x,null,'')).join('')}</tbody></table></div>`
       :`<p class="mx-note">${m.src==='leetify'?'O placar dos adversários chega na próxima verificação do Leetify.':'Partida lançada à mão: o placar completo só existe nas importadas do Leetify.'}</p>`}
+    <h4 class="mx-sub">Replay 2D</h4>
+    <div class="rpblk">${rpBlock(m)}</div>
     <h4 class="mx-sub">Clipes <small style="color:var(--mute);font:400 13px Inter,system-ui,sans-serif">via Allstar</small></h4>
     <div id="hxClips"></div><div id="hxReq"></div>
   </div>`}
@@ -1415,7 +1463,7 @@ function asCard(c,who){return `<figure class="clip">${asReady(c)?`<div class="vw
 async function renderAsClips(m,force){const box=$('hxClips'),rq=$('hxReq');if(!box)return;
   const adm=lfCanImport(m.team||'taz');
   rq.innerHTML=adm?`<form class="asreq" id="asReq"><input name="demo" value="${esc(m.demo||'')}" placeholder="Link da demo: no Leetify, ⋮ da partida > Copy Download Link" autocomplete="off">
-    <button class="go" type="submit">${m.clipReq?'Pedir de novo':'Pedir clipes'}</button>${m.lid?`<a class="aslf" href="https://leetify.com/app/match-details/${encodeURIComponent(m.lid)}" target="_blank" rel="noopener">Abrir esta partida no Leetify ↗</a>`:''}<span class="msg" id="asMsg">${m.clipReq?`Pedido em ${new Date(m.clipReq.at).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})} para ${m.clipReq.n} jogador(es). Cada pedido gasta créditos do Allstar.`:'Pede ao Allstar a melhor jogada de cada jogador do time nesta partida. Gasta créditos.'}</span></form>`:'';
+    <button class="go" type="submit">${m.clipReq?'Pedir de novo':'Pedir clipes'}</button><button type="button" id="asSave">Só salvar a demo (replay 2D)</button>${m.lid?`<a class="aslf" href="https://leetify.com/app/match-details/${encodeURIComponent(m.lid)}" target="_blank" rel="noopener">Abrir esta partida no Leetify ↗</a>`:''}<span class="msg" id="asMsg">${m.clipReq?`Pedido em ${new Date(m.clipReq.at).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})} para ${m.clipReq.n} jogador(es). Cada pedido gasta créditos do Allstar.`:'Pede ao Allstar a melhor jogada de cada jogador do time nesta partida. Gasta créditos.'}</span></form>`:'';
   if(!m.demo){box.innerHTML=`<p class="sub">${adm?'Cole o link da demo abaixo para pedir os clipes desta partida.':'Os clipes desta partida ainda não foram pedidos.'}</p>`;return}
   if(!sb){box.innerHTML='<p class="sub">Entre com sua conta para ver os clipes.</p>';return}
   box.innerHTML='<p class="sub">Buscando clipes no Allstar…</p>';
@@ -1425,6 +1473,9 @@ async function renderAsClips(m,force){const box=$('hxClips'),rq=$('hxReq');if(!b
       :`<p class="sub">${m.clipReq&&Date.now()-m.clipReq.at<3*36e5?'Os clipes estão sendo feitos. Costuma levar uns 30 minutos.':'Nenhum clipe encontrado para esta partida.'} <button type="button" class="more" id="asRefresh">Atualizar</button></p>`;
   }catch(e){if(hxId===m.id)box.innerHTML=`<p class="sub">Não consegui falar com o Allstar: ${esc(e.message)}</p>`}
 }
+document.addEventListener('click',async e=>{if(e.target.id!=='asSave')return;const m=rawMatches.find(x=>x.id===hxId),f=$('asReq');if(!m||!f)return;const demo=f.demo.value.trim(),msg=$('asMsg');
+  if(!AS_DEMO.test(demo)){msg.textContent='Link inválido. Ele começa com http://replay… e termina em .dem.bz2 (Leetify: ⋮ > Copy Download Link).';return}
+  try{await saveMatch({...m,demo});msg.textContent='Demo salva. O replay 2D fica pronto em até 30 minutos.'}catch(err){msg.textContent='Erro: '+err.message}});
 document.addEventListener('click',e=>{if(e.target.id==='asRefresh'){const m=rawMatches.find(x=>x.id===hxId);if(m)renderAsClips(m,true)}});
 document.addEventListener('submit',async e=>{if(e.target.id!=='asReq')return;e.preventDefault();
   const m=rawMatches.find(x=>x.id===hxId);if(!m)return;const msg=$('asMsg'),demo=e.target.demo.value.trim();
@@ -1492,6 +1543,95 @@ function enhance(){document.querySelectorAll('.view').forEach(v=>{const vn=v.dat
 document.addEventListener('click',e=>{const b=e.target.closest('.colbtn');if(b){e.preventDefault();e.stopPropagation();const sec=b.closest('.sec'),k=sec.dataset.colk;colState[k]=!colState[k];if(!colState[k])delete colState[k];colSave();enhance();return}
   const a=e.target.closest('[data-colall]');if(a){const vn=document.querySelector('.view:not([hidden])')?.dataset.view;const close=a.dataset.colall==='1';
     document.querySelectorAll(`.view[data-view="${vn}"] .sec[data-colk]`).forEach(s=>{if(close)colState[s.dataset.colk]=1;else delete colState[s.dataset.colk]});colSave();enhance()}},true);
+
+/* ======================= Replay 2D ======================= */
+// Posição do radar oficial de cada mapa (valores do arquivo de radar do jogo). Só são usados se existir img/radar/<mapa>.png.
+const RADAR={mirage:[-3230,1713,5],inferno:[-2087,3870,4.9],dust2:[-2476,3239,4.4],nuke:[-3453,2887,7],ancient:[-2953,2164,5],anubis:[-2796,3328,5.22],cache:[-2000,3250,5.5],overpass:[-4831,1781,5.2],vertigo:[-3168,1762,4]};
+const RP={data:null,m:null,round:0,t:0,play:false,speed:1,last:0,img:null,fit:null,follow:null,raf:0};
+const replayUrl=path=>window.SUPABASE_URL?`${window.SUPABASE_URL}/storage/v1/object/public/replays/${encodeURIComponent(path)}`:null;
+function rpStatus(m){const r=m.replay||{};if(r.path&&r.demo===m.demo)return 'ok';if(r.err&&r.demo===m.demo)return 'err';if(m.demo)return 'wait';return 'none'}
+function rpBlock(m){const st=rpStatus(m),adm=lfCanImport(m.team||'taz');
+  if(st==='ok')return `<button type="button" class="go rp-open" data-rp="${esc(m.id)}">▶ Assistir replay 2D <small>${m.replay.rounds||''} rounds</small></button>`;
+  if(st==='wait')return `<p class="mx-note">⏳ A demo está na fila. O replay 2D fica pronto em até 30 minutos.</p>`;
+  if(st==='err')return `<p class="mx-note">Não consegui gerar o replay: ${esc(m.replay.err)}</p>`;
+  return `<p class="mx-note">${adm?'Cole o link da demo abaixo e clique em <b>Só salvar a demo</b> (ou em Pedir clipes) para gerar o replay 2D.':'O replay 2D aparece quando um admin colar o link da demo desta partida.'}</p>`}
+function rpOpen(id){const m=rawMatches.find(x=>x.id===id);if(!m||rpStatus(m)!=='ok')return;
+  RP.m=m;RP.data=null;RP.round=0;RP.t=0;RP.play=false;RP.follow=null;
+  $('rpm').hidden=false;document.body.classList.add('modal-on');$('rpTitle').textContent=`${m.map} · ${m.us}–${m.them}`;$('rpSub').textContent=`${m.mode} · ${fdate(m.date)}`;
+  $('rpInfo').textContent='Carregando replay…';$('rpRounds').innerHTML='';$('rpFeed').innerHTML='';
+  fetch(replayUrl(m.replay.path)).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}).then(d=>{if(RP.m!==m)return;RP.data=d;rpSetup()}).catch(e=>{$('rpInfo').textContent='Não consegui abrir o replay ('+e.message+').'})}
+function rpClose(){$('rpm').hidden=true;document.body.classList.remove('modal-on');RP.play=false;cancelAnimationFrame(RP.raf);RP.data=null}
+function rpName(i){const p=RP.data.players[i];if(!p)return '?';const pl=players.find(x=>lfSids(x).includes(String(p.sid)));return pl?pl.name:p.name}
+function rpOurs(i){const p=RP.data.players[i];return p&&players.some(x=>x.team===(RP.m.team||'taz')&&lfSids(x).includes(String(p.sid)))}
+function rpSetup(){const d=RP.data,key=mapKey(d.map||RP.m.map);
+  // limites do mapa (para o modo sem radar)
+  let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;d.rounds.forEach(r=>r.f.forEach(([,row])=>row.forEach(p=>{if(!p)return;x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);y0=Math.min(y0,p[1]);y1=Math.max(y1,p[1])})));
+  const pad=250;RP.fit={x0:x0-pad,y0:y0-pad,x1:x1+pad,y1:y1+pad};RP.img=null;
+  if(RADAR[key]){const im=new Image();im.onload=()=>{RP.img=im;rpDraw()};im.src=`img/radar/${key}.png`}
+  const me=d.players.findIndex(p=>myName&&lfSids(players.find(x=>x.name===myName)||{}).includes(String(p.sid)));RP.follow=me>=0?me:null;
+  $('rpRounds').innerHTML=d.rounds.map((r,i)=>{const ourT=r.tm.find((t,j)=>rpOurs(j)&&t);const won=ourT?((r.w==='CT'&&ourT===3)||(r.w==='T'&&ourT===2)):null;
+    return `<button type="button" data-rr="${i}" class="${won===true?'w':won===false?'l':''}" aria-pressed="${i===0}">${r.n}</button>`}).join('');
+  rpRound(0)}
+function rpRound(i){RP.round=i;RP.t=0;document.querySelectorAll('#rpRounds button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.rr===i)));
+  const r=RP.data.rounds[i];$('rpSeek').max=String(r.f.length?r.f[r.f.length-1][0]:r.d);$('rpSeek').value='0';rpFeed();rpDraw();
+  const our=r.tm.find((t,j)=>rpOurs(j)&&t);$('rpInfo').textContent=`Round ${r.n} · vocês de ${our===3?'CT':our===2?'TR':'?'} · ${r.w==='CT'?'CT':'TR'} venceu`}
+function rpXY(x,y,W,H){const key=mapKey(RP.data.map||RP.m.map);
+  if(RP.img&&RADAR[key]){const [px,py,sc]=RADAR[key],s=Math.min(W,H)/1024,ox=(W-1024*s)/2,oy=(H-1024*s)/2;return [ox+(x-px)/sc*s,oy+(py-y)/sc*s]}
+  const f=RP.fit,s=Math.min(W/(f.x1-f.x0),H/(f.y1-f.y0)),ox=(W-(f.x1-f.x0)*s)/2,oy=(H-(f.y1-f.y0)*s)/2;return [ox+(x-f.x0)*s,oy+(f.y1-y)*s]}
+function rpScale(W,H){const key=mapKey(RP.data.map||RP.m.map);if(RP.img&&RADAR[key])return Math.min(W,H)/1024/RADAR[key][2];const f=RP.fit;return Math.min(W/(f.x1-f.x0),H/(f.y1-f.y0))}
+function rpState(r,t){const F=r.f;if(!F.length)return [];let i=0;while(i<F.length-1&&F[i+1][0]<=t)i++;const a=F[i],b=F[Math.min(i+1,F.length-1)],k=b[0]>a[0]?Math.min(1,Math.max(0,(t-a[0])/(b[0]-a[0]))):0;
+  return a[1].map((p,j)=>{const q=b[1][j];if(!p)return q||null;if(!q)return p;let dy=q[2]-p[2];if(dy>180)dy-=360;if(dy<-180)dy+=360;return [p[0]+(q[0]-p[0])*k,p[1]+(q[1]-p[1])*k,p[2]+dy*k,k<.5?p[3]:q[3]]})}
+function rpFeed(){const r=RP.data.rounds[RP.round],t=RP.t;
+  $('rpFeed').innerHTML=r.e.filter(e=>e[1]==='k'&&e[0]<=t).slice(-6).map(e=>{const ca=e[2]!=null&&r.tm[e[2]]===3?'ct':'tr',cv=r.tm[e[3]]===3?'ct':'tr';
+    return `<div><b class="${ca}">${e[2]!=null?esc(rpName(e[2])):'—'}</b> <span>${esc((e[4]||'').replace(/^weapon_/,''))}${e[5]?' ◎':''}</span> <b class="${cv}">${esc(rpName(e[3]))}</b></div>`}).join('')
+    +(r.e.filter(e=>e[1]==='b'&&e[0]<=t).length?'<div class="bomb">💣 Bomba plantada</div>':'')}
+function rpDraw(){const cv=$('rpCv');if(!cv||!RP.data)return;const dpr=window.devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight;
+  if(cv.width!==Math.round(W*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);
+  g.fillStyle='#0b0d12';g.fillRect(0,0,W,H);
+  if(RP.img){const s=Math.min(W,H)/1024;g.globalAlpha=.85;g.drawImage(RP.img,(W-1024*s)/2,(H-1024*s)/2,1024*s,1024*s);g.globalAlpha=1}
+  else{g.strokeStyle='rgba(255,255,255,.04)';g.lineWidth=1;for(let x=0;x<W;x+=40){g.beginPath();g.moveTo(x,0);g.lineTo(x,H);g.stroke()}for(let y=0;y<H;y+=40){g.beginPath();g.moveTo(0,y);g.lineTo(W,y);g.stroke()}}
+  const r=RP.data.rounds[RP.round],t=RP.t,sc=rpScale(W,H);
+  // rastro do round (onde cada um andou), bem fraco: dá a forma do mapa quando não há radar
+  if(!RP.img){g.fillStyle='rgba(160,170,190,.10)';RP.data.rounds.forEach(rr=>rr.f.forEach(([,row],k)=>{if(k%2)return;row.forEach(p=>{if(!p||p[3]<=0)return;const [x,y]=rpXY(p[0],p[1],W,H);g.fillRect(x-1.5,y-1.5,3,3)})}))}
+  // utilitárias
+  r.e.forEach(e=>{if(e[0]>t)return;const age=t-e[0];
+    if(e[1]==='s'&&age<=e[4]){const [x,y]=rpXY(e[2],e[3],W,H);g.fillStyle='rgba(200,205,215,.55)';g.beginPath();g.arc(x,y,Math.max(8,144*sc),0,7);g.fill()}
+    if(e[1]==='m'&&age<=e[4]){const [x,y]=rpXY(e[2],e[3],W,H);g.fillStyle='rgba(255,120,40,.45)';g.beginPath();g.arc(x,y,Math.max(7,120*sc),0,7);g.fill()}
+    if(e[1]==='f'&&age<=.6){const [x,y]=rpXY(e[2],e[3],W,H);g.fillStyle=`rgba(255,255,255,${.8*(1-age/.6)})`;g.beginPath();g.arc(x,y,Math.max(6,90*sc),0,7);g.fill()}
+    if(e[1]==='h'&&age<=.6){const [x,y]=rpXY(e[2],e[3],W,H);g.strokeStyle=`rgba(255,200,60,${1-age/.6})`;g.lineWidth=3;g.beginPath();g.arc(x,y,Math.max(6,(40+age*160)*sc),0,7);g.stroke()}
+    if(e[1]==='b'&&e[2]!=null){const [x,y]=rpXY(e[2],e[3],W,H);g.fillStyle=Math.floor(t*2)%2?'#ff4d4d':'#ffb3b3';g.beginPath();g.arc(x,y,7,0,7);g.fill();g.fillStyle='#fff';g.font='700 10px Inter,sans-serif';g.textAlign='center';g.fillText(e[4]||'C4',x,y-11)}
+  });
+  // mortes (X onde caiu)
+  const st=rpState(r,t);
+  r.e.forEach(e=>{if(e[1]!=='k'||e[0]>t)return;const v=st[e[3]];if(!v)return;const [x,y]=rpXY(v[0],v[1],W,H);g.strokeStyle=r.tm[e[3]]===3?'rgba(94,162,255,.8)':'rgba(242,185,74,.8)';g.lineWidth=2.5;g.beginPath();g.moveTo(x-5,y-5);g.lineTo(x+5,y+5);g.moveTo(x+5,y-5);g.lineTo(x-5,y+5);g.stroke();
+    if(t-e[0]<1.2&&e[2]!=null&&st[e[2]]){const a=st[e[2]],[ax,ay]=rpXY(a[0],a[1],W,H);g.strokeStyle=`rgba(255,255,255,${.7*(1-(t-e[0])/1.2)})`;g.lineWidth=1.5;g.beginPath();g.moveTo(ax,ay);g.lineTo(x,y);g.stroke()}});
+  // jogadores
+  st.forEach((p,i)=>{if(!p||p[3]<=0)return;const [x,y]=rpXY(p[0],p[1],W,H),team=r.tm[i],col=team===3?'#5ea2ff':'#f2b94a',ours=rpOurs(i),R=ours?8:6.5;
+    const a=-p[2]*Math.PI/180;g.strokeStyle=col;g.lineWidth=2;g.beginPath();g.moveTo(x,y);g.lineTo(x+Math.cos(a)*(R+9),y+Math.sin(a)*(R+9));g.stroke();
+    g.fillStyle=col;g.beginPath();g.arc(x,y,R,0,7);g.fill();
+    g.fillStyle='rgba(0,0,0,.55)';g.beginPath();g.moveTo(x,y);g.arc(x,y,R,-Math.PI/2,-Math.PI/2+2*Math.PI*(1-p[3]/100),false);g.fill();
+    if(i===RP.follow){g.strokeStyle='#fff';g.lineWidth=2;g.beginPath();g.arc(x,y,R+4,0,7);g.stroke()}
+    if(ours||i===RP.follow){g.font='600 11px Inter,sans-serif';g.textAlign='center';g.fillStyle='rgba(0,0,0,.6)';const nm=rpName(i),w=g.measureText(nm).width+8;g.fillRect(x-w/2,y-R-19,w,14);g.fillStyle='#fff';g.fillText(nm,x,y-R-8)}});
+  const T=Math.max(0,t);$('rpTime').textContent=`${Math.floor(T/60)}:${String(Math.floor(T%60)).padStart(2,'0')}`;
+  $('rpPlay').textContent=RP.play?'❚❚':'▶';
+}
+function rpLoop(ts){if(!RP.play||!RP.data)return;const dt=RP.last?(ts-RP.last)/1000:0;RP.last=ts;const r=RP.data.rounds[RP.round],end=r.f.length?r.f[r.f.length-1][0]:r.d;
+  RP.t=Math.min(end,RP.t+dt*RP.speed);$('rpSeek').value=String(RP.t);if(Math.floor(RP.t*4)!==Math.floor((RP.t-dt*RP.speed)*4))rpFeed();rpDraw();
+  if(RP.t>=end){if(RP.round<RP.data.rounds.length-1&&$('rpAuto').checked){rpRound(RP.round+1);RP.last=0}else{RP.play=false;rpDraw();return}}
+  RP.raf=requestAnimationFrame(rpLoop)}
+function rpToggle(){if(!RP.data)return;RP.play=!RP.play;RP.last=0;if(RP.play)RP.raf=requestAnimationFrame(rpLoop);rpDraw()}
+document.addEventListener('click',e=>{const o=e.target.closest('[data-rp]');if(o){rpOpen(o.dataset.rp);return}
+  const rr=e.target.closest('[data-rr]');if(rr){rpRound(+rr.dataset.rr);return}
+  const sp=e.target.closest('[data-rsp]');if(sp){RP.speed=+sp.dataset.rsp;document.querySelectorAll('[data-rsp]').forEach(b=>b.setAttribute('aria-pressed',String(b===sp)))}});
+$('rpPlay').onclick=rpToggle;$('rpClose').onclick=rpClose;$('rpm').addEventListener('click',e=>{if(e.target.id==='rpm')rpClose()});
+$('rpSeek').addEventListener('input',e=>{RP.t=+e.target.value;rpFeed();rpDraw()});
+$('rpPrev').onclick=()=>{if(RP.data&&RP.round>0)rpRound(RP.round-1)};$('rpNext').onclick=()=>{if(RP.data&&RP.round<RP.data.rounds.length-1)rpRound(RP.round+1)};
+document.addEventListener('keydown',e=>{if($('rpm').hidden)return;if(e.key==='Escape')rpClose();else if(e.key===' '){e.preventDefault();rpToggle()}else if(e.key==='ArrowRight'){RP.t+=5;rpFeed();rpDraw()}else if(e.key==='ArrowLeft'){RP.t=Math.max(0,RP.t-5);rpFeed();rpDraw()}});
+window.addEventListener('resize',()=>{if(!$('rpm').hidden)rpDraw()});
+function renderMyReplays(){const box=$('myReplays');if(!box)return;const me=myName;
+  const l=matches.filter(m=>me&&m.p[me]&&rpStatus(m)!=='none').slice().reverse().slice(0,8);
+  box.innerHTML=l.length?`<div class="rpgrid">${l.map(m=>{const im=mapImg(m.map),st=rpStatus(m);return `<button type="button" class="rpc ${res(m)}" ${st==='ok'?`data-rp="${esc(m.id)}"`:'disabled'}${im?` style="--mi:url(${im})"`:''}><b>${m.us}:${m.them}</b><span>${esc(m.map)} · ${fdate(m.date)}</span><em>${st==='ok'?'▶ Replay 2D':st==='wait'?'⏳ processando':'indisponível'}</em></button>`}).join('')}</div>`
+    :'<p class="sub">Nenhuma partida sua com replay ainda. O replay aparece quando um admin cola o link da demo na partida (Partidas → abrir a partida).</p>'}
 
 /* ---------- conta emprestada ----------
    m.ov = {donoDaConta: ''(convidado) | 'OutroJogador'}; m.g = números de convidados por dono da conta.
@@ -2194,7 +2334,7 @@ function myEvents(){
   return [...tm,...ps].sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:a.t-b.t);
 }
 const selfList=()=>[...(Array.isArray(tp.log&&tp.log._self)?tp.log._self:[]).map(x=>({d:x.d,s:x.s,n:x.n})),...pm.filter(x=>Array.isArray(x.self)).map(x=>({d:x.date,s:x.self,n:x.note,old:true}))].sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);
-function renderPersonal(){setTimeout(()=>{try{renderMeWeek()}catch(e){console.error(e)}try{renderMoments()}catch(e){console.error(e)}if(window.qgExtras)window.qgExtras()});
+function renderPersonal(){setTimeout(()=>{try{renderMeWeek()}catch(e){console.error(e)}try{renderMyReplays()}catch(e){console.error(e)}try{renderMoments()}catch(e){console.error(e)}if(window.qgExtras)window.qgExtras()});
   if(!pmLoaded)return;
   $('pPer').innerHTML=[['30','30 dias'],['all','Tudo']].map(([k,l])=>`<button type="button" data-pper="${k}" aria-pressed="${pPer===k}">${l}</button>`).join('');
   const all=myEvents();let l=all;if(pPer==='30'){const c=new Date();c.setDate(c.getDate()-30);const ck=c.getFullYear()+'-'+pad(c.getMonth()+1)+'-'+pad(c.getDate());l=all.filter(x=>x.date>=ck)}
