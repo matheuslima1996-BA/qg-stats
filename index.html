@@ -1633,9 +1633,17 @@ function rpState(r,t){const F=r.f;if(!F.length)return [];let i=0;while(i<F.lengt
 function rpFloor(W,H,dpr){const key=W+'x'+H+'x'+dpr+(RP.img?'i':'');if(RP.floorKey===key)return RP.floor;
   const c=document.createElement('canvas');c.width=Math.round(W*dpr);c.height=Math.round(H*dpr);const g=c.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);
   if(RP.img){const s=Math.min(W,H)/1024;g.drawImage(RP.img,(W-1024*s)/2,(H-1024*s)/2,1024*s,1024*s)}
-  else{const sc=rpScale(W,H),R=Math.max(3,64*sc);g.fillStyle='#2a2e3a';
-    RP.data.rounds.forEach(r=>r.f.forEach(([,row])=>row.forEach(p=>{if(!p||p[3]<=0)return;const [x,y]=rpXY(p[0],p[1],W,H);g.beginPath();g.arc(x,y,R,0,7);g.fill()})));
-    g.globalCompositeOperation='source-atop';g.fillStyle='rgba(255,255,255,.025)';for(let y=0;y<H;y+=6)g.fillRect(0,y,W,1);g.globalCompositeOperation='source-over'}
+  else{const sc=rpScale(W,H),cw=c.width,ch=c.height;
+    // 1) máscara com todos os pontos por onde alguém passou
+    const mk=document.createElement('canvas');mk.width=cw;mk.height=ch;const m=mk.getContext('2d');m.setTransform(dpr,0,0,dpr,0,0);m.fillStyle='#fff';
+    const R=Math.max(2.5,46*sc);RP.data.rounds.forEach(r=>r.f.forEach(([,row])=>row.forEach(p=>{if(!p||p[3]<=0)return;const [x,y]=rpXY(p[0],p[1],W,H);m.beginPath();m.arc(x,y,R,0,7);m.fill()})));
+    // 2) desfoca e corta: fecha os buracos e deixa os corredores com largura de corredor
+    const bl=document.createElement('canvas');bl.width=cw;bl.height=ch;const b=bl.getContext('2d');b.filter=`blur(${Math.max(2,Math.round(40*sc*dpr))}px)`;b.drawImage(mk,0,0);
+    const src=b.getImageData(0,0,cw,ch).data,out=g.createImageData(cw,ch),o=out.data,A=i=>src[i*4+3]>70;
+    for(let y=1;y<ch-1;y++)for(let x=1;x<cw-1;x++){const i=y*cw+x;if(!A(i))continue;const edge=!A(i-1)||!A(i+1)||!A(i-cw)||!A(i+cw),q=i*4;
+      if(edge){o[q]=96;o[q+1]=101;o[q+2]=116;o[q+3]=255}else{o[q]=52;o[q+1]=56;o[q+2]=68;o[q+3]=255}}
+    g.setTransform(1,0,0,1,0,0);g.putImageData(out,0,0);g.setTransform(dpr,0,0,dpr,0,0);
+    g.globalCompositeOperation='source-atop';g.fillStyle='rgba(255,255,255,.025)';for(let y=0;y<H;y+=8)g.fillRect(0,y,W,1);g.globalCompositeOperation='source-over'}
   RP.floor=c;RP.floorKey=key;return c}
 function rpClock(r,t){const pl=r.e.find(e=>e[1]==='b'&&e[0]<=t);if(pl){const left=Math.max(0,40-(t-pl[0]));return {txt:`0:${String(Math.ceil(left)).padStart(2,'0')}`,bomb:true}}
   const left=Math.max(0,115-t);return {txt:`${Math.floor(left/60)}:${String(Math.floor(left%60)).padStart(2,'0')}`,bomb:false}}
@@ -1655,7 +1663,7 @@ function rpFeed(){const r=RP.data.rounds[RP.round],t=RP.t;
   rpPanel()}
 function rpDraw(){const cv=$('rpCv');if(!cv||!RP.data)return;const dpr=window.devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight;if(!W||!H)return;
   if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);
-  g.fillStyle='#15171d';g.fillRect(0,0,W,H);g.drawImage(rpFloor(W,H,dpr),0,0,W,H);
+  g.fillStyle='#1b1d23';g.fillRect(0,0,W,H);g.drawImage(rpFloor(W,H,dpr),0,0,W,H);
   const r=RP.data.rounds[RP.round],t=RP.t,sc=rpScale(W,H),st=rpState(r,t);
   r.e.forEach(e=>{if(e[0]>t)return;const age=t-e[0];
     if(e[1]==='s'&&age<=e[4]){const [x,y]=rpXY(e[2],e[3],W,H),k=Math.min(1,age/1.2,(e[4]-age)/1.5);g.fillStyle=`rgba(205,210,220,${.6*k})`;g.beginPath();g.arc(x,y,Math.max(8,144*sc),0,7);g.fill()}
