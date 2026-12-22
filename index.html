@@ -1108,6 +1108,10 @@ h1#vTitle{font:700 28px/1.2 Inter,system-ui,sans-serif;letter-spacing:-.02em}
 .chip{transition:transform .12s,background .15s}.chip:hover{transform:translateY(-1px)}
 .go,.cta,button{transition:filter .15s,background .15s,border-color .15s,color .15s}
 .ring .rpct{font-size:13px;font-weight:700;margin-left:1px;opacity:.75}
+.rlist .rm[style*="--mi"]{position:relative;min-height:74px;align-content:end;background:linear-gradient(90deg,rgba(9,10,14,.9),rgba(9,10,14,.35)),var(--mi) center/cover no-repeat,var(--panel2)!important;color:#fff;border-radius:10px;overflow:hidden}
+.rlist .rm[style*="--mi"] small{color:#d3d6de}
+.rlist .rm.done[style*="--mi"]{filter:grayscale(.75) brightness(.7)}
+.rlist .rm[aria-pressed=true]{outline:2px solid var(--t);outline-offset:1px}
 </style>
 <div class="pf" id="pf" hidden role="dialog" aria-modal="true" aria-labelledby="pfName">
   <div class="pf-box" id="pfBox">
@@ -1587,7 +1591,7 @@ function renderRate(){
   if(!myName){rl.innerHTML='';$('rf').innerHTML='';return}
   if(sample){rl.innerHTML='<p class="sub">Assim que houver partidas registradas, elas aparecem aqui para avaliar.</p>';$('rf').innerHTML='';return}
   const mine=matches.filter(m=>m.p[myName]&&Object.keys(m.p).length>1&&rateable(m)).sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:b.t-a.t).slice(0,12);
-  rl.innerHTML=mine.length?mine.map(m=>{const d=myRated.has(m.id);return `<button type="button" class="rm ${d?'done':'todo'}" data-rm="${esc(m.id)}" aria-pressed="${rateSel===m.id}"${d?' disabled':''}><span>${esc(m.map)} · ${m.us}–${m.them}</span><small>${fdate(m.date)} · ${d?'✓ avaliada':'pendente'}</small></button>`}).join(''):`<p class="sub">Nenhuma partida registrada com ${myName} ainda.</p>`;
+  rl.innerHTML=mine.length?mine.map(m=>{const d=myRated.has(m.id);const im=mapImg(m.map);return `<button type="button" class="rm ${d?'done':'todo'}" data-rm="${esc(m.id)}" aria-pressed="${rateSel===m.id}"${d?' disabled':''}${im?` style="--mi:url(${im})"`:''}><span>${esc(m.map)} · ${m.us}–${m.them}</span><small>${fdate(m.date)} · ${d?'✓ avaliada':'pendente'}</small></button>`}).join(''):`<p class="sub">Nenhuma partida registrada com ${myName} ainda.</p>`;
   if(rateSel&&(!mine.find(m=>m.id===rateSel)||myRated.has(rateSel))){rateSel=null;$('rf').innerHTML=''}
 }
 function buildRate(){
