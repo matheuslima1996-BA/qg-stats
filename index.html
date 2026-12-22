@@ -1559,7 +1559,7 @@ function rpOpen(id){const m=rawMatches.find(x=>x.id===id);if(!m||rpStatus(m)!=='
   RP.m=m;RP.data=null;RP.round=0;RP.t=0;RP.play=false;RP.follow=null;
   $('rpm').hidden=false;document.body.classList.add('modal-on');$('rpTitle').textContent=`${m.map} · ${m.us}–${m.them}`;$('rpSub').textContent=`${m.mode} · ${fdate(m.date)}`;
   $('rpInfo').textContent='Carregando replay…';$('rpRounds').innerHTML='';$('rpFeed').innerHTML='';
-  fetch(replayUrl(m.replay.path)).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}).then(d=>{if(RP.m!==m)return;RP.data=d;rpSetup()}).catch(e=>{$('rpInfo').textContent='Não consegui abrir o replay ('+e.message+').'})}
+  fetch(replayUrl(m.replay.path)).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return /\.gz$/.test(m.replay.path)&&'DecompressionStream' in window?new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).json():r.json()}).then(d=>{if(RP.m!==m)return;RP.data=d;rpSetup()}).catch(e=>{$('rpInfo').textContent='Não consegui abrir o replay ('+e.message+').'})}
 function rpClose(){$('rpm').hidden=true;document.body.classList.remove('modal-on');RP.play=false;cancelAnimationFrame(RP.raf);RP.data=null}
 function rpName(i){const p=RP.data.players[i];if(!p)return '?';const pl=players.find(x=>lfSids(x).includes(String(p.sid)));return pl?pl.name:p.name}
 function rpOurs(i){const p=RP.data.players[i];return p&&players.some(x=>x.team===(RP.m.team||'taz')&&lfSids(x).includes(String(p.sid)))}

@@ -5,7 +5,7 @@ Roda no GitHub Actions a cada 30 minutos:
   2. baixa a demo da Valve, extrai posições, mortes, granadas e bomba de cada round;
   3. salva um JSON pequeno no Storage (bucket "replays") e marca a partida com data.replay.
 """
-import bz2, json, os, re, shutil, sys, tempfile, time, traceback
+import bz2, gzip, json, os, re, shutil, sys, tempfile, time, traceback
 import requests
 from demoparser2 import DemoParser
 
@@ -179,9 +179,9 @@ def build(path):
 
 
 def upload(name, obj):
-    body = json.dumps(obj, separators=(",", ":")).encode()
+    body = gzip.compress(json.dumps(obj, separators=(",", ":")).encode(), 9)
     r = requests.post(f"{URL}/storage/v1/object/replays/{name}", data=body, timeout=120,
-                      headers={**H, "Content-Type": "application/json", "x-upsert": "true", "cache-control": "3600"})
+                      headers={**H, "Content-Type": "application/gzip", "x-upsert": "true", "cache-control": "3600"})
     r.raise_for_status()
     return len(body)
 
@@ -207,7 +207,7 @@ def main():
             path = download(demo, tmp)
             log(f"  demo baixada ({os.path.getsize(path) // (1 << 20)} MB, {time.time() - t:.0f}s)")
             obj = build(path)
-            name = re.sub(r"[^A-Za-z0-9_-]", "_", row["id"]) + ".json"
+            name = re.sub(r"[^A-Za-z0-9_-]", "_", row["id"]) + ".json.gz"
             size = upload(name, obj)
             mark(row, {"path": name, "demo": demo, "at": int(time.time() * 1000), "rounds": len(obj["rounds"]), "map": obj["map"]})
             log(f"  ok: {len(obj['rounds'])} rounds, {size // 1024} KB")
