@@ -91,7 +91,7 @@ def build(path):
     want = []
     for r in rounds:
         want.extend(range(r["a"], r["b"] + 64 * 3, STEP))
-    df = p.parse_ticks(["X", "Y", "yaw", "health", "team_num"], ticks=want)
+    df = p.parse_ticks(["X", "Y", "yaw", "health", "team_num", "armor_value", "has_helmet", "has_defuser", "balance", "active_weapon_name"], ticks=want)
     df = df[df["steamid"].notna()]
     df["steamid"] = df["steamid"].astype(str)
     players, idx = [], {}
@@ -125,11 +125,11 @@ def build(path):
                 return int(m["tick"].min())
         return tick + int(default_s * 64)
 
-    out_rounds = []
+    out_rounds, weapons, widx = [], [], {}
     for k, r in enumerate(rounds):
         a, b = r["a"], r["b"]
         sec = lambda t: round((t - a) / 64, 2)
-        frames, team = [], [0] * n
+        frames, team, money, kit = [], [0] * n, [None] * n, [0] * n
         for t in range(a, b + 64 * 3, STEP):
             g = by_tick.get(t)
             if g is None:
@@ -140,9 +140,18 @@ def build(path):
                 if i is None:
                     continue
                 hp = int(x["health"]) if x["health"] == x["health"] else 0
-                row[i] = [int(x["X"]), int(x["Y"]), int(x["yaw"]) if x["yaw"] == x["yaw"] else 0, hp]
+                arm = int(x["armor_value"]) if x["armor_value"] == x["armor_value"] else 0
+                wn = str(x["active_weapon_name"] or "") if x["active_weapon_name"] == x["active_weapon_name"] else ""
+                if wn not in widx:
+                    widx[wn] = len(weapons)
+                    weapons.append(wn)
+                row[i] = [int(x["X"]), int(x["Y"]), int(x["yaw"]) if x["yaw"] == x["yaw"] else 0, hp, arm, widx[wn]]
                 if not team[i] and x["team_num"] == x["team_num"]:
                     team[i] = int(x["team_num"])
+                if money[i] is None and x["balance"] == x["balance"]:
+                    money[i] = int(x["balance"])
+                if not kit[i]:
+                    kit[i] = (1 if x["has_helmet"] == True else 0) + (2 if x["has_defuser"] == True else 0)
             frames.append([sec(t), row])
         evs = []
         inr = lambda d: [] if d is None else [x for _, x in d.iterrows() if a <= int(x["tick"]) <= b + 64 * 3]
@@ -151,7 +160,8 @@ def build(path):
             ai = idx.get(str(x.get("attacker_steamid")))
             if vi is None:
                 continue
-            evs.append([sec(int(x["tick"])), "k", ai, vi, str(x.get("weapon") or ""), bool(x.get("headshot"))])
+            si = idx.get(str(x.get("assister_steamid")))
+            evs.append([sec(int(x["tick"])), "k", ai, vi, str(x.get("weapon") or ""), bool(x.get("headshot")), si])
         for x in inr(smokes):
             t = int(x["tick"])
             evs.append([sec(t), "s", int(x["x"]), int(x["y"]), round((end_tick(smokes_end, x.get("entityid"), t, 18) - t) / 64, 1)])
@@ -174,8 +184,8 @@ def build(path):
         evs.sort(key=lambda e: e[0])
         w = r["w"]
         w = "CT" if str(w) in ("3", "CT", "ct") else "T" if str(w) in ("2", "T", "t") else str(w)
-        out_rounds.append({"n": k + 1, "w": w, "r": str(r["r"]), "d": sec(b), "tm": team, "f": frames, "e": evs})
-    return {"v": 1, "map": mapname, "players": players, "rounds": out_rounds}
+        out_rounds.append({"n": k + 1, "w": w, "r": str(r["r"]), "d": sec(b), "tm": team, "mo": money, "kit": kit, "f": frames, "e": evs})
+    return {"v": 2, "map": mapname, "players": players, "weapons": weapons, "rounds": out_rounds}
 
 
 def upload(name, obj):
